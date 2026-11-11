@@ -7,3 +7,4 @@
 | T01 | 构建脚本 | 检查脚本/build_refs.py | 源文档+编辑规则→skill references 与吸收台账 JSONL | build_refs 台账 ledger 生成 | 2026-11-11 |
 | T02 | 编辑规则 | 检查脚本/edits/ | common.py 通用记号规则；NN.py 每份文档的切分/删除/替换/插入规则（即甄别结论） | edits 甄别 修改后采纳 不采纳 | 2026-11-11 |
 | L01 | 吸收台账(分文档) | 台账/02_追溯表/ledger_NN.jsonl | 每个源非空行一条：判定、理由、落地文件与行、状态；build_report_NN.json 为构建统计 | ledger 追溯表 台账 jsonl | 2026-11-11 |
+| S01 | 快照 01 | 快照/01/ | M1 结束时 skill 目录完整副本（references 01–09 共 35 文件） | 快照 回退 | 2026-11-11 |

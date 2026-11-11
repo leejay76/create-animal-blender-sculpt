@@ -69,3 +69,14 @@ SHORT03 += [
 ]
 CLEAN += [(r'层级 层级 L', '层级 L', 'notation', '空格清理', None, 'optional')]
 CLEAN += [(r'层级层级 L', '层级 L', 'notation', '空格清理', None, 'optional')]
+SHORT08 = [
+ (r'（下称“材质方案”）', '', 'notation', '删除简称定义（简称统一改为细则编号）', None, 'optional'),
+ (r'（下称“拆解方案”）', '', 'notation', '删除简称定义（简称统一改为细则编号）', None, 'optional'),
+ (r'材质方案\s*(?=\d)', '细则 03 §', 'notation', '文档简称改为细则编号', None, 'optional'),
+ (r'材质方案', '细则 03', 'notation', '文档简称改为细则编号', None, 'optional'),
+ (r'去玩具感方案\s*(?=\d)', '细则 04 §', 'notation', '文档简称改为细则编号', None, 'optional'),
+ (r'去玩具感方案', '细则 04', 'notation', '文档简称改为细则编号', None, 'optional'),
+ (r'通用方案\s*(?=\d)', '细则 05 §', 'notation', '文档简称改为细则编号', None, 'optional'),
+ (r'骨骼方案\s*(?=\d)', '细则 07 §', 'notation', '文档简称改为细则编号', None, 'optional'),
+ (r'拼接穿模规则\s*(?=\d)', '细则 02 §', 'notation', '文档简称改为细则编号', None, 'optional'),
+]

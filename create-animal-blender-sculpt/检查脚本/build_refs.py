@@ -140,7 +140,7 @@ def main():
     for d_ in D.get('drop', []):
         a, b, verdict, reason = d_[:4]
         landing = d_[4] if len(d_) > 4 else ''
-        if verdict not in ('不采纳', '无实质内容', '已按指令忽略', '修改后采纳'):
+        if verdict not in ('不采纳', '无实质内容', '已按指令忽略', '修改后采纳', '任务执行要求'):
             errors.append(f'drop verdict 非法: {verdict}')
         if verdict == '修改后采纳' and not landing:
             errors.append(f'drop 修改后采纳 须给出落地文件: {a}-{b}')
@@ -218,7 +218,14 @@ def main():
                 row['reason'] = r
                 if v == '不采纳':
                     row['reject_basis'] = r
-                if v == '修改后采纳':
+                if v == '任务执行要求':
+                    row['type'] = '任务执行要求'
+                    row['verdict'] = '采纳'
+                    row['landing_file'] = lf
+                    row['landing_anchor'] = lf
+                    row['landing_form'] = '执行证据'
+                    row['status'] = '已落地'
+                elif v == '修改后采纳':
                     row['landing_file'] = lf
                     row['landing_anchor'] = lf
                     row['landing_form'] = '脚本' if lf.startswith('scripts/') else ('配置项' if lf.startswith('config/') else ('模板' if lf.startswith('templates/') else '规则正文'))
