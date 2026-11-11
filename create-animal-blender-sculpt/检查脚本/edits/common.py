@@ -63,3 +63,7 @@ SHORT03 = [
  (r'色彩方案\s*(?=\d)', '细则 08 §', 'notation', '文档简称改为细则编号', None, 'optional'),
  (r'色彩方案', '细则 08', 'notation', '文档简称改为细则编号', None, 'optional'),
 ]
+SHORT03 += [
+ (r'材质一致性方案\s*(?=\d)', '细则 03 §', 'notation', '文档简称改为细则编号', None, 'optional'),
+ (r'材质一致性方案', '细则 03', 'notation', '文档简称改为细则编号', None, 'optional'),
+]

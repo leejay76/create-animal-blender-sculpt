@@ -137,11 +137,15 @@ def main():
     if exp != N + 1:
         errors.append(f'parts 未覆盖到文末: 覆盖到 {exp-1}, 文件 {N} 行')
     drop = {}
-    for a, b, verdict, reason in D.get('drop', []):
-        if verdict not in ('不采纳', '无实质内容', '已按指令忽略'):
+    for d_ in D.get('drop', []):
+        a, b, verdict, reason = d_[:4]
+        landing = d_[4] if len(d_) > 4 else ''
+        if verdict not in ('不采纳', '无实质内容', '已按指令忽略', '修改后采纳'):
             errors.append(f'drop verdict 非法: {verdict}')
+        if verdict == '修改后采纳' and not landing:
+            errors.append(f'drop 修改后采纳 须给出落地文件: {a}-{b}')
         for i in range(a, b + 1):
-            drop[i] = (verdict, reason)
+            drop[i] = (verdict, reason, landing)
     replace = D.get('replace', {})
     insert = D.get('insert', {})
     subs = D.get('sub', [])
@@ -207,16 +211,24 @@ def main():
             if is_fence:
                 in_code = not in_code
             if not in_code and not is_fence and re.match(r'^\s*-{3,}\s*$', text) and ln not in drop:
-                drop[ln] = ('无实质内容', '分隔线')
+                drop[ln] = ('无实质内容', '分隔线', '')
             if ln in drop:
-                v, r = drop[ln]
+                v, r, lf = drop[ln]
                 row['verdict'] = v
                 row['reason'] = r
                 if v == '不采纳':
                     row['reject_basis'] = r
-                row['status'] = '已核对' if v != '不采纳' else '已核对'
-                row['landing_form'] = ''
-                row['is_authority'] = ''
+                if v == '修改后采纳':
+                    row['landing_file'] = lf
+                    row['landing_anchor'] = lf
+                    row['landing_form'] = '脚本' if lf.startswith('scripts/') else ('配置项' if lf.startswith('config/') else ('模板' if lf.startswith('templates/') else '规则正文'))
+                    row['status'] = '未落地'
+                    row['moved'] = True
+                    row['modification'] = json.dumps(dict(改前=text, 改后='移至 ' + lf, 原因=r, 保留项自查='见落地文件；由 check_landing 做指纹核对'), ensure_ascii=False)
+                else:
+                    row['status'] = '已核对'
+                    row['landing_form'] = ''
+                    row['is_authority'] = ''
                 ledger.append(row)
                 continue
             mods = []
