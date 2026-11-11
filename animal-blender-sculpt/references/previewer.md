@@ -8,7 +8,7 @@
 python scripts/build_preview.py --asset XX --glb XX_L1_engine.glb --parts parts.json --params params.json --env env.json --out XX_preview.html
 ```
 
-- 默认内嵌交付级 L1（`delivery.preview_embed_level`）；模型体积超过 `delivery.preview_embed_max_mb` 时脚本以退出码 1 结束，改为 `--glb XX_L2.glb --level L2` 重试。其余交付级在页面内用文件选择或拖入加载（浏览器从本地打开页面时不能读取同目录的其他文件）；文件名含 `_L0`–`_L3` 时自动归入对应交付级。
+- 默认内嵌交付级 L1（`delivery.preview_embed_level`）；模型体积超过 `delivery.preview_embed_max_mb` 时脚本以退出码 1 结束，改为 `--glb XX_L2.glb --level L2` 重试。其余交付级在页面内用文件选择或拖入加载（浏览器从本地 `file://` 打开页面时通常不能读取同目录的其他文件）；文件名含 `_L0`–`_L3` 时自动归入对应交付级。
 - 脚本校验：资产名安全、文件为 glTF 二进制、部件表字段齐全且节点名不重复、中文名含中文、主体皮肤恰好一个部件、模板中的注入标记恰好一处。任一不满足以退出码 2 结束。
 
 ## 2 注入数据

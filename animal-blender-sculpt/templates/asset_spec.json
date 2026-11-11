@@ -3,7 +3,8 @@
   "资产规格文件模板：每个资产复制一份并填写；该资产的一切具体数值只写在这里，不写进 skill 的任何文件。",
   "值为 null、空数组或空对象的项由资产填写；以“_”开头的键是填写说明，脚本忽略。",
   "scripts/contract.py init 读取 asset、reference_views、threshold_overrides、reliability_tiers、free_choices；scripts/bl_checks.py 读取 body_object 及其后的检查输入。",
-  "门限覆盖只许收紧（09 §4.3）；config/defaults.json 中 ov 为 false 的项不得覆盖。"
+  "门限覆盖只许收紧（09 §4.3）；config/defaults.json 中 ov 为 false 的项不得覆盖。",
+  "metrology 与 reliability_tiers 两段即 09 §10.5 规定须由资产填写的项。"
  ],
  "asset": null,
  "_asset": "资产名：小写字母、数字、下划线；同时是交付文件名前缀",

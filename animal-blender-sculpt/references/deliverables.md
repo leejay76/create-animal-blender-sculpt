@@ -33,7 +33,7 @@
 | `XX_L0.glb`、`XX_L1_engine.glb`、`XX_L2.glb`、`XX_L3.glb` | 各交付级的 glTF 2.0 二进制文件 |
 | `XX_L1_engine.fbx` | 供需要 FBX 的引擎使用 |
 | `XX_preview.html` | Three.js 交互预览器（`references/previewer.md`） |
-| `XX_report.md` | 验收报告与交付说明（由 `templates/acceptance_report.md` 填写），附数值报告 JSON、视觉审查文本与证据图目录 |
+| `XX_report.md` | 验收报告与交付说明（由 `templates/acceptance_report.md` 填写；按 09 §9.1 的固定段编写并逐字保留 09 §9.3 的三条固定声明），附数值报告 JSON、视觉审查文本与证据图目录 |
 | `XX_spec.json` | 该资产的规格文件（由 `templates/asset_spec.json` 填写） |
 | `XX_contract/` | 验收契约（`contract.json` 与可读版 `contract.md`）及生产台账 |
 
