@@ -9,6 +9,7 @@
   - edge_stretch：边拉伸比（07 §6.9）
   - sample_surface：按面积采样表面点（配准用，09 §2.2）
   - mirror_pair_error：镜像顶点配对误差（07 §4.2）
+  - root_anchor_ok：附件根部符号距离判据（02 §16.1 零悬空）
 在 Blender 中用 bl_measure.mesh_arrays(obj) 取得 V、F 后调用；也可读取三角化的 OBJ。
 """
 import sys
@@ -232,6 +233,14 @@ def mirror_pair_error(V, axis=0):
         d = np.linalg.norm(M[i:i + 1024, None, :] - V[None, :, :], axis=2).min(axis=1)
         worst = max(worst, float(d.max()))
     return worst
+
+
+
+def root_anchor_ok(phi_host, delta_max):
+    """零悬空判据（02 §16.1）：附件根部基准点相对宿主的有符号距离满足 −δ_max ≤ Φ_host ≤ 0。"""
+    if delta_max <= 0:
+        raise ValueError("INPUT_ERROR: delta_max 须为正")
+    return bool(-delta_max <= phi_host <= 0.0)
 
 
 def make_capsule(radius=0.2, half_len=0.5, seg=24, rings=8, axis=0):

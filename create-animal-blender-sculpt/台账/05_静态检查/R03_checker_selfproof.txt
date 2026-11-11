@@ -1,0 +1,14 @@
+proof_albedo_and_reference_paste       通过自证  间隔=0.983
+proof_camera_model                     通过自证  间隔=1.000
+proof_color_cast_and_ruler             通过自证  间隔=1.000
+proof_count_components                 通过自证  间隔=1.000
+proof_detail_ratio                     通过自证  间隔=0.711
+proof_mesh_health                      通过自证  间隔=1.000
+proof_mirror_pattern                   通过自证  间隔=1.000
+proof_registration_front_back          通过自证  间隔=1.000
+proof_registration_prior_offset        通过自证  间隔=0.336
+proof_root_anchor                      通过自证  间隔=1.000
+proof_section_ar                       通过自证  间隔=0.667
+proof_silhouette_iou_contour           通过自证  间隔=0.169
+proof_symmetry                         通过自证  间隔=0.369
+rc=0

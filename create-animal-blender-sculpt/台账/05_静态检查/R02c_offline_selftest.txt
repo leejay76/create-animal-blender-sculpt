@@ -1,0 +1,33 @@
+{"contract": "/tmp/tmp.WR5G6YoOPd/w/contract/contract.json", "static_hash": "f22ec568f0a28fcbba3f670dc1c549a6e2b043dc12ad0428343bcb15df31fbc7", "version": 1}
+{"camera_hash": "1b6d5fc93ed99e2f550372b18b5507a88b817d5f7b6863c0795d9660d2dd3a18", "views": ["view_high", "view_mislabeled", "view_rear", "view_side", "view_state"]}
+{
+ "criteria": {
+  "registration_recovered": true,
+  "mislabeled_view_recovered": true,
+  "state_view_flagged_pending": true,
+  "contract_verified": true,
+  "truth_distance_decreasing": true,
+  "ledger_chain_ok": true
+ },
+ "truth_comparison": {
+  "coarse_volume": {
+   "mean_L": 0.04148063808679581,
+   "p95_L": 0.17517365515232086
+  },
+  "measured_volume": {
+   "mean_L": 0.007220943458378315,
+   "p95_L": 0.015135249122977257
+  }
+ },
+ "skipped": [
+  "建模工具内的体量建造（以参数化合成体代替）",
+  "渲染工具适配像素检验（09 §1.2 自检 3，须在 Blender 内由 bl_render_review.adapter_check 完成）",
+  "Cycles 渲染与视觉审查图版"
+ ],
+ "passed": true
+}
+
+real	0m26.748s
+user	0m26.630s
+sys	0m0.304s
+rc=0

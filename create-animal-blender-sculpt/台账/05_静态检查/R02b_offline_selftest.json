@@ -1,0 +1,153 @@
+{
+ "time": "2026-11-11T08:29:54Z",
+ "steps": [
+  {
+   "step": "预配准与留出选择",
+   "holdout": "view_high",
+   "pre_az": {
+    "view_side": 37.5,
+    "view_mislabeled": 21.0,
+    "view_high": 149.5,
+    "view_state": -139.0,
+    "view_rear": -152.5
+   }
+  },
+  {
+   "step": "正式配准",
+   "recover": {
+    "view_side": {
+     "az_err": 0.75,
+     "el_err": 2.25,
+     "s_rel": 0.002650772841248372,
+     "du_err": 0.17115989023636757,
+     "dv_err": 0.14914660267399427,
+     "iou": 0.9837535527642798,
+     "within_tol": false
+    },
+    "view_mislabeled": {
+     "az_err": 0.5,
+     "el_err": 0.0,
+     "s_rel": 0.006075343996647886,
+     "du_err": 0.30446759879481533,
+     "dv_err": 0.33464348786083065,
+     "iou": 0.9756567847674138,
+     "within_tol": true
+    },
+    "view_high": {
+     "az_err": 0.0,
+     "el_err": 0.0,
+     "s_rel": 0.004446616042239837,
+     "du_err": 0.1857731828820306,
+     "dv_err": 0.2049281009522872,
+     "iou": 0.9760171423861982,
+     "within_tol": true
+    },
+    "view_state": {
+     "az_err": 1.75,
+     "el_err": 1.0,
+     "s_rel": 0.005519249914143209,
+     "du_err": 0.012476700138904562,
+     "dv_err": 0.35297507540400375,
+     "iou": 0.941501660205483,
+     "within_tol": true
+    },
+    "view_rear": {
+     "az_err": 0.25,
+     "el_err": 0.0,
+     "s_rel": 0.005744873726930777,
+     "du_err": 0.194544684836643,
+     "dv_err": 0.2692188928471353,
+     "iou": 0.9707567438529482,
+     "within_tol": true
+    }
+   }
+  },
+  {
+   "step": "剪影一致性",
+   "iou": {
+    "view_side": 0.9837535527642798,
+    "view_mislabeled": 0.9756567847674138,
+    "view_state": 0.941501660205483,
+    "view_rear": 0.9707567438529482
+   },
+   "median": 0.9732067643101809,
+   "calibrated_tol": 0.00976379136909905
+  },
+  {
+   "step": "三行对照",
+   "rows": {
+    "a_build_views": {
+     "view_side": 0.9837535527642798,
+     "view_mislabeled": 0.9756567847674138,
+     "view_rear": 0.9707567438529482
+    },
+    "a_worst": 0.9707567438529482,
+    "b_holdout_frozen": 0.9760171423861982,
+    "c_holdout_reregistered_diagnostic_only": 0.9765910151211614
+   }
+  }
+ ],
+ "skipped": [
+  "建模工具内的体量建造（以参数化合成体代替）",
+  "渲染工具适配像素检验（09 §1.2 自检 3，须在 Blender 内由 bl_render_review.adapter_check 完成）",
+  "Cycles 渲染与视觉审查图版"
+ ],
+ "criteria": {
+  "registration_recovered": false,
+  "mislabeled_view_recovered": true,
+  "state_view_flagged_pending": true,
+  "contract_verified": true,
+  "truth_distance_decreasing": true,
+  "ledger_chain_ok": true
+ },
+ "truth_comparison": {
+  "coarse_volume": {
+   "mean_L": 0.04148063808679581,
+   "p95_L": 0.17517365515232086
+  },
+  "measured_volume": {
+   "mean_L": 0.007220943458378315,
+   "p95_L": 0.015135249122977257
+  }
+ },
+ "status": {
+  "ledger_records": 7,
+  "ledger_chain_problems": [],
+  "stages": {},
+  "views": {
+   "view_side": {
+    "role": "建造",
+    "az": 88.75,
+    "el": 0.75
+   },
+   "view_mislabeled": {
+    "role": "建造",
+    "az": 57.5,
+    "el": 8.0
+   },
+   "view_high": {
+    "role": "留出",
+    "az": 151.0,
+    "el": 38.0
+   },
+   "view_state": {
+    "role": "建造",
+    "az": -82.25,
+    "el": 5.0
+   },
+   "view_rear": {
+    "role": "建造",
+    "az": -128.25,
+    "el": 12.0
+   }
+  },
+  "cameras_frozen": true,
+  "contract_match": true,
+  "selfproof": null,
+  "unfreeze_count": 0,
+  "repair_rounds": 0,
+  "contract_problems": [],
+  "contract_version": 1
+ },
+ "passed": false
+}

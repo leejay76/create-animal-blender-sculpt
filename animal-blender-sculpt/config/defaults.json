@@ -29,6 +29,7 @@
     "prior_band_el_deg": {"v": 30, "u": "deg", "src": "09 附录 A", "cls": "default", "ov": true, "note": "仰角带"},
     "front_back_partner_tol": {"v": 0.03, "u": "分", "src": "09 附录 A", "cls": "default", "ov": true, "note": "前后伙伴得分容差"},
     "surface_samples": {"v": 30000, "u": "点", "src": "09 附录 A", "cls": "default", "ov": true, "note": "配准用表面采样点数（3 万）"},
+    "surface_samples_refine": {"v": 120000, "u": "点", "src": "补充", "cls": "default", "ov": true, "note": "细化阶段的表面采样点数；使细化分辨率下点间距不大于约 1 像素，否则采样噪声会淹没配准还原容差量级的角度差异（由 offline_selftest.py 核对）"},
     "pivot_update_max": {"v": 0.25, "u": "L", "src": "09 附录 A", "cls": "threshold", "ov": false, "note": "枢轴单次更新上限"},
     "pivot_update_min_az_diff_deg": {"v": 55, "u": "deg", "src": "09 附录 A", "cls": "threshold", "ov": false, "note": "枢轴更新所需与主视图的方位差下限"},
     "work_res_long_px": {"v": 512, "u": "px", "src": "09 附录 A", "cls": "default", "ov": true, "note": "配准工作分辨率长边"},

@@ -127,12 +127,24 @@ def self_check(seed=0):
     return {"roundtrip_rel_err": worst_rt, "orbit_invariant_err": worst_orbit, "tol": tol, "ok": bool(ok)}
 
 
-def rasterize_points(u, v, width, height, close_px=2, fill=False):
-    """由投影点得到模型剪影：点溅射后做闭合；fill=True 时再做孔洞填充（09 §2.2）。"""
+def rasterize_points(u, v, width, height, close_px=None, fill=False):
+    """由投影点得到模型剪影：点溅射后做闭合（09 §2.2）。
+
+    close_px 为空时按点密度自适应：闭合半径约为投影点平均间距的 2.5 倍，保证表面采样点之间的空隙被闭合，
+    而肢体之间的真实负空间保留。fill=True 时再做孔洞填充；配准评分不填充，以免抹掉参考中真实存在的负空间。
+    """
     m = np.zeros((height, width), dtype=bool)
-    ui, vi = np.round(u).astype(int), np.round(v).astype(int)
+    ui, vi = np.floor(u).astype(int), np.floor(v).astype(int)  # 像素 i 覆盖 [i, i+1)，图像中心为 (W/2, H/2)
     ok = (ui >= 0) & (ui < width) & (vi >= 0) & (vi < height)
     m[vi[ok], ui[ok]] = True
+    if close_px is None:
+        n_ok = int(ok.sum())
+        if n_ok < 2:
+            close_px = 2
+        else:
+            # 平均点间距 ≈ sqrt(剪影面积估计 / 点数)；面积估计取投影包围盒面积的一半
+            area = 0.5 * float(np.ptp(ui[ok]) + 1) * float(np.ptp(vi[ok]) + 1)
+            close_px = int(min(12, max(2, math.ceil(2.5 * math.sqrt(area / n_ok)))))
     if close_px > 0:
         m = erode(dilate(m, close_px), close_px)
     return fill_holes(m) if fill else m
@@ -146,7 +158,7 @@ def _closed_form(points, ref_mask, cam):
     ys, xs = np.nonzero(ref_mask)
     if len(xs) == 0:
         raise ValueError("INPUT_ERROR: 参考掩膜为空")
-    mu = np.percentile(xs, [qlo, qhi]); mv = np.percentile(ys, [qlo, qhi])
+    mu = np.percentile(xs + 0.5, [qlo, qhi]); mv = np.percentile(ys + 0.5, [qlo, qhi])
     pu = np.percentile(u, [qlo, qhi]); pv = np.percentile(v, [qlo, qhi])
     if (mu[1] - mu[0]) >= (mv[1] - mv[0]):
         s = (mu[1] - mu[0]) / max(pu[1] - pu[0], 1e-9)
@@ -212,10 +224,12 @@ def _descend(points, ref_mask, cam, rounds, prior_az, prior_el, step_scale=1.0, 
 
 
 def register(points, ref_mask, L, pivot, prior_az=None, prior_el=None, extra_el=(), ortho=False, fov_v_deg=None,
-             d_L=None, discernible_feature_check=None):
+             d_L=None, discernible_feature_check=None, points_refine=None):
     """相机配准（09 §2.3）：闭式初值 → 全周粗搜 → 局部优化 → 消歧 → 细化 → 记录。
 
     points：模型表面按面积采样的点 (N,3)；ref_mask：参考掩膜（任意分辨率，内部缩放到工作分辨率）。
+    points_refine：细化阶段使用的更密采样点（配置 surface_samples_refine）；为空时沿用 points。细化分辨率下点间距
+    大于约 1 像素时，剪影的采样噪声会淹没 2° 量级的角度差异，返回字段 refine_point_spacing_px 供判断。
     discernible_feature_check：可选回调 f(cam) → True/False/None，用规格给出的前后可辨特征核对候选相机（09 §2.4 第 3 步）。
     返回 09 §2.9 的配准输出字段。配准结果取代标注参数；标注只当弱先验（09 §2.5）。
     """
@@ -294,10 +308,12 @@ def register(points, ref_mask, L, pivot, prior_az=None, prior_el=None, extra_el=
     m_ref = at_res(refine)
     cam_r = rescale_camera(best, refine)
     cam_r["height"], cam_r["width"] = m_ref.shape
-    cam_r, sc_r, iou_r = _descend(points, m_ref, cam_r, P("metrology", "cd_rounds_refine"), prior_az, prior_el, step_scale=0.25)
-    u, v, _ = project(points, cam_r)
-    final_mask = rasterize_points(u, v, cam_r["width"], cam_r["height"], fill=True)
-    final_iou = silhouette_iou(final_mask, fill_holes(m_ref))
+    pts_r = points if points_refine is None else points_refine
+    cam_r, sc_r, iou_r = _descend(pts_r, m_ref, cam_r, P("metrology", "cd_rounds_refine"), prior_az, prior_el, step_scale=0.25)
+    u, v, _ = project(pts_r, cam_r)
+    spacing = float(math.sqrt(max(float(m_ref.sum()), 1.0) / max(len(pts_r), 1)))
+    final_mask = rasterize_points(u, v, cam_r["width"], cam_r["height"])
+    final_iou = silhouette_iou(final_mask, m_ref)
     return {
         "prior": {"az": prior_az, "el": prior_el},
         "camera": cam_r,
@@ -307,6 +323,7 @@ def register(points, ref_mask, L, pivot, prior_az=None, prior_el=None, extra_el=
         "disambiguation": disamb,
         "front_back_ambiguous": bool(ambiguous),
         "work_resolution_long_px": int(refine),
+        "refine_point_spacing_px": spacing,
         "dropped_small_components": int(dropped),
         "frozen": False,
     }
