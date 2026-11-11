@@ -6,6 +6,7 @@
 
 - 全部操作用 Python（`bpy`、`bmesh`、`mathutils`）脚本执行并写入生产台账；每步的参数来自规格文件，不在脚本里写资产专属数值。
 - 后台运行：`blender --background 文件.blend --python 脚本.py -- 参数`。依赖界面上下文的算子（雕刻笔刷、部分视口算子）在后台模式下不可用，改用 §3 的程序化手段，或用 `bpy.context.temp_override(...)`（核对：3.2 起提供）提供上下文。
+- 建造优先调用现成的生成类脚本（`bl_blockout.py`、`bl_fusion.py`、`bl_sculpt.py`、`bl_coverings.py`、`bl_rig.py`、`bl_anim.py`、`bl_materials.py`、`bl_lod.py`；入口与规格字段的对应表见 `references/pipeline.md` §9）；该表列明没有专用入口的步骤，按下文各表现场编写。
 - 测量一律调用 `scripts/bl_measure.py`（07 §10.1 的测量工具箱）与 `scripts/metrics_mesh.py`、`scripts/metrics_image.py`，不目测、不估算。
 
 ## 1 场景与单位
@@ -117,4 +118,4 @@
 6. 渲染引擎枚举：`bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items.keys()`（实时预览引擎的标识在不同版本间变化）。
 7. 查不到或与本文件不一致时，以该版本官方文档为准，按文档写法实现，并把差异记入决策日志；不得凭记忆猜测后直接使用。
 
-本 skill 的 Blender 侧脚本（`gpu_setup.py`、`bl_measure.py`、`bl_checks.py`、`bl_render_review.py`、`bl_bake.py`、`bl_export.py`）首次在某一 Blender 版本上使用时，先在一个由基本体构成的测试场景上各运行一次，确认无报错且输出合理，再用于资产；`bl_checks.py` 的自证（`selfproof`）必须通过，否则对应检查器输出“不可判断”（09 §6.5）。
+本 skill 的全部 Blender 侧脚本（`gpu_setup.py` 与文件名以 `bl_` 开头的脚本）首次在某一 Blender 版本上使用时，先在一个由基本体构成的测试场景上各运行一次，确认无报错且输出合理，再用于资产；`bl_checks.py` 的自证（`selfproof`）必须通过，否则对应检查器输出“不可判断”（09 §6.5）。

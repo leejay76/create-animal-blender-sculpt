@@ -1,0 +1,52 @@
+### gen_math selfcheck
+{
+ "sweep_watertight": true,
+ "sweep_section_ar": true,
+ "displace_local": true,
+ "groove_local": true,
+ "field_tangent_unit": true,
+ "field_follows_guides": true,
+ "poisson_spacing": true,
+ "instance_orthonormal": true,
+ "instance_embedded": true,
+ "card_shape": true,
+ "hinge_axis": true,
+ "ik_lengths": true,
+ "ik_clamped_reported": true,
+ "gait_loop_continuous": true,
+ "gait_stance_on_ground": true,
+ "gait_stance_uniform": true,
+ "merge_weights": true,
+ "limit_influences": true,
+ "texel_density": true,
+ "pack_orm": true,
+ "bad_inputs_rejected": true
+}
+rc=0
+### gen_math 无参数
+rc=2
+### ast.parse 全部脚本
+parsed 28
+### 无 bpy 环境导入与主入口
+import ok
+[{'center': [-0.1, 0, 1], 'half_width': 1, 'half_height': 1, 'offset': [-0.2, 0.1]}]
+build_part -> 本函数须在 Blender 内运行
+fuse -> 本函数须在 Blender 内运行
+build_armature -> 本函数须在 Blender 内运行
+make_locomotion -> 本函数须在 Blender 内运行
+derive_level -> 本函数须在 Blender 内运行
+build_direction_field -> 本函数须在 Blender 内运行
+build_material -> 本函数须在 Blender 内运行
+apply_ops -> 本函数须在 Blender 内运行
+本脚本须在 Blender 内运行
+blockout rc=2
+本脚本须在 Blender 内运行
+sculpt rc=2
+### pack_orm_png 正常与错误输入
+[255 128   0] script
+ERR INPUT_ERROR: 三张图须为同尺寸的二维数组
+ERR UNSAFE_NAME: 'Bad Name'。名称不是安全标识（小写字母、数字、下划线）。下一步：
+### env_check / consistency_check
+21
+env rc=0
+{"checked_values": 317, "problem_count": 0, "skipped": 19}

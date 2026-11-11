@@ -26,6 +26,7 @@
 | 环境自检 | `python scripts/env_check.py`（Blender 外与 Blender 内各一次） | 必需项全部可用 |
 | GPU 检测 | `blender --background --python scripts/gpu_setup.py -- --report gpu_report.json` | 已记录后端与设备；无 GPU 时已记录回退 |
 | 配置一致性 | `python scripts/consistency_check.py` | 问题数为 0 |
+| 生成内核自检 | `python scripts/gen_math.py selfcheck` | 全部为 true |
 | 检查器自证 | `python scripts/checker_selfproof.py --slow` | 全部检查器通过自证；未通过的标“不可判断”并改用其他度量或多视角视觉审查（09 §6.5） |
 | 离线全链路自测 | `python scripts/offline_selftest.py --workdir 临时目录` | 退出码 0（09 §6.7） |
 | Blender 侧自证 | `bl_checks.selfproof()`（随 `bl_checks.py` 主入口执行） | 通过 |
@@ -118,3 +119,43 @@
 | 07 §3 的 R 轴 | R0 = S5，R1 = S5a，R2 = S5b，R3 = S5c，A1 = S8a，X1 = SX |
 | 08 §4 的色彩流程 | S0–S1（取色、角色与先验）、S8（标尺、光照、校色、质检） |
 | 09 的契约、配准、自证 | 开工准备、S0（契约静态段）、S2（相机冻结）、各闸口（哈希校验与并列指标）、终审（留出视图与报告） |
+
+## 9 建造步骤与脚本入口
+
+每个建造步骤优先调用下表的脚本入口，参数全部来自规格文件；脚本返回的操作记录写入生产台账。脚本首次在某一 Blender 版本上使用前，按 `references/blender-implementation.md` §9 核对并先在基本体测试场景运行一次。
+
+| 阶段 | 建造步骤 | 脚本入口 | 规格文件字段 |
+| --- | --- | --- | --- |
+| S2 | 基础体块白模 | `bl_blockout.build_from_spec` | `blockout` |
+| S2 | 骨架（先于体块定位关节） | `bl_rig.build_armature` | `rig.bones` |
+| S3、S4、S7 | 一级形、二级形、三级形的加形与局部修复 | `bl_sculpt.apply_ops`；冻结基线 `bl_sculpt.save_baseline` | `sculpt_ops` |
+| S4F | 融合为单一皮肤 | `bl_fusion.fuse`、`smooth_band` | `fusion` |
+| S4F | 重拓扑、回贴、多级细分 | `bl_fusion.retopo_quads`、`shrinkwrap_to`、`add_multires` | `fusion` |
+| S5b | 初始权重与清理 | `bl_rig.bind_auto_weights`、`cleanup_weights` | `rig.weight_whitelist` |
+| S5b、S6、S7 | 压力姿势集 | `bl_rig.key_stress_poses` | `rig.stress_poses` |
+| S5c | 两段链 IK、限位 | `bl_rig.add_ik`；限位随 `build_armature` 写入 | `rig.bones` |
+| S6 | 方向场 | `bl_coverings.build_direction_field` | `coverings.direction_guides` |
+| S6 | 羽、鳞、甲片铺设；毛发卡片；离线毛发 | `bl_coverings.scatter_units`、`build_hair_cards`、`add_offline_hair` | `coverings.layers` |
+| S7 | 刚性件绑单骨 | `bl_rig.bind_rigid` | `rig.rigid_objects` |
+| S8 | 材质基础层 | `bl_materials.build_material`、`assign_material` | `material_units` |
+| S8 | UV 展开与纹素密度 | `bl_materials.unwrap_and_check` | — |
+| S8 | 色彩标尺 | `bl_materials.build_color_ruler`、`read_color_ruler` | `color_roles` |
+| S8、SX | 烘焙与通道打包 | `bl_bake.bake_map`、`bake_derived`；`bl_materials.pack_orm_png` | `texture_lineage` |
+| S8a | 移动循环、关键姿势动作、烘焙到 DEF 骨、循环闭合 | `bl_anim.make_locomotion`、`key_poses`、`bake_to_def`、`check_loop` | `animations` |
+| SX | 交付级派生、骨删减、LOD 链、Impostor 渲染 | `bl_lod.derive_level`、`reduce_bones`、`build_lod_chain`、`render_impostor_atlas` | `lod`、`target.budget_overrides` |
+| SX | 导出与往返测试、预览器 | `bl_export.export_level`、`roundtrip_check`；`build_preview.py` | — |
+
+**没有专用脚本入口的建造步骤**（按所引细则与 `references/blender-implementation.md` 现场编写 Blender 脚本完成，同样逐步记入台账并通过对应闸口；不得因没有现成脚本而省略）：
+
+1. 参考图掩膜的生成与部件分区（09 §1.4、05 §4）；度量函数在 `metrics_image.py`，掩膜提取本身没有脚本。
+2. 眼的分层几何（巩膜、虹膜、角膜、眼睑同心壳）、口腔与齿列、鼻孔内腔、耳廓薄壳（02 §9.2–§9.3、04 §4）：用扫掠体与位移场可搭出体块，分层与开口须另写。
+3. 重拓扑初稿之后的关节边环、眼口环线与极点修正（02 §6、07 §4.4）。
+4. 翼膜、鳍膜、蹼等薄壳张力膜的生成与布线（04 §5.7、07 §6.8A）；飞羽、尾羽逐枚建模与扇形骨。
+5. 多段腿 IK 与完整控制层（07 §7）：复用经过验证的绑定生成器，不手写。
+6. 扭转骨、修正形态键、驱动属性（07 §6.3、§6.4、§7.4）；瞬时状态的形态键。
+7. 花纹、分带、微表面等程序化材质图层与结构色（03 §7、§8）；`build_material` 只建受控的基础层。
+8. 比较光照求解与校色闭环（08 §5.5、§6）；色差计算在 `color_tools.py`。
+9. 曲线毛发的梳理与成簇（离线版）；毛发卡片贴图的渲染烘焙。
+10. 次级运动的模拟烘焙或引擎侧弹簧骨配置（07 §6.7）。
+11. Impostor 图集拼合与 Impostor 网格；纹理与网格压缩；目标引擎内的导入与设置。
+

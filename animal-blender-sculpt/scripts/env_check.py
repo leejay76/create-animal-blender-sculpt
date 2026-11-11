@@ -40,7 +40,7 @@ def check():
         add("config 可解析", False, True, e)
     sys.path.insert(0, HERE)
     for mod in ("abs_common", "color_tools", "metrics_image", "metrics_mesh", "camera_registration", "contract", "ledger",
-                "checker_selfproof", "offline_selftest", "consistency_check", "build_preview"):
+                "checker_selfproof", "offline_selftest", "consistency_check", "build_preview", "gen_math"):
         try:
             importlib.import_module(mod)
             add("module:" + mod, True, True)

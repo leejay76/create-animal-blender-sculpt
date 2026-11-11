@@ -194,6 +194,7 @@
     "bend_per_segment_max_deg": {"v": [15, 20], "u": "deg", "src": "07 §5.4", "cls": "default", "ov": true, "note": "预期最大总弯曲角 ÷ 段数"},
     "bone_inside_margin": {"v": 0.15, "u": "截面等效半径", "src": "07 §5.6", "cls": "default", "ov": true, "note": "骨端点距表面、关节到截面质心"},
     "limb_ratio_err_max": {"v": 0.05, "u": "相对", "src": "07 §5.6", "cls": "default", "ov": true, "note": "肢段比例偏差"},
+    "hinge_axis_perp_tol_deg": {"v": 1, "u": "deg", "src": "07 §5.3", "cls": "threshold", "ov": false, "note": "零姿势下铰链转轴与 bend_vec 垂直的误差；也用于骨架生成后回读转轴的容差"},
     "hinge_axis_err_max_deg": {"v": 5, "u": "deg", "src": "07 §5.6", "cls": "default", "ov": true, "note": "铰链骨屈曲方向与 bend_vec 夹角"},
     "weight_sum_tol": {"v": 1e-3, "u": "", "src": "07 §6.9", "cls": "threshold", "ov": false, "note": "每顶点权重和 = 1 ± 1e-3"},
     "edge_stretch_warn": {"v": 1.3, "u": "比值", "src": "07 §6.9", "cls": "default", "ov": true, "note": "边拉伸比警告"},

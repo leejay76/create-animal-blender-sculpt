@@ -2,7 +2,7 @@
  "_说明": [
   "资产规格文件模板：每个资产复制一份并填写；该资产的一切具体数值只写在这里，不写进 skill 的任何文件。",
   "值为 null、空数组或空对象的项由资产填写；以“_”开头的键是填写说明，脚本忽略。",
-  "scripts/contract.py init 读取 asset、reference_views、threshold_overrides、reliability_tiers、free_choices；scripts/bl_checks.py 读取 body_object 及其后的检查输入。",
+  "scripts/contract.py init 读取 asset、reference_views、threshold_overrides、reliability_tiers、free_choices；scripts/bl_checks.py 读取 body_object 及其后的检查输入；生成类脚本读取 blockout、fusion、sculpt_ops、coverings、rig、animations、material_units、lod。",
   "门限覆盖只许收紧（09 §4.3）；config/defaults.json 中 ov 为 false 的项不得覆盖。",
   "metrology 与 reliability_tiers 两段即 09 §10.5 规定须由资产填写的项。"
  ],
@@ -86,12 +86,39 @@
  "deviation_list": [],
  "decision_log_file": null,
  "material_units": [],
- "_material_units": "材质单元清单与 MSS 引用（03 §4、§6.1）",
+ "_material_units": "材质单元清单：每项为细则 08 §5.9 的机器可读材质规格（unit_id、role、color.final_hex、material.* 等），由 scripts/bl_materials.py 的 build_material 读取；MSS 全文按 03 §6.1",
  "color_roles": {},
  "_color_roles": "每个颜色的角色与先验（08 §3），线性 RGB",
  "body_object": null,
  "registered_opening_loops": 0,
  "_registered_opening_loops": "登记的自然开口边界环数（口、鼻、泄殖孔等确需开口处）",
+ "blockout": [],
+ "_blockout": "scripts/bl_blockout.py 的输入：[{\"id\": 部件 ID, \"stations\": [{\"center\": [x,y,z], \"half_width\", \"half_height\", \"eps\", \"offset\": [侧向, 背腹向]}], \"segments\", \"mirror\", \"up_hint\"}]；站位取自比例测量与基准模数，每个部件不少于 3 个站位",
+ "fusion": {
+  "parts": [],
+  "voxel_size": null,
+  "band_centers": [],
+  "band_radius": null,
+  "band_iterations": null,
+  "retopo_target_faces": null,
+  "multires_levels": null
+ },
+ "_fusion": "scripts/bl_fusion.py 的输入：参与融合的 BODY_ 制作单元、体素尺寸（由最小特征尺寸决定）、交界带、重拓扑目标面数（由面数预算决定）、多级细分级别（由最小细节尺寸决定，写入后不得下调）",
+ "sculpt_ops": [],
+ "_sculpt_ops": "scripts/bl_sculpt.py 的输入：[{\"id\", \"target\": 对象名, \"type\": \"landmark|polyline|noise|smooth\", \"mask_group\", …}]，各类型的参数见该脚本；按执行顺序排列，可重放",
+ "coverings": {
+  "direction_guides": {},
+  "layers": []
+ },
+ "_coverings": "scripts/bl_coverings.py 的输入：direction_guides {宿主对象名: [{\"point\", \"dir\"}]}（每个宿主不少于 3 个导向）；layers [{\"id\", \"host\", \"region_group\", \"kind\": \"units|cards\", \"template\", \"spacing\", \"scale\", \"scale_gradient\", \"lift_deg\", \"embed\", \"jitter_deg\", \"seed\", \"length\", \"width\", \"segments\", \"droop\", \"taper\"}]",
+ "lod": {
+  "protect_group": null,
+  "remove_bones": {
+   "L2": [],
+   "L3": []
+  }
+ },
+ "_lod": "scripts/bl_lod.py 的输入：减面保护顶点组（关节环线、眼口环线、剪影关键边）；各低交付级删减的末端骨与次级骨链",
  "intersection_pairs": [],
  "_intersection_pairs": "[{\"a\": [对象名, 顶点组名或 null], \"b\": [对象名, 顶点组名或 null], \"exclude_a\": [登记的根部焊接区顶点索引], \"exclude_b\": [...]}]；只列不应相交的区域对，有意嵌入的根部焊接区用 exclude 剔除（02 §7.5）",
  "anchors": [],
@@ -130,7 +157,11 @@
    "L3": null
   },
   "calibration": null,
-  "_calibration": "参考视频标定来源；没有则写“未标定”（07 §5.7）"
+  "_calibration": "参考视频标定来源；没有则写“未标定”（07 §5.7）",
+  "bones": [],
+  "_bones": "scripts/bl_rig.py 的输入：[{\"name\"（带 DEF-、CTRL-、MCH- 前缀）, \"head\", \"tail\", \"parent\", \"deform\", \"connect\", \"joint\": \"hinge|ball|chain|rigid\", \"bend_vec\"（铰链骨必填）, \"limits\": {\"x\": [min, max], …}（度）}]",
+  "stress_poses": [],
+  "_stress_poses": "压力姿势集（07 §6.9）：[{\"name\", \"pose\": {骨名: [rx, ry, rz]}}]，由 bl_rig.key_stress_poses 逐帧施加"
  },
  "animations": [
   {
@@ -147,7 +178,11 @@
    "duty_factor": null,
    "foot_lift_height": null,
    "reference_video": null,
-   "levels": []
+   "levels": [],
+   "locomotion": null,
+   "_locomotion": "移动循环（scripts/bl_anim.py）：{\"stride\", \"lift\", \"duty\", \"feet\": [{\"ik_bone\", \"phase\"}], \"forward\", \"root_bone\", \"body_bob\": {\"bone\", \"amplitude\", \"cycles_per_stride\"}}",
+   "poses": null,
+   "_poses": "非移动动作的关键姿势：[{\"frame\", \"pose\": {骨名: [rx, ry, rz]}}]"
   }
  ],
  "plugins": [],

@@ -1,0 +1,490 @@
+#!/usr/bin/env python3
+"""gen_math.py —— 生成类脚本的纯数值内核（仅依赖 numpy，不依赖 Blender，可单独运行自检）。
+
+Blender 侧生成脚本（bl_blockout、bl_fusion、bl_sculpt、bl_coverings、bl_rig、bl_anim、bl_materials、bl_lod）只做数据读写与算子调用，
+几何与运动的计算全部在本文件，便于在没有 Blender 的环境里验证。所有输入来自资产规格文件，本文件不含任何资产的具体数值。
+函数：
+  sweep_rings / sweep_mesh        沿中心线按超二次截面生成扫掠体（阶段 S2 基础体块）
+  falloff / landmark_displacement 以标志点为中心的位移场（一级形）；polyline_displacement 沿折线的沟或嵴（二级形）
+  diffuse_direction_field         把少量导向向量扩散为全表面连续方向场（覆盖层方向场）
+  poisson_points                  表面点阵（近似等间距），instance_matrices 由法线与方向场求实例变换（羽、鳞、卡片）
+  card_strip                      毛发卡片条带顶点
+  roll_from_bend / hinge_axis     由 bend_vec 求骨的 roll 参考向量与铰链转轴（07 §5.3）
+  two_bone_ik                     两段肢的解析 IK（供足端轨迹求关节位置）
+  gait_phase / foot_trajectory    步态相位与足端轨迹（07 §8.2–§8.3）
+  merge_bone_weights              删减骨时把权重并入父骨并归一（交付级派生）
+  texel_density                   纹素密度与均匀性
+  pack_orm                        通道打包（R=遮蔽，G=粗糙度，B=金属度）
+命令行：python gen_math.py selfcheck   退出码 0 通过，1 不通过
+"""
+import json
+import math
+import sys
+
+import numpy as np
+
+import metrics_mesh as mm
+
+
+# ---------------- 扫掠体 ----------------
+
+def _frames(centers, up_hint=(0.0, 0.0, 1.0)):
+    """沿折线的平行输运标架：返回每站位的 (切向 t, 侧向 w, 背腹向 h)。"""
+    C = np.asarray(centers, dtype=np.float64)
+    if len(C) < 2:
+        raise ValueError("INPUT_ERROR: 中心线至少 2 个站位")
+    T = np.gradient(C, axis=0)
+    n = np.linalg.norm(T, axis=1)
+    if (n < 1e-12).any():
+        raise ValueError("INPUT_ERROR: 中心线有重合站位")
+    T /= n[:, None]
+    up = np.asarray(up_hint, dtype=np.float64)
+    h = up - np.dot(up, T[0]) * T[0]
+    if np.linalg.norm(h) < 1e-6:  # 切向与上方向平行：换一个参考
+        alt = np.array([0.0, 1.0, 0.0]) if abs(T[0][1]) < 0.9 else np.array([1.0, 0.0, 0.0])
+        h = alt - np.dot(alt, T[0]) * T[0]
+    h /= np.linalg.norm(h)
+    W, H = [], []
+    for i in range(len(C)):
+        if i > 0:
+            h = h - np.dot(h, T[i]) * T[i]
+            h /= max(np.linalg.norm(h), 1e-12)
+        w = np.cross(h, T[i])
+        w /= max(np.linalg.norm(w), 1e-12)
+        W.append(w); H.append(h.copy())
+    return T, np.array(W), np.array(H)
+
+
+def sweep_rings(stations, segments=24, up_hint=(0.0, 0.0, 1.0)):
+    """stations：[{"center":[x,y,z], "half_width":侧向半宽, "half_height":背腹向半高, "eps":超二次指数（缺省 1）,
+    "offset":[侧向偏移, 背腹向偏移]（缺省 0，用于截面不以中心线为心）}]。返回 (K, segments, 3) 的环顶点。"""
+    if segments < 6:
+        raise ValueError("INPUT_ERROR: segments 须不小于 6")
+    C = [s["center"] for s in stations]
+    T, W, H = _frames(C, up_hint)
+    phi = np.linspace(0.0, 2.0 * math.pi, segments, endpoint=False)
+    rings = []
+    for s, c, w, h in zip(stations, np.asarray(C, dtype=np.float64), W, H):
+        r = mm.superquadric_radius(phi, float(s["half_width"]), float(s["half_height"]), float(s.get("eps", 1.0)))
+        off = s.get("offset", (0.0, 0.0))
+        rings.append(c + off[0] * w + off[1] * h + (r * np.cos(phi))[:, None] * w + (r * np.sin(phi))[:, None] * h)
+    return np.array(rings)
+
+
+def sweep_mesh(stations, segments=24, up_hint=(0.0, 0.0, 1.0), cap=True):
+    """扫掠体网格：返回 (V, quads, tris)。侧面为四边面；cap 为真时两端各加一个中心点做三角扇封口，结果水密。"""
+    R = sweep_rings(stations, segments, up_hint)
+    K, S = R.shape[0], R.shape[1]
+    V = R.reshape(-1, 3)
+    quads = []
+    for k in range(K - 1):
+        for j in range(S):
+            a, b = k * S + j, k * S + (j + 1) % S
+            quads.append((a, b, b + S, a + S))
+    tris = []
+    if cap:
+        V = np.vstack([V, R[0].mean(axis=0), R[-1].mean(axis=0)])
+        c0, c1 = K * S, K * S + 1
+        for j in range(S):
+            tris.append((c0, (j + 1) % S, j))
+            tris.append((c1, (K - 1) * S + j, (K - 1) * S + (j + 1) % S))
+    return V, np.array(quads, dtype=np.int64), np.array(tris, dtype=np.int64).reshape(-1, 3)
+
+
+def triangulate(quads, tris):
+    q = np.asarray(quads, dtype=np.int64).reshape(-1, 4)
+    t = np.asarray(tris, dtype=np.int64).reshape(-1, 3)
+    return np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]], t])
+
+
+# ---------------- 位移场（程序化雕刻） ----------------
+
+def falloff(d, radius, kind="smooth"):
+    """衰减权重：d 为到中心的距离。smooth 为 smoothstep，sphere 为球形，linear 为线性；半径外为 0。"""
+    if radius <= 0:
+        raise ValueError("INPUT_ERROR: radius 须为正")
+    x = np.clip(1.0 - np.asarray(d, dtype=np.float64) / radius, 0.0, 1.0)
+    if kind == "smooth":
+        return x * x * (3.0 - 2.0 * x)
+    if kind == "sphere":
+        return np.sqrt(np.clip(1.0 - (1.0 - x) ** 2, 0.0, 1.0))
+    if kind == "linear":
+        return x
+    raise ValueError("INPUT_ERROR: 未知衰减类型 %r" % kind)
+
+
+def landmark_displacement(V, N, center, radius, amount, kind="smooth", direction=None, mask=None):
+    """以标志点为中心的位移：amount 为正向外（沿法线或 direction），为负向内。mask 为逐顶点 0–1 权重（限定作用范围）。
+    返回 (新顶点, 逐顶点权重)。权重为 0 的顶点保持逐位不变，供修复局部性核验（09 §8.2）。"""
+    V = np.asarray(V, dtype=np.float64)
+    w = falloff(np.linalg.norm(V - np.asarray(center, dtype=np.float64), axis=1), radius, kind)
+    if mask is not None:
+        w = w * np.clip(np.asarray(mask, dtype=np.float64), 0.0, 1.0)
+    D = np.asarray(N, dtype=np.float64) if direction is None else np.broadcast_to(np.asarray(direction, dtype=np.float64) / np.linalg.norm(direction), V.shape)
+    out = V.copy()
+    sel = w > 0
+    out[sel] = V[sel] + (amount * w[sel])[:, None] * D[sel]
+    return out, w
+
+
+def _dist_to_polyline(V, pts):
+    P = np.asarray(pts, dtype=np.float64)
+    best = np.full(len(V), np.inf)
+    for a, b in zip(P[:-1], P[1:]):
+        ab = b - a
+        t = np.clip(((V - a) @ ab) / max(float(ab @ ab), 1e-20), 0.0, 1.0)
+        best = np.minimum(best, np.linalg.norm(V - (a + t[:, None] * ab), axis=1))
+    return best
+
+
+def polyline_displacement(V, N, polyline, width, amount, kind="smooth", mask=None):
+    """沿折线的沟（amount < 0）或嵴（amount > 0）：皮褶、腱、肌间沟、血管。width 为半宽。"""
+    V = np.asarray(V, dtype=np.float64)
+    if len(polyline) < 2:
+        raise ValueError("INPUT_ERROR: 折线至少 2 个点")
+    w = falloff(_dist_to_polyline(V, polyline), width, kind)
+    if mask is not None:
+        w = w * np.clip(np.asarray(mask, dtype=np.float64), 0.0, 1.0)
+    out = V.copy()
+    sel = w > 0
+    out[sel] = V[sel] + (amount * w[sel])[:, None] * np.asarray(N, dtype=np.float64)[sel]
+    return out, w
+
+
+# ---------------- 方向场 ----------------
+
+def diffuse_direction_field(V, F, N, guides, iterations=200):
+    """把导向向量扩散成全表面连续的切向方向场。guides：{顶点索引: [dx,dy,dz]}，作为固定约束。
+    每次迭代取邻居平均、投影到切平面并归一。返回 (len(V), 3) 的单位切向量；孤立且无约束的分量返回零向量。"""
+    V = np.asarray(V, dtype=np.float64); N = np.asarray(N, dtype=np.float64)
+    if not guides:
+        raise ValueError("INPUT_ERROR: 至少给出 1 个导向向量")
+    e = np.unique(np.sort(mm._edges(np.asarray(F)), axis=1), axis=0)
+    D = np.zeros_like(V)
+    fixed = np.zeros(len(V), dtype=bool)
+    for i, d in guides.items():
+        d = np.asarray(d, dtype=np.float64)
+        d = d - np.dot(d, N[int(i)]) * N[int(i)]
+        if np.linalg.norm(d) < 1e-9:
+            raise ValueError("INPUT_ERROR: 顶点 %s 的导向向量与法线平行" % i)
+        D[int(i)] = d / np.linalg.norm(d); fixed[int(i)] = True
+    G = D[fixed].copy()
+    for _ in range(int(iterations)):
+        acc = np.zeros_like(D)
+        np.add.at(acc, e[:, 0], D[e[:, 1]]); np.add.at(acc, e[:, 1], D[e[:, 0]])
+        acc -= (acc * N).sum(axis=1)[:, None] * N
+        n = np.linalg.norm(acc, axis=1)
+        ok = n > 1e-12
+        D[ok] = acc[ok] / n[ok][:, None]
+        D[fixed] = G
+    return D
+
+
+# ---------------- 实例化（羽、鳞、卡片） ----------------
+
+def poisson_points(V, F, spacing, seed=0, oversample=6.0):
+    """表面近似等间距点阵：先按面积过采样，再用网格哈希做最小间距筛选。返回 (点, 所在三角面索引)。"""
+    if spacing <= 0:
+        raise ValueError("INPUT_ERROR: spacing 须为正")
+    V = np.asarray(V, dtype=np.float64); F = np.asarray(F, dtype=np.int64)
+    a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
+    area = 0.5 * np.linalg.norm(np.cross(b - a, c - a), axis=1)
+    total = float(area.sum())
+    n = int(max(8, oversample * total / (0.866 * spacing * spacing)))
+    rng = np.random.default_rng(seed)
+    fi = rng.choice(len(F), size=n, p=area / total)
+    r1, r2 = np.sqrt(rng.random(n)), rng.random(n)
+    P = (1 - r1)[:, None] * a[fi] + (r1 * (1 - r2))[:, None] * b[fi] + (r1 * r2)[:, None] * c[fi]
+    grid, keep = {}, []
+    inv = 1.0 / spacing
+    for i, p in enumerate(P):
+        k = tuple(np.floor(p * inv).astype(int))
+        ok = True
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    for j in grid.get((k[0] + dx, k[1] + dy, k[2] + dz), ()):
+                        if np.linalg.norm(P[j] - p) < spacing:
+                            ok = False; break
+                    if not ok: break
+                if not ok: break
+            if not ok: break
+        if ok:
+            grid.setdefault(k, []).append(i); keep.append(i)
+    keep = np.array(keep, dtype=np.int64)
+    return P[keep], fi[keep]
+
+
+def instance_matrices(points, normals, directions, lift_deg=0.0, scale=1.0, embed=0.0, jitter_deg=0.0, seed=0):
+    """每个实例的 4×4 世界矩阵。实例局部轴约定：+Y 为长轴（根到梢），+Z 为外表面法向，原点为根部。
+    lift_deg：梢端相对表面的外翘仰角；embed：根部沿法线嵌入宿主的深度（正值向内，保证根部不悬空）；
+    scale 可为标量或逐实例数组；jitter_deg：绕法线的随机偏转幅度（打破完全一致）。"""
+    P = np.asarray(points, dtype=np.float64); N = np.asarray(normals, dtype=np.float64); D = np.asarray(directions, dtype=np.float64)
+    n = len(P)
+    S = np.broadcast_to(np.asarray(scale, dtype=np.float64), (n,)) if np.ndim(scale) else np.full(n, float(scale))
+    rng = np.random.default_rng(seed)
+    jit = np.radians(jitter_deg) * (rng.random(n) * 2.0 - 1.0) if jitter_deg else np.zeros(n)
+    lift = math.radians(lift_deg)
+    M = np.zeros((n, 4, 4))
+    for i in range(n):
+        z = N[i] / max(np.linalg.norm(N[i]), 1e-12)
+        y = D[i] - np.dot(D[i], z) * z
+        if np.linalg.norm(y) < 1e-9:
+            raise ValueError("INPUT_ERROR: 第 %d 个实例的方向与法线平行或为零" % i)
+        y /= np.linalg.norm(y)
+        x = np.cross(y, z)
+        if jit[i]:
+            cj, sj = math.cos(jit[i]), math.sin(jit[i])
+            x, y = cj * x + sj * y, cj * y - sj * x
+        y2 = math.cos(lift) * y + math.sin(lift) * z   # 梢端外翘
+        z2 = math.cos(lift) * z - math.sin(lift) * y
+        M[i, :3, 0], M[i, :3, 1], M[i, :3, 2] = x * S[i], y2 * S[i], z2 * S[i]
+        M[i, :3, 3] = P[i] - embed * z
+        M[i, 3, 3] = 1.0
+    return M
+
+
+def card_strip(root, direction, normal, length, width, segments=4, lift_deg=20.0, droop=0.0, taper=0.6):
+    """一条毛发卡片：从根部沿方向伸出，逐段按 droop（每段向表面回落的弧度）弯曲，宽度按 taper 收窄。
+    返回 (顶点 (2*(segments+1), 3), 四边面, UV)。UV 的 V 方向由根 0 到梢 1。"""
+    if segments < 1 or length <= 0 or width <= 0:
+        raise ValueError("INPUT_ERROR: segments、length、width 须为正")
+    z = np.asarray(normal, dtype=np.float64); z /= np.linalg.norm(z)
+    y = np.asarray(direction, dtype=np.float64); y = y - np.dot(y, z) * z; y /= np.linalg.norm(y)
+    x = np.cross(y, z)
+    ang = math.radians(lift_deg)
+    p = np.asarray(root, dtype=np.float64).copy()
+    verts, uvs = [], []
+    step = length / segments
+    for k in range(segments + 1):
+        t = k / segments
+        hw = 0.5 * width * (1.0 - (1.0 - taper) * t)
+        verts += [p - hw * x, p + hw * x]
+        uvs += [(0.0, t), (1.0, t)]
+        d = math.cos(ang) * y + math.sin(ang) * z
+        p = p + step * d
+        ang -= droop
+    quads = [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(segments)]
+    return np.array(verts), np.array(quads, dtype=np.int64), np.array(uvs)
+
+
+# ---------------- 骨架 ----------------
+
+def hinge_axis(head, tail, bend_vec):
+    """铰链转轴 = 归一化（bend_vec × 骨轴）（07 §5.3 第 2 条）。bend_vec 与骨轴近乎平行时报错，不用相邻骨叉积代替。"""
+    axis = np.asarray(tail, dtype=np.float64) - np.asarray(head, dtype=np.float64)
+    L = np.linalg.norm(axis)
+    if L < 1e-12:
+        raise ValueError("INPUT_ERROR: 骨长为零")
+    axis /= L
+    b = np.asarray(bend_vec, dtype=np.float64)
+    b = b - np.dot(b, axis) * axis
+    if np.linalg.norm(b) < 1e-6:
+        raise ValueError("INPUT_ERROR: bend_vec 与骨轴平行")
+    b /= np.linalg.norm(b)
+    h = np.cross(b, axis)
+    return h / np.linalg.norm(h), b
+
+
+def roll_from_bend(head, tail, bend_vec):
+    """返回 (骨的局部 X 轴应对齐的世界向量即铰链转轴, 正交化后的 bend_vec, 二者夹角与 90° 之差（度）)。"""
+    h, b = hinge_axis(head, tail, bend_vec)
+    err = abs(90.0 - math.degrees(math.acos(float(np.clip(np.dot(h, b), -1.0, 1.0)))))
+    return h, b, err
+
+
+def two_bone_ik(root, target, len_a, len_b, bend_dir):
+    """两段肢解析 IK：返回 (中间关节位置, 实际末端位置, 是否被截断到可达范围)。bend_dir 指中间关节突出的方向。"""
+    r = np.asarray(root, dtype=np.float64); t = np.asarray(target, dtype=np.float64)
+    d = t - r
+    dist = float(np.linalg.norm(d))
+    if dist < 1e-12:
+        raise ValueError("INPUT_ERROR: 目标与根重合")
+    lo, hi = abs(len_a - len_b) + 1e-9, len_a + len_b - 1e-9
+    clamped = not (lo <= dist <= hi)
+    dc = min(max(dist, lo), hi)
+    u = d / dist
+    a = (len_a * len_a - len_b * len_b + dc * dc) / (2.0 * dc)
+    hgt = math.sqrt(max(len_a * len_a - a * a, 0.0))
+    b = np.asarray(bend_dir, dtype=np.float64)
+    b = b - np.dot(b, u) * u
+    if np.linalg.norm(b) < 1e-9:
+        raise ValueError("INPUT_ERROR: bend_dir 与根到目标的连线平行")
+    b /= np.linalg.norm(b)
+    mid = r + a * u + hgt * b
+    return mid, r + dc * u, clamped
+
+
+# ---------------- 步态 ----------------
+
+def gait_phase(t, period, phase_offset):
+    """归一化周期相位，范围 [0, 1)。"""
+    if period <= 0:
+        raise ValueError("INPUT_ERROR: period 须为正")
+    return ((t / period) + phase_offset) % 1.0
+
+
+def foot_trajectory(phase, duty, stride, lift, forward=(0.0, -1.0, 0.0), up=(0.0, 0.0, 1.0)):
+    """足端相对其中立触地点的位移。支撑相（phase < duty）：足相对身体匀速后移，高度为 0；
+    摆动相：前移并按正弦平方抬起，起止处竖直速度为 0。forward 为前进方向（缺省 −Y，与资产坐标约定一致）。
+    根运动片段中身体前移由根骨承担，足在世界中的支撑相位置由调用方加上根位移后保持不动。"""
+    if not (0.0 < duty < 1.0):
+        raise ValueError("INPUT_ERROR: 占空比须在 (0, 1) 内")
+    f = np.asarray(forward, dtype=np.float64); f /= np.linalg.norm(f)
+    u = np.asarray(up, dtype=np.float64); u /= np.linalg.norm(u)
+    phase = float(phase) % 1.0
+    if phase < duty:
+        s = phase / duty
+        return (0.5 - s) * stride * f
+    s = (phase - duty) / (1.0 - duty)
+    smooth = s * s * (3.0 - 2.0 * s)
+    return (-0.5 + smooth) * stride * f + lift * math.sin(math.pi * s) ** 2 * u
+
+
+def stance_speed(stride, duty, period):
+    """支撑相足相对身体的速度 = 身体前进速度（07 §8.3A）：stride ÷ (duty × period)。"""
+    return stride / (duty * period)
+
+
+# ---------------- 交付级派生 ----------------
+
+def merge_bone_weights(W, names, parent_of, remove):
+    """删减骨：把 remove 中每根骨的权重并入其最近的保留祖先，再逐顶点归一。
+    W：(顶点数, 骨数)；names：骨名列表；parent_of：{骨名: 父骨名或 None}。返回 (新权重, 保留骨名)。"""
+    W = np.asarray(W, dtype=np.float64)
+    idx = {n: i for i, n in enumerate(names)}
+    rem = set(remove)
+    unknown = rem - set(names)
+    if unknown:
+        raise ValueError("REGION_NOT_FOUND: 不存在的骨 %s" % sorted(unknown))
+    out = W.copy()
+    for n in names:
+        if n in rem:
+            p = parent_of.get(n)
+            while p is not None and p in rem:
+                p = parent_of.get(p)
+            if p is None:
+                raise ValueError("INPUT_ERROR: 骨 %r 没有可接收权重的保留祖先" % n)
+            out[:, idx[p]] += out[:, idx[n]]
+            out[:, idx[n]] = 0.0
+    keep = [n for n in names if n not in rem]
+    out = out[:, [idx[n] for n in keep]]
+    s = out.sum(axis=1, keepdims=True)
+    nz = s[:, 0] > 0
+    out[nz] /= s[nz]
+    return out, keep
+
+
+def limit_influences(W, max_influences):
+    """每顶点只保留最大的 max_influences 个权重并归一。"""
+    W = np.asarray(W, dtype=np.float64).copy()
+    if W.shape[1] > max_influences:
+        order = np.argsort(-W, axis=1)[:, max_influences:]
+        np.put_along_axis(W, order, 0.0, axis=1)
+    s = W.sum(axis=1, keepdims=True)
+    nz = s[:, 0] > 0
+    W[nz] /= s[nz]
+    return W
+
+
+# ---------------- UV 与贴图 ----------------
+
+def texel_density(V, F, UV_per_corner, texture_px):
+    """逐三角面纹素密度（纹素 ÷ 世界长度）= sqrt(UV 面积 ÷ 世界面积) × 贴图边长。UV_per_corner：(三角面数, 3, 2)。
+    返回 {"per_face", "median", "rel_spread"（(P95 − P5) ÷ 中位数）, "zero_uv_faces"}。"""
+    V = np.asarray(V, dtype=np.float64); F = np.asarray(F, dtype=np.int64); UV = np.asarray(UV_per_corner, dtype=np.float64)
+    a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
+    aw = 0.5 * np.linalg.norm(np.cross(b - a, c - a), axis=1)
+    e1, e2 = UV[:, 1] - UV[:, 0], UV[:, 2] - UV[:, 0]
+    au = 0.5 * np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0])
+    ok = (aw > 1e-20) & (au > 1e-20)
+    d = np.zeros(len(F))
+    d[ok] = np.sqrt(au[ok] / aw[ok]) * float(texture_px)
+    if not ok.any():
+        raise ValueError("INPUT_ERROR: 没有有效的 UV 面积")
+    med = float(np.median(d[ok]))
+    return {"per_face": d, "median": med, "rel_spread": float((np.percentile(d[ok], 95) - np.percentile(d[ok], 5)) / med),
+            "zero_uv_faces": int((~ok).sum())}
+
+
+def pack_orm(occlusion, roughness, metallic):
+    """通道打包为 glTF 约定：R = 遮蔽，G = 粗糙度，B = 金属度。输入为同尺寸的 0–1 单通道数组。"""
+    o, r, m = (np.asarray(x, dtype=np.float64) for x in (occlusion, roughness, metallic))
+    if not (o.shape == r.shape == m.shape) or o.ndim != 2:
+        raise ValueError("INPUT_ERROR: 三张图须为同尺寸的二维数组")
+    return np.clip(np.stack([o, r, m], axis=-1), 0.0, 1.0)
+
+
+# ---------------- 自检 ----------------
+
+def selfcheck():
+    res = {}
+    st = [{"center": [0, y, 1.0], "half_width": 0.2 + 0.05 * math.sin(i), "half_height": 0.3, "eps": 0.9} for i, y in enumerate(np.linspace(0, -2, 9))]
+    V, Q, T = sweep_mesh(st, 24)
+    h = mm.mesh_health(V, triangulate(Q, T))
+    res["sweep_watertight"] = bool(h["watertight"] and h["components"] == 1 and h["signed_volume"] > 0)
+    ar = mm.section_ar(V, triangulate(Q, T), [0, -1.0, 1.0], [0, -1, 0], [1, 0, 0])
+    res["sweep_section_ar"] = bool(abs(ar - 0.3 / (0.2 + 0.05 * math.sin(4))) < 0.03)
+    N = mm.vertex_normals(V, triangulate(Q, T))
+    V2, w = landmark_displacement(V, N, V[30], 0.3, 0.05)
+    res["displace_local"] = bool(np.array_equal(V2[w == 0], V[w == 0]) and np.abs(V2 - V).max() <= 0.05 + 1e-12 and (w > 0).sum() > 3)
+    V3, w3 = polyline_displacement(V, N, [[0.25, 0, 1.0], [0.25, -2, 1.0]], 0.08, -0.02)
+    res["groove_local"] = bool(np.array_equal(V3[w3 == 0], V[w3 == 0]) and (w3 > 0).any())
+    D = diffuse_direction_field(V, triangulate(Q, T), N, {0: [0, -1, 0], len(V) - 3: [0, -1, 0]}, 300)
+    nz = np.linalg.norm(D, axis=1) > 0.5
+    res["field_tangent_unit"] = bool(nz.mean() > 0.99 and np.abs((D[nz] * N[nz]).sum(axis=1)).max() < 1e-6)
+    res["field_follows_guides"] = bool(np.median(D[nz][:, 1]) < -0.5)
+    P, fi = poisson_points(V, triangulate(Q, T), 0.08, seed=1)
+    dmin = min(np.linalg.norm(P - p, axis=1)[np.linalg.norm(P - p, axis=1) > 0].min() for p in P[:60])
+    res["poisson_spacing"] = bool(dmin >= 0.08 - 1e-9 and len(P) > 200)
+    Tn = triangulate(Q, T)
+    fn = np.cross(V[Tn[fi, 1]] - V[Tn[fi, 0]], V[Tn[fi, 2]] - V[Tn[fi, 0]])
+    fn /= np.linalg.norm(fn, axis=1)[:, None]
+    Dp = D[Tn[fi, 0]]
+    good = np.linalg.norm(Dp - (Dp * fn).sum(axis=1)[:, None] * fn, axis=1) > 1e-3
+    M = instance_matrices(P[good], fn[good], Dp[good], lift_deg=25, scale=0.05, embed=0.004)
+    R = M[:, :3, :3] / 0.05
+    res["instance_orthonormal"] = bool(np.abs(np.einsum("nij,nkj->nik", R, R) - np.eye(3)).max() < 1e-9)
+    res["instance_embedded"] = bool((((M[:, :3, 3] - P[good]) * fn[good]).sum(axis=1) < 0).all())
+    cv, cq, cuv = card_strip([0, 0, 0], [0, -1, 0], [0, 0, 1], 0.1, 0.02, 4)
+    res["card_shape"] = bool(cv.shape == (10, 3) and len(cq) == 4 and abs(np.linalg.norm(cv[1] - cv[0]) - 0.02) < 1e-9 and cv[-1][2] > 0)
+    hx, b, err = roll_from_bend([0, 0, 1], [0, 0, 0], [0, -1, 0.2])
+    hx_m, _, _ = roll_from_bend([0, 0, 1], [0, 0, 0], [0, -1, 0.2])
+    res["hinge_axis"] = bool(err < 1e-6 and abs(np.dot(hx, [0, 0, -1])) < 1e-9 and np.allclose(hx, hx_m))
+    mid, end, cl = two_bone_ik([0, 0, 1], [0, -0.3, 0.2], 0.5, 0.5, [0, -1, 0])
+    res["ik_lengths"] = bool(not cl and abs(np.linalg.norm(mid - [0, 0, 1]) - 0.5) < 1e-9 and abs(np.linalg.norm(end - mid) - 0.5) < 1e-9)
+    _, _, cl2 = two_bone_ik([0, 0, 1], [0, 0, -5], 0.5, 0.5, [0, -1, 0])
+    res["ik_clamped_reported"] = bool(cl2)
+    a0, a1 = foot_trajectory(0.0, 0.6, 0.4, 0.1), foot_trajectory(0.999999, 0.6, 0.4, 0.1)
+    res["gait_loop_continuous"] = bool(np.linalg.norm(a0 - a1) < 1e-4)
+    zs = [foot_trajectory(p, 0.6, 0.4, 0.1)[2] for p in np.linspace(0, 0.6, 20, endpoint=False)]
+    res["gait_stance_on_ground"] = bool(max(abs(z) for z in zs) < 1e-12 and abs(foot_trajectory(0.8, 0.6, 0.4, 0.1)[2] - 0.1) < 1e-9)
+    ys = [foot_trajectory(p, 0.6, 0.4, 0.1)[1] for p in np.linspace(0, 0.6, 7, endpoint=False)]
+    res["gait_stance_uniform"] = bool(np.allclose(np.diff(ys), np.diff(ys)[0]))
+    W = np.array([[0.5, 0.3, 0.2], [0.0, 0.0, 1.0]])
+    W2, keep = merge_bone_weights(W, ["a", "b", "c"], {"a": None, "b": "a", "c": "b"}, ["c"])
+    res["merge_weights"] = bool(keep == ["a", "b"] and np.allclose(W2, [[0.5, 0.5], [0.0, 1.0]]))
+    res["limit_influences"] = bool(np.allclose(limit_influences(np.array([[0.4, 0.3, 0.2, 0.1]]), 2), [[4 / 7, 3 / 7, 0, 0]]))
+    Vq = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0]], dtype=float)
+    td = texel_density(Vq, np.array([[0, 1, 2]]), np.array([[[0, 0], [0.5, 0], [0, 0.5]]]), 1024)
+    res["texel_density"] = bool(abs(td["median"] - 512.0) < 1e-9)
+    res["pack_orm"] = bool(pack_orm(np.ones((2, 2)), np.full((2, 2), 0.5), np.zeros((2, 2))).shape == (2, 2, 3))
+    errs = 0
+    for fn_, args in ((sweep_rings, ([{"center": [0, 0, 0], "half_width": 1, "half_height": 1}],)), (falloff, (1.0, -1.0)),
+                      (foot_trajectory, (0.1, 1.5, 0.4, 0.1)), (hinge_axis, ([0, 0, 0], [0, 0, 1], [0, 0, 2])),
+                      (merge_bone_weights, (W, ["a", "b", "c"], {"a": None, "b": "a", "c": "b"}, ["a"])), (poisson_points, (V, Tn, 0.0))):
+        try:
+            fn_(*args)
+        except ValueError:
+            errs += 1
+    res["bad_inputs_rejected"] = errs == 6
+    return res
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "selfcheck":
+        r = selfcheck()
+        print(json.dumps(r, ensure_ascii=False, indent=1))
+        sys.exit(0 if all(r.values()) else 1)
+    print(__doc__)
+    sys.exit(2)

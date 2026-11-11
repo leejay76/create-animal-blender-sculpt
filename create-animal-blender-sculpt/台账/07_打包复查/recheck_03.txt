@@ -1,0 +1,21 @@
+## 根目录
+animal-blender-sculpt
+## 文件数
+78
+## 逐文件比对
+IDENTICAL
+## 隐藏/缓存
+0
+## 内部一致性
+rc=0
+{'file_count': 78, 'headings': 524, 'section_citations_checked': 845, 'file_refs_checked': 227, 'listed': 77, 'actual_non_skill': 77, 'description_chars': 387, 'scripts_parsed': 28, 'function_refs_checked': 164} problems 0
+## 解压副本运行
+gen_math rc=0
+env rc=0
+{"checked_values": 317, "problem_count": 0, "skipped": 19}
+selfproof rc=0
+## 运行后缓存
+0
+## 包
+97f9007e96675b2d42e52858cfb87be05a1ae3bb34a30267492669c8add05a2f  ../dist/animal-blender-sculpt.zip
+animal-blender-sculpt.zip
