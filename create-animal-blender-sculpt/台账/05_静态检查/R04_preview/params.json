@@ -1,0 +1,1 @@
+{"dimensions":[{"key":"horn_len","label_zh":"角长","node":"Horn_L","axis":"y","min":0.5,"max":1.5,"value":1.0}],"materials":[{"key":"skin_rough","label_zh":"皮肤粗糙度","material":"Skin","property":"roughness","min":0,"max":1,"value":0.7}]}

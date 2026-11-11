@@ -1,0 +1,30 @@
+## 根目录
+animal-blender-sculpt
+## 目录结构
+.
+./animal-blender-sculpt
+./animal-blender-sculpt/config
+./animal-blender-sculpt/references
+./animal-blender-sculpt/scripts
+./animal-blender-sculpt/templates
+## 文件数
+68
+## 与 skill 目录逐文件比对
+IDENTICAL
+## 隐藏/缓存文件
+0
+## 内部一致性（清单对应、frontmatter、引用、语法、纯净度）
+rc=0
+{'file_count': 68, 'headings': 524, 'section_citations_checked': 777, 'file_refs_checked': 204, 'listed': 67, 'actual_non_skill': 67, 'description_chars': 387, 'scripts_parsed': 18, 'function_refs_checked': 127} problems 0
+## 解压副本中的脚本运行
+20
+env rc=0
+{"checked_values": 316, "problem_count": 0, "skipped": 19}
+selfproof(fast) rc=0
+{"roundtrip_rel_err": 1.3061447348531254e-15, "orbit_invariant_err": 1.4210854715202004e-13, "tol": 1e-06, "ok": true}
+## 运行后缓存
+0
+## 包哈希
+ca2b948930fb26ed9bf8f5cbfd368ae3360c8edf3da942ec85dd26cb402f002c  ../dist/animal-blender-sculpt.skill
+total 664
+-rw-r--r-- 1 root root 677445 Nov 11 18:21 animal-blender-sculpt.skill

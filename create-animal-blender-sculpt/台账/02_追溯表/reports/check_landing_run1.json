@@ -1,0 +1,950 @@
+{
+ "check": "check_landing",
+ "problems": [
+  {
+   "type": "strength_weakened",
+   "id": "04-附录A-02",
+   "from": 3,
+   "to": 0
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-03",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-04",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-05",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-06",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-07",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-08",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-09",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-10",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-11",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-12",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-13",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-14",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-15",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-16",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-17",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-18",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-19",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-20",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-21",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-22",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-23",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-24",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-25",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-26",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-27",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-28",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-29",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-30",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-31",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-32",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-33",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-34",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-35",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-36",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-37",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-38",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-39",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-40",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-41",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-42",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-43",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-44",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-45",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-46",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-47",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-48",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-49",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-50",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-51",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-52",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-53",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-54",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-55",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-56",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-57",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-58",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-59",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-60",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-61",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-62",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-63",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-64",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-65",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-66",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-67",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-68",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-69",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-70",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-71",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-72",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-73",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-74",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-75",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-76",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-77",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-78",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-79",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-80",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-81",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-82",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-83",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-84",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-85",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-86",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-87",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-88",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-89",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-90",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录A-91",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-02",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-03",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-04",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-05",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-06",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-07",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-08",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-09",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-10",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-11",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-12",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-13",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-14",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-15",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-16",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-17",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-18",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-19",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-20",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-21",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-22",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-23",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-24",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-25",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-26",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-27",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-28",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-29",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-30",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-31",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-32",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-33",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-34",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-35",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-36",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-37",
+   "status": "未落地"
+  },
+  {
+   "type": "not_landed",
+   "id": "04-附录B-38",
+   "status": "未落地"
+  }
+ ],
+ "strength_candidates": [],
+ "unprocessed": [],
+ "stats": {
+  "no_content": 575,
+  "anchor_checked": 3930,
+  "fingerprint_checked": 3922,
+  "new_rows": 8,
+  "rejected": 8,
+  "evidence_rows": 2
+ },
+ "generated_files": [
+  "references/01a-decomposition-diagnosis-hierarchy.md",
+  "references/01b-decomposition-implementation-granularity.md",
+  "references/01c-decomposition-taskcard-acceptance.md",
+  "references/02a-seamless-skeleton-anatomy-mesh.md",
+  "references/02b-seamless-fusion-coverings-penetration.md",
+  "references/02c-seamless-gates-acceptance-params.md",
+  "references/03a-material-principles-science.md",
+  "references/03b-material-units-evidence-mss.md",
+  "references/03c-material-controlled-assignment.md",
+  "references/03d-material-animal-specifics.md",
+  "references/03e-material-metrics-acceptance-feedback.md",
+  "references/03f-material-freeze-taxa-stages-selfcheck.md",
+  "references/04a-realism-scope-toyfeatures-evidence.md",
+  "references/04b-realism-structure-head-coverings.md",
+  "references/04c-realism-material-color-life.md",
+  "references/04d-realism-review-anticheat-taxa.md",
+  "references/05a-fidelity-scope-principles-types.md",
+  "references/05b-fidelity-measurement-spec.md",
+  "references/05c-fidelity-geometry-pbr-procedural-lighting.md",
+  "references/05d-fidelity-acceptance-loop.md",
+  "references/06a-lifelike-scope-principles-typepacks.md",
+  "references/06b-lifelike-general-rules.md",
+  "references/06c-lifelike-topology-materials-animation.md",
+  "references/06d-lifelike-workflow-failures-checklist.md",
+  "references/07a-rig-scope-problems-architecture.md",
+  "references/07b-rig-r0-readiness-r1-skeleton.md",
+  "references/07c-rig-r2-skinning.md",
+  "references/07d-rig-r3-control-a1-animation-x1-export.md",
+  "references/07e-rig-protocol-difficulty-risks.md",
+  "references/08a-color-pipeline-principles-priors.md",
+  "references/08b-color-hard-intercepts-management-ruler.md",
+  "references/08c-color-qc-repair-terminal-states.md",
+  "references/09a-metrology-basics-camera-registration-views.md",
+  "references/09b-metrology-contract-metrics-attribution.md",
+  "references/09c-metrology-checker-selfproof-ledger-repair-report.md"
+ ],
+ "new_content_blocks": {
+  "references/01a-decomposition-diagnosis-hierarchy.md": {
+   "intro_lines": [
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/01b-decomposition-implementation-granularity.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/01c-decomposition-taskcard-acceptance.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": [
+    65,
+    66
+   ]
+  },
+  "references/02a-seamless-skeleton-anatomy-mesh.md": {
+   "intro_lines": [
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/02b-seamless-fusion-coverings-penetration.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/02c-seamless-gates-acceptance-params.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/03a-material-principles-science.md": {
+   "intro_lines": [
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/03b-material-units-evidence-mss.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": [
+    221,
+    222
+   ]
+  },
+  "references/03c-material-controlled-assignment.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/03d-material-animal-specifics.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/03e-material-metrics-acceptance-feedback.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/03f-material-freeze-taxa-stages-selfcheck.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": [
+    146,
+    147
+   ]
+  },
+  "references/04a-realism-scope-toyfeatures-evidence.md": {
+   "intro_lines": [
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/04b-realism-structure-head-coverings.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/04c-realism-material-color-life.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/04d-realism-review-anticheat-taxa.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": [
+    11,
+    141,
+    142
+   ]
+  },
+  "references/05a-fidelity-scope-principles-types.md": {
+   "intro_lines": [
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/05b-fidelity-measurement-spec.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/05c-fidelity-geometry-pbr-procedural-lighting.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/05d-fidelity-acceptance-loop.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/06a-lifelike-scope-principles-typepacks.md": {
+   "intro_lines": [
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/06b-lifelike-general-rules.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/06c-lifelike-topology-materials-animation.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/06d-lifelike-workflow-failures-checklist.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": [
+    8,
+    9
+   ]
+  },
+  "references/07a-rig-scope-problems-architecture.md": {
+   "intro_lines": [
+    3
+   ],
+   "new_block_lines": [
+    150
+   ]
+  },
+  "references/07b-rig-r0-readiness-r1-skeleton.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/07c-rig-r2-skinning.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/07d-rig-r3-control-a1-animation-x1-export.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/07e-rig-protocol-difficulty-risks.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": [
+    56,
+    57
+   ]
+  },
+  "references/08a-color-pipeline-principles-priors.md": {
+   "intro_lines": [
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/08b-color-hard-intercepts-management-ruler.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/08c-color-qc-repair-terminal-states.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/09a-metrology-basics-camera-registration-views.md": {
+   "intro_lines": [
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/09b-metrology-contract-metrics-attribution.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/09c-metrology-checker-selfproof-ledger-repair-report.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  }
+ },
+ "script": "absorb_checks.py",
+ "problem_count": 127,
+ "run_at": "2026-11-11T17:56:43.094482+00:00"
+}

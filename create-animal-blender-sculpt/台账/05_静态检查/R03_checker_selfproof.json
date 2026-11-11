@@ -1,0 +1,323 @@
+{
+ "time": "2026-11-11T08:33:16Z",
+ "numpy": "2.5.3",
+ "python": "3.13.18",
+ "checkers": {
+  "material_isolation_scan": {
+   "checker": "material_isolation_scan",
+   "certified": true,
+   "good": [
+    0.9830733984708786
+   ],
+   "bad": [
+    1.1920928955078125e-07
+   ],
+   "gap": 0.983073279261589,
+   "margin_required": 0.05,
+   "calibrated_threshold": 0.7373050786554813,
+   "detail": {
+    "ncc_procedural": 0.0169266015291214,
+    "ncc_pasted": 0.9999998807907104,
+    "repeat_procedural": 0.061130539491956466,
+    "repeat_tiled": 0.9999999999999998
+   }
+  },
+  "camera_model": {
+   "checker": "camera_model",
+   "certified": true,
+   "good": [
+    1.0
+   ],
+   "bad": [
+    0.0
+   ],
+   "gap": 1.0,
+   "margin_required": 0.05,
+   "calibrated_threshold": 0.75,
+   "detail": {
+    "selfcheck": {
+     "roundtrip_rel_err": 1.3061447348531254e-15,
+     "orbit_invariant_err": 1.4210854715202004e-13,
+     "tol": 1e-06,
+     "ok": true
+    },
+    "euclid_depth_defect_err": 0.04064324265339823
+   }
+  },
+  "color_cast_ruler": {
+   "checker": "color_cast_ruler",
+   "certified": true,
+   "good": [
+    1.0
+   ],
+   "bad": [
+    0.0,
+    0.0
+   ],
+   "gap": 1.0,
+   "margin_required": 0.05,
+   "calibrated_threshold": 0.75,
+   "detail": {
+    "ciede2000_reference_pair": 2.0424596801565764
+   }
+  },
+  "count": {
+   "checker": "count",
+   "certified": true,
+   "good": [
+    1.0
+   ],
+   "bad": [
+    0.0,
+    0.0
+   ],
+   "gap": 1.0,
+   "margin_required": 0.05,
+   "calibrated_threshold": 0.75,
+   "detail": {}
+  },
+  "detail_ratio": {
+   "checker": "detail_ratio",
+   "certified": true,
+   "good": [
+    0.9641569247399513,
+    0.9312454048077545
+   ],
+   "bad": [
+    0.05995205970207673,
+    0.21978349578122935
+   ],
+   "gap": 0.7114619090265252,
+   "margin_required": 0.05,
+   "calibrated_threshold": 0.7533799275511233,
+   "detail": {
+    "good_r": [
+     0.9515252523151223,
+     1.1000043206014276
+    ],
+    "oversmooth_r": 0.2716656603043588,
+    "overnoise_r": 2.9494235375342024,
+    "interval": [
+     0.55,
+     1.8
+    ],
+    "texture_amplitude": 0.041345249861478806
+   }
+  },
+  "mesh_health": {
+   "checker": "mesh_health",
+   "certified": true,
+   "good": [
+    1.0,
+    1.0
+   ],
+   "bad": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "gap": 1.0,
+   "margin_required": 0.05,
+   "calibrated_threshold": 0.75,
+   "detail": {
+    "洞": {
+     "boundary_edges": 5,
+     "nonmanifold_edges": 0,
+     "inconsistent_edges": 0,
+     "degenerate_faces": 0,
+     "duplicate_vertices": 0,
+     "components": 1,
+     "watertight": false
+    },
+    "翻转法线": {
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "inconsistent_edges": 3,
+     "degenerate_faces": 0,
+     "duplicate_vertices": 0,
+     "components": 1,
+     "watertight": false
+    },
+    "重合顶点": {
+     "boundary_edges": 4,
+     "nonmanifold_edges": 0,
+     "inconsistent_edges": 0,
+     "degenerate_faces": 0,
+     "duplicate_vertices": 1,
+     "components": 1,
+     "watertight": false
+    }
+   }
+  },
+  "mirror_pattern": {
+   "checker": "mirror_pattern",
+   "certified": true,
+   "good": [
+    1.0
+   ],
+   "bad": [
+    0.0
+   ],
+   "gap": 1.0,
+   "margin_required": 0.05,
+   "calibrated_threshold": 0.75,
+   "detail": {
+    "corr_independent": -0.02127787666735598,
+    "corr_mirrored": 1.0,
+    "limit": 0.6
+   }
+  },
+  "registration_front_back": {
+   "checker": "registration_front_back",
+   "certified": true,
+   "good": [
+    1.0
+   ],
+   "bad": [
+    0.0
+   ],
+   "gap": 1.0,
+   "margin_required": 0.05,
+   "calibrated_threshold": 0.75,
+   "detail": {
+    "no_prior": "前后未定",
+    "with_feature": "伙伴得分差在容差内，按前后可辨特征或先验保留主解",
+    "az": 0.0
+   }
+  },
+  "registration": {
+   "checker": "registration",
+   "certified": true,
+   "good": [
+    0.9794466555151795
+   ],
+   "bad": [
+    0.6432585726884436
+   ],
+   "gap": 0.33618808282673596,
+   "margin_required": 0.05,
+   "calibrated_threshold": 0.8953996348084955,
+   "detail": {
+    "recover_errors": [
+     {
+      "az": 0.05000000000001137,
+      "el": 0.09999999999999964,
+      "s_rel": 0.004134428488557607,
+      "du": 0.10963817115106167,
+      "dv": 0.0720960213170656
+     },
+     {
+      "az": 0.5999999999999943,
+      "el": 0.4499999999999993,
+      "s_rel": 0.007047683992849718,
+      "du": 0.08975611608116196,
+      "dv": 0.12790999202050557
+     },
+     {
+      "az": 0.30000000000001137,
+      "el": 0.05000000000000071,
+      "s_rel": 0.0031861124473919755,
+      "du": 0.10867820377387716,
+      "dv": 0.08986094972937053
+     }
+    ],
+    "recovered_within_tol": [
+     true,
+     true,
+     true
+    ]
+   }
+  },
+  "root_anchor": {
+   "checker": "root_anchor",
+   "certified": true,
+   "good": [
+    1.0,
+    1.0
+   ],
+   "bad": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "gap": 1.0,
+   "margin_required": 0.05,
+   "calibrated_threshold": 0.75,
+   "detail": {
+    "悬空": 0.010000000000000009,
+    "间隙超限": 0.0020000000000000018,
+    "深植过深": -0.04999999999999999
+   }
+  },
+  "section_ar": {
+   "checker": "section_ar",
+   "certified": true,
+   "good": [
+    1.0
+   ],
+   "bad": [
+    0.33333333333333326
+   ],
+   "gap": 0.6666666666666667,
+   "margin_required": 0.05,
+   "calibrated_threshold": 0.8333333333333333,
+   "detail": {
+    "area": 0.074539884989526
+   }
+  },
+  "silhouette_iou": {
+   "checker": "silhouette_iou",
+   "certified": true,
+   "good": [
+    0.9939123376623377,
+    0.9934274586173321
+   ],
+   "bad": [
+    0.8239826294039364,
+    0.5793243793243793,
+    0.6919006919006919,
+    0.7505040014661861
+   ],
+   "gap": 0.16944482921339565,
+   "margin_required": 0.05,
+   "calibrated_threshold": 0.9510662513139831,
+   "detail": {
+    "bad_cases": {
+     "比例错": 0.8239826294039364,
+     "缺部件": 0.5793243793243793,
+     "被裁切的视图": 0.6919006919006919,
+     "阴影与主体粘连": 0.7505040014661861
+    },
+    "contour_p95_good": 0.0038759689778089523,
+    "contour_p95_bad": [
+     0.035734668374061584,
+     0.19767442345619202,
+     0.19511929154396057,
+     0.23313236236572266
+    ],
+    "multi_component_dropped": 0
+   }
+  },
+  "symmetry": {
+   "checker": "symmetry",
+   "certified": true,
+   "good": [
+    1.0,
+    0.9990567150100224
+   ],
+   "bad": [
+    0.6298303614980217
+   ],
+   "gap": 0.3692263535120006,
+   "margin_required": 0.05,
+   "calibrated_threshold": 0.9067501266320221,
+   "detail": {}
+  }
+ },
+ "summary": {
+  "total": 13,
+  "certified": 13,
+  "failed": [],
+  "skipped_slow": []
+ }
+}

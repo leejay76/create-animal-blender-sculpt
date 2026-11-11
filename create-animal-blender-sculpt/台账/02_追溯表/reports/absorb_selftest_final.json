@@ -1,0 +1,163 @@
+{
+ "all_detected": true,
+ "cases": [
+  {
+   "case": "基线（未种缺陷）",
+   "check": "check_ledger+check_landing",
+   "rc": [
+    0,
+    0
+   ],
+   "problems": [
+    0,
+    0
+   ],
+   "detected": true
+  },
+  {
+   "case": "删去参考文档中的一行",
+   "check": "check_landing",
+   "expect": "anchor_text_mismatch",
+   "rc": 1,
+   "found_types": [
+    "anchor_text_mismatch",
+    "orphan_lines"
+   ],
+   "detected": true
+  },
+  {
+   "case": "改动参考文档中的一个数字",
+   "check": "check_landing",
+   "expect": "anchor_text_mismatch",
+   "rc": 1,
+   "found_types": [
+    "anchor_text_mismatch"
+   ],
+   "detected": true
+  },
+  {
+   "case": "落地文本与台账同步改数字（模拟施工时改了门限）",
+   "check": "check_landing",
+   "expect": "fingerprint_missing",
+   "rc": 1,
+   "found_types": [
+    "fingerprint_missing"
+   ],
+   "detected": true
+  },
+  {
+   "case": "把“必须”弱化为“建议”（落地与台账同步）",
+   "check": "check_landing",
+   "expect": "strength_weakened",
+   "rc": 1,
+   "found_types": [
+    "strength_weakened"
+   ],
+   "detected": true
+  },
+  {
+   "case": "参考文档中加入无台账条目的内容块",
+   "check": "check_landing",
+   "expect": "orphan_lines",
+   "rc": 1,
+   "found_types": [
+    "orphan_lines"
+   ],
+   "detected": true
+  },
+  {
+   "case": "去掉表格的一行",
+   "check": "check_landing",
+   "expect": "anchor_text_mismatch",
+   "rc": 1,
+   "found_types": [
+    "anchor_text_mismatch",
+    "orphan_lines"
+   ],
+   "detected": true
+  },
+  {
+   "case": "删去台账的一行",
+   "check": "check_ledger",
+   "expect": "uncovered_source_lines",
+   "rc": 1,
+   "found_types": [
+    "uncovered_source_lines"
+   ],
+   "detected": true
+  },
+  {
+   "case": "删去台账的一行（落地侧：孤儿）",
+   "check": "check_landing",
+   "expect": "orphan_lines",
+   "rc": 1,
+   "found_types": [
+    "orphan_lines"
+   ],
+   "detected": true
+  },
+  {
+   "case": "ID 重复",
+   "check": "check_ledger",
+   "expect": "duplicate_or_empty_id",
+   "rc": 1,
+   "found_types": [
+    "duplicate_or_empty_id"
+   ],
+   "detected": true
+  },
+  {
+   "case": "源文档自枚举后被改动",
+   "check": "check_ledger",
+   "expect": "source_changed_since_enumeration",
+   "rc": 1,
+   "found_types": [
+    "original_text_not_verbatim",
+    "source_changed_since_enumeration"
+   ],
+   "detected": true
+  },
+  {
+   "case": "修改后采纳缺保留项自查",
+   "check": "check_ledger",
+   "expect": "modified_without_selfcheck",
+   "rc": 1,
+   "found_types": [
+    "modified_without_selfcheck"
+   ],
+   "detected": true
+  },
+  {
+   "case": "标为不采纳的条目仍出现在 skill 中",
+   "check": "check_landing",
+   "expect": "rejected_item_present_in_skill",
+   "rc": 1,
+   "found_types": [
+    "orphan_lines",
+    "rejected_item_present_in_skill"
+   ],
+   "detected": true
+  },
+  {
+   "case": "移入脚本的函数被删除或改名",
+   "check": "check_landing",
+   "expect": "moved_function_missing",
+   "rc": 1,
+   "found_types": [
+    "moved_function_missing"
+   ],
+   "detected": true
+  },
+  {
+   "case": "台账出现无法解析的行（不得静默跳过）",
+   "check": "check_ledger",
+   "expect": "unparsable_ledger_lines",
+   "rc": 1,
+   "found_types": [
+    "uncovered_source_lines",
+    "unparsable_ledger_lines"
+   ],
+   "detected": true
+  }
+ ]
+}

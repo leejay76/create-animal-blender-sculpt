@@ -1,0 +1,156 @@
+{
+ "problems": [
+  {
+   "type": "missing_function_bare",
+   "file": "references/07b-rig-r0-readiness-r1-skeleton.md",
+   "ref": "spine_03"
+  },
+  {
+   "type": "missing_function_bare",
+   "file": "references/07b-rig-r0-readiness-r1-skeleton.md",
+   "ref": "tail_07"
+  },
+  {
+   "type": "missing_function_bare",
+   "file": "references/07d-rig-r3-control-a1-animation-x1-export.md",
+   "ref": "jaw_open"
+  },
+  {
+   "type": "missing_function_bare",
+   "file": "references/07d-rig-r3-control-a1-animation-x1-export.md",
+   "ref": "tail_curl"
+  },
+  {
+   "type": "missing_function_bare",
+   "file": "references/07d-rig-r3-control-a1-animation-x1-export.md",
+   "ref": "neck_arch"
+  },
+  {
+   "type": "missing_function_bare",
+   "file": "references/07d-rig-r3-control-a1-animation-x1-export.md",
+   "ref": "fin_flare"
+  },
+  {
+   "type": "missing_function_bare",
+   "file": "references/07d-rig-r3-control-a1-animation-x1-export.md",
+   "ref": "toe_spread"
+  },
+  {
+   "type": "missing_function_bare",
+   "file": "references/08a-color-pipeline-principles-priors.md",
+   "ref": "b_min"
+  },
+  {
+   "type": "missing_function_bare",
+   "file": "references/blender-implementation.md",
+   "ref": "use_deform"
+  },
+  {
+   "type": "missing_function_bare",
+   "file": "references/deliverables.md",
+   "ref": "swim_fast"
+  },
+  {
+   "type": "missing_function_bare",
+   "file": "references/deliverables.md",
+   "ref": "fly_flap"
+  },
+  {
+   "type": "missing_function_bare",
+   "file": "references/deliverables.md",
+   "ref": "root_motion"
+  },
+  {
+   "type": "missing_function_bare",
+   "file": "references/gpu-plugins-environment.md",
+   "ref": "compute_device_type"
+  },
+  {
+   "type": "missing_function_bare",
+   "file": "references/gpu-plugins-environment.md",
+   "ref": "enabled_devices"
+  },
+  {
+   "type": "missing_function_bare",
+   "file": "references/gpu-plugins-environment.md",
+   "ref": "is_gpu"
+  },
+  {
+   "type": "purity_placeholder",
+   "file": "references/03b-material-units-evidence-mss.md",
+   "line": 3,
+   "text": "板中的 `#xxxxxx`、`x%` 为占位符；引号内的示例数值仅示意格式。  ## "
+  },
+  {
+   "type": "purity_placeholder",
+   "file": "references/03b-material-units-evidence-mss.md",
+   "line": 222,
+   "text": "词表（替代形容词）  下表引号内的数值与占位符仅示意格式。  | 要描述的内容 | 写"
+  },
+  {
+   "type": "purity_placeholder",
+   "file": "references/03f-material-freeze-taxa-stages-selfcheck.md",
+   "line": 147,
+   "text": "与坏的对照  下表“好的写法”中的数值与占位符仅示意格式。  | 不好的写法 | 好的"
+  },
+  {
+   "type": "purity_process_leak",
+   "file": "references/04a-realism-scope-toyfeatures-evidence.md",
+   "line": 5,
+   "text": "`04d-`（§9–§12、附录）。  执行者：AI 建模代理。全程自动闭环：数据自检"
+  },
+  {
+   "type": "purity_evolution",
+   "file": "references/06b-lifelike-general-rules.md",
+   "line": 12,
+   "text": "足动物前肢承担超过一半体重（经验值），因此前半身骨骼与肌肉更粗壮。 - 统一单位，并"
+  },
+  {
+   "type": "purity_process_leak",
+   "file": "references/09a-metrology-basics-camera-registration-views.md",
+   "line": 56,
+   "text": "上的阶段检查点。它们与文档组吸收规范中的吸收台账、G2 与 G3 闸口是不同概念，互不替"
+  },
+  {
+   "type": "purity_placeholder",
+   "file": "references/09c-metrology-checker-selfproof-ledger-repair-report.md",
+   "line": 246,
+   "text": "分别计算哈希 |  契约文件由模板生成，占位符为 `{{ASSET}}`、`{{INP"
+  },
+  {
+   "type": "purity_evolution",
+   "file": "references/previewer.md",
+   "line": 30,
+   "text": "当前交付级的 `.glb`，同时导出参数修改记录 `…_param_changes.js"
+  },
+  {
+   "type": "purity_evolution",
+   "file": "references/previewer.md",
+   "line": 50,
+   "text": "用于查看与沟通。需要采纳时，按导出的参数修改记录把改动写回 `.blend`（尺寸参数写"
+  },
+  {
+   "type": "purity_placeholder",
+   "file": "scripts/contract.py",
+   "line": 96,
+   "text": "ise ValueError(\"契约模板占位符未全部替换\")     views = "
+  },
+  {
+   "type": "purity_process_leak",
+   "file": "scripts/ledger.py",
+   "line": 6,
+   "text": "。 生产台账与 skill 之外的任何“吸收台账”无关，只记录本资产的生产过程。 命令："
+  }
+ ],
+ "stats": {
+  "file_count": 68,
+  "headings": 524,
+  "section_citations_checked": 758,
+  "file_refs_checked": 202,
+  "listed": 67,
+  "actual_non_skill": 67,
+  "description_chars": 387,
+  "scripts_parsed": 18,
+  "function_refs_checked": 168
+ }
+}

@@ -1,0 +1,94 @@
+### env_check
+python>=3.9                                  可用  3.13.18
+numpy                                        可用  2.5.3
+file:config/defaults.json                    可用  
+file:templates/acceptance_contract.md        可用  
+file:templates/preview_template.html         可用  
+file:templates/rig_templates.json            可用  
+file:templates/asset_spec.json               可用  
+config 可解析                                   可用  
+module:abs_common                            可用  
+module:color_tools                           可用  
+module:metrics_image                         可用  
+module:metrics_mesh                          可用  
+module:camera_registration                   可用  
+module:contract                              可用  
+module:ledger                                可用  
+module:checker_selfproof                     可用  
+module:offline_selftest                      可用  
+module:consistency_check                     可用  
+module:build_preview                         可用  
+bpy（Blender 内）                               缺失（可选）  当前不在 Blender 内：建模、渲染、烘焙、导出步骤不可执行，须如实写“未执行、未验证”
+GPU 监控命令:nvidia-smi                          缺失（可选）  
+GPU 监控命令:rocm-smi                            缺失（可选）  
+GPU 监控命令:amd-smi                             缺失（可选）  
+GPU 监控命令:radeontop                           缺失（可选）  
+GPU 监控命令:xpu-smi                             缺失（可选）  
+GPU 监控命令:intel_gpu_top                       缺失（可选）  
+GPU 监控命令:powermetrics                        缺失（可选）  
+rc=0
+### consistency_check
+{"checked_values": 316, "problem_count": 0, "skipped": 19}
+rc=0
+### camera_registration selfcheck
+{"roundtrip_rel_err": 1.3061447348531254e-15, "orbit_invariant_err": 1.4210854715202004e-13, "tol": 1e-06, "ok": true}
+rc=0
+### camera_registration bad input
+INPUT_ERROR: [Errno 2] No such file or directory: '/nonexistent.npy'
+rc=2
+### color_tools deltae same
+{"deltaE00": 0.0}
+rc=0
+### color_tools deltae diff
+{"deltaE00": 46.52896692292468}
+rc=0
+### color_tools bad hex
+INPUT_ERROR: invalid literal for int() with base 16: 'zz'
+rc=2
+### color_tools project
+{"role": "fur_melanin", "final_hex": "#1F1F1F", "prior_clamped": true, "lab": [11.758, -0.0, 0.0], "input_hex": "#000000", "evidence_required": false}
+rc=0
+### color_tools project bad role
+INPUT_ERROR: INPUT_ERROR: 未登记的颜色角色 'no_such_role'；新角色按 08 §5.2 建表规程追加，不放宽已有范围
+rc=2
+### ledger append/verify
+{"seq": 1, "hash": "2096f3edd236bfa34e1e8ed936e34229618674cf25b4138eb10444fb11194ab9"}
+rc=0
+{"seq": 2, "hash": "b97e82c63b5a7a830d295e3345e279d5572571e28c785173352d419fc7e57f7a"}
+rc=0
+{"problems": []}
+rc=0
+### ledger bad op
+INPUT_ERROR: 未登记的操作 'hack'；可用：bake、build、calibrate、contract、decision、export、fit、freeze_camera、freeze_part、gate_eval、holdout_eval、modify_part、reaccept_part、refreeze_part、register、render、repair、rollback、sculpt、selfproof、snapshot、unfreeze_camera、unfreeze_part、view_role_change
+rc=2
+### ledger tamper
+{"problems": ["第 1 条内容哈希不符（记录被改动）"]}
+rc=1
+### contract verify missing
+INPUT_ERROR: [Errno 2] No such file or directory: '/tmp/claude-0/-home-user-create-animal-blender-sculpt/b471846b-df2e-5ca5-b8f4-842fd00277ec/scratchpad/r06/none/contract.json'
+rc=2
+### gpu_setup pure logic
+['OPTIX', 'CUDA', 'METAL', 'NEWBACKEND']
+[]
+None
+['amd-smi', 'metric']
+None
+{'cmd': None, 'note': '未找到 unknown_vendor 的系统监控命令；改用耗时对比与渲染日志作为证据'}
+rc=0
+### gpu_setup main outside blender
+本脚本须在 Blender 内运行：blender --background --python gpu_setup.py -- [--report F] [--require-gpu]
+rc=2
+### bl_export pure logic
+asset_a_L1_engine.glb asset_a_L1_engine.fbx asset_a_L0.glb asset_a_L3.glb
+ERR INPUT_ERROR: 交付级须为 L0、L1、L2、L3
+ERR UNSAFE_NAME: 'Bad Name'。名称不是安全标识（小写字母、数字、下划线）。下一步：改名后重试，脚本不做静默清洗。
+ERR INPUT_ERROR: 扩展名须为 glb 或 fbx
+rc=0
+### bl_bake pure logic
+[2048, 2048, 1024, 512]
+ERR INPUT_ERROR: 交付级须为 L0、L1、L2、L3
+rc=0
+### metrics_mesh capsule
+{'boundary_edges': 0, 'nonmanifold_edges': 0, 'inconsistent_edges': 0, 'degenerate_faces': 0, 'duplicate_vertices': 0, 'components': 1, 'signed_volume': 0.15704369875814395, 'watertight': True}
+{'boundary_edges': 5, 'nonmanifold_edges': 0, 'inconsistent_edges': 0, 'degenerate_faces': 0, 'duplicate_vertices': 0, 'components': 1, 'signed_volume': 0.15690578877118663, 'watertight': False}
+rc=0

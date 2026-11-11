@@ -1,0 +1,135 @@
+{
+ "check": "check_ledger",
+ "problems": [],
+ "unprocessed": [],
+ "stats": {
+  "01": {
+   "rows": 524,
+   "by_verdict": {
+    "无实质内容": 50,
+    "采纳": 471,
+    "修改后采纳": 2,
+    "新增": 1
+   },
+   "src_sha256": "7c124170697301433b8d865633bc05a56e5e2372a46e9930e7bafa53e7565641",
+   "src_lines": 653,
+   "nonblank": 523,
+   "uncovered": 0,
+   "multiply_covered": 0
+  },
+  "02": {
+   "rows": 507,
+   "by_verdict": {
+    "无实质内容": 93,
+    "采纳": 397,
+    "修改后采纳": 17
+   },
+   "src_sha256": "a40343f784815a9085fe8980832e702872240ae5405f812cfb4ce916d030b493",
+   "src_lines": 688,
+   "nonblank": 507,
+   "uncovered": 0,
+   "multiply_covered": 0
+  },
+  "03": {
+   "rows": 955,
+   "by_verdict": {
+    "无实质内容": 99,
+    "采纳": 839,
+    "修改后采纳": 13,
+    "新增": 2,
+    "不采纳": 2
+   },
+   "src_sha256": "3e9b707d28c321181e687815247f0966e8abd0b4610fea54775a7a2da58e2ae7",
+   "src_lines": 1218,
+   "nonblank": 953,
+   "uncovered": 0,
+   "multiply_covered": 0
+  },
+  "04": {
+   "rows": 495,
+   "by_verdict": {
+    "无实质内容": 68,
+    "采纳": 297,
+    "修改后采纳": 128,
+    "新增": 2
+   },
+   "src_sha256": "8558aa40a86fe137e28fc6e14876dc859e16d9853ac019bf884ecac5eea9d78b",
+   "src_lines": 678,
+   "nonblank": 493,
+   "uncovered": 0,
+   "multiply_covered": 0
+  },
+  "05": {
+   "rows": 454,
+   "by_verdict": {
+    "无实质内容": 55,
+    "采纳": 393,
+    "修改后采纳": 6
+   },
+   "src_sha256": "63fe1a0cde0db5dd867d2c1fb391d21f2dd8546ee6a26344c1ee9b496d62008b",
+   "src_lines": 575,
+   "nonblank": 454,
+   "uncovered": 0,
+   "multiply_covered": 0
+  },
+  "06": {
+   "rows": 419,
+   "by_verdict": {
+    "无实质内容": 39,
+    "修改后采纳": 3,
+    "采纳": 376,
+    "新增": 1
+   },
+   "src_sha256": "c78c3636a41d6d00cd213dddf2c6e6a133bf5b583010dd94021a78815ec63a3b",
+   "src_lines": 522,
+   "nonblank": 418,
+   "uncovered": 0,
+   "multiply_covered": 0
+  },
+  "07": {
+   "rows": 549,
+   "by_verdict": {
+    "无实质内容": 65,
+    "修改后采纳": 7,
+    "采纳": 469,
+    "新增": 2,
+    "不采纳": 6
+   },
+   "src_sha256": "738a48a981ef6194c668c3f4b4c0a4f576f8c30f1636ea3822d41fb7c3ab63b8",
+   "src_lines": 744,
+   "nonblank": 547,
+   "uncovered": 0,
+   "multiply_covered": 0
+  },
+  "08": {
+   "rows": 335,
+   "by_verdict": {
+    "无实质内容": 25,
+    "采纳": 308,
+    "修改后采纳": 2
+   },
+   "src_sha256": "92223dbc9e7011f53b9cd3ea1f3688e864f3a7bba1de9363bcb6f5503cb00b67",
+   "src_lines": 414,
+   "nonblank": 335,
+   "uncovered": 0,
+   "multiply_covered": 0
+  },
+  "09": {
+   "rows": 403,
+   "by_verdict": {
+    "无实质内容": 81,
+    "采纳": 316,
+    "修改后采纳": 6
+   },
+   "src_sha256": "359938498e244271483049ed339f7bbc44efa997e2ab05f89a3c46d8f61e2999",
+   "src_lines": 589,
+   "nonblank": 403,
+   "uncovered": 0,
+   "multiply_covered": 0
+  },
+  "total_rows": 4641
+ },
+ "script": "absorb_checks.py",
+ "problem_count": 0,
+ "run_at": "2026-11-11T17:56:42.921255+00:00"
+}

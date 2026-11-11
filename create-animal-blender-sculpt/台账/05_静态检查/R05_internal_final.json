@@ -1,0 +1,14 @@
+{
+ "problems": [],
+ "stats": {
+  "file_count": 68,
+  "headings": 524,
+  "section_citations_checked": 777,
+  "file_refs_checked": 204,
+  "listed": 67,
+  "actual_non_skill": 67,
+  "description_chars": 387,
+  "scripts_parsed": 18,
+  "function_refs_checked": 127
+ }
+}
