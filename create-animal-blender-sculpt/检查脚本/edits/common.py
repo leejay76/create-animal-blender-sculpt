@@ -54,3 +54,12 @@ CLEAN += [
  (r'(?<=[一-鿿])(§\d)', r' \1', 'notation', '空格清理', None, 'optional'),
  (r'(§\d+(?:\.\d+)*[A-Z]?)(?=[一-鿿])', r'\1 ', 'notation', '空格清理', None, 'optional'),
 ]
+CHAP = [(r'第(' + _N + r')章', lambda m: f'§{_cn2i(m.group(1))}', 'notation', '章号写法归一为 §', None, 'optional')]
+SHORT03 = [
+ (r'（下称“色彩方案”）', '', 'notation', '删除简称定义（简称统一改为细则编号）', None, 'optional'),
+ (r'部件拆解方案', '细则 01', 'notation', '文档简称改为细则编号', None, 'optional'),
+ (r'部件方案\s*(?=\d)', '细则 01 §', 'notation', '文档简称改为细则编号', None, 'optional'),
+ (r'部件方案', '细则 01', 'notation', '文档简称改为细则编号', None, 'optional'),
+ (r'色彩方案\s*(?=\d)', '细则 08 §', 'notation', '文档简称改为细则编号', None, 'optional'),
+ (r'色彩方案', '细则 08', 'notation', '文档简称改为细则编号', None, 'optional'),
+]

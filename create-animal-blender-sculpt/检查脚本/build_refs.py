@@ -171,8 +171,10 @@ def main():
         for ln in range(a, b + 1):
             text = lines[ln - 1]
             is_fence = text.strip().startswith('```')
-            if text.strip() == '' and not in_code:
-                if out and out[-1] != '':
+            if text.strip() == '':
+                if in_code:
+                    out.append('')
+                elif out and out[-1] != '':
                     out.append('')
                 continue
             row = dict(id=None, source_doc=D['src'], source_section=sec_title, line_start=ln, line_end=ln,
@@ -281,7 +283,7 @@ def main():
     if len(src_rows) != rep['nonblank']:
         errors.append(f'行覆盖不等: 台账源条目 {len(src_rows)} ≠ 源非空行 {rep["nonblank"]}')
     if errors:
-        print(json.dumps(rep, ensure_ascii=False, indent=1))
+        print('\n'.join(errors))
         print('FAILED'); sys.exit(1)
     if not dry:
         for target, out in outputs.items():
