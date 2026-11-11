@@ -15,7 +15,9 @@ DOC = dict(
    '本文件收录细则 04 的 §9–§12 与附录 A、B。引用写法 `04 §x.y`。'),
  ],
  drop=[
-  (536, 633, '修改后采纳', MV, 'scripts/metrics_image.py'),
+  (536, 593, '修改后采纳', MV, 'scripts/metrics_image.py'),
+  (594, 614, '修改后采纳', MV, 'scripts/metrics_mesh.py'),
+  (615, 633, '修改后采纳', MV, 'scripts/metrics_image.py'),
   (639, 678, '修改后采纳', MV, 'scripts/metrics_image.py'),
  ],
  replace={

@@ -61,10 +61,12 @@
   1,
   1,
   0,
-  1
+  1,
+  1,
+  0
  ],
  "errors": [],
- "built_at": "2026-11-11T07:53:12.559156+00:00",
+ "built_at": "2026-11-11T17:59:08.703347+00:00",
  "outputs": {
   "references/07a-rig-scope-problems-architecture.md": 170,
   "references/07b-rig-r0-readiness-r1-skeleton.md": 171,

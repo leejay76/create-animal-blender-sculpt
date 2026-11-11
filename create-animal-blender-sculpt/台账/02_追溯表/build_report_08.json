@@ -58,6 +58,7 @@
   54,
   1,
   1,
+  1,
   0,
   0,
   6,
@@ -65,10 +66,12 @@
   2,
   1,
   0,
-  0
+  0,
+  2,
+  1
  ],
  "errors": [],
- "built_at": "2026-11-11T07:54:20.483669+00:00",
+ "built_at": "2026-11-11T17:59:56.589482+00:00",
  "outputs": {
   "references/08a-color-pipeline-principles-priors.md": 168,
   "references/08b-color-hard-intercepts-management-ruler.md": 126,

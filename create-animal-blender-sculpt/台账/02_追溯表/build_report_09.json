@@ -50,10 +50,12 @@
   3,
   1,
   0,
+  0,
+  0,
   0
  ],
  "errors": [],
- "built_at": "2026-11-11T17:48:24.046899+00:00",
+ "built_at": "2026-11-11T17:59:08.831062+00:00",
  "outputs": {
   "references/09a-metrology-basics-camera-registration-views.md": 232,
   "references/09b-metrology-contract-metrics-attribution.md": 117,

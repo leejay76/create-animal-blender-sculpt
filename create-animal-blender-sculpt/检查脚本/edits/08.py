@@ -18,6 +18,7 @@ DOC = dict(
  },
  insert={},
  sub=XREF + SHORT08 + SHORT03 + BASE + CHAP + [
+ (r'按 18\.3 记决策日志，流程结束时按 18\.5 输出', '按 03 §18.3 记决策日志，流程结束时按 03 §18.5 输出', 'notation', '跨细则节号补全细则编号（18.3、18.5 指细则 03）', (261, 261)),
   (r'例如「\[COAT-BACK-GUARD\]', '仅示意格式：「[COAT-BACK-GUARD]', 'content', '示例值标注“仅示意格式”'),
  ] + LEVEL + CLEAN,
 )

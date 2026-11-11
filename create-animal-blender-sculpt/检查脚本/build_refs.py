@@ -233,7 +233,7 @@ def main():
                     row['landing_file'] = lf
                     row['landing_anchor'] = lf
                     row['landing_form'] = '脚本' if lf.startswith('scripts/') else ('配置项' if lf.startswith('config/') else ('模板' if lf.startswith('templates/') else '规则正文'))
-                    row['status'] = '未落地'
+                    row['status'] = '已落地'  # 是否真的落地由 absorb_checks.py check_landing 对落地文件做指纹核对
                     row['moved'] = True
                     row['modification'] = json.dumps(dict(改前=text, 改后='移至 ' + lf, 原因=r, 保留项自查='见落地文件；由 check_landing 做指纹核对'), ensure_ascii=False)
                 else:

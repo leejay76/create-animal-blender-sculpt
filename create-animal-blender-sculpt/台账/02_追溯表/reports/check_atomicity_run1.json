@@ -1,0 +1,146 @@
+{
+ "check": "check_atomicity",
+ "problems": [],
+ "warnings": [
+  {
+   "id": "03-7.9-03",
+   "thresholds": 5,
+   "strength_words": 0,
+   "chars": 54
+  },
+  {
+   "id": "03-12.2-06",
+   "thresholds": 3,
+   "strength_words": 0,
+   "chars": 73
+  },
+  {
+   "id": "04-3.1-04",
+   "thresholds": 4,
+   "strength_words": 0,
+   "chars": 207
+  },
+  {
+   "id": "04-3.4-03",
+   "thresholds": 3,
+   "strength_words": 0,
+   "chars": 92
+  },
+  {
+   "id": "04-3.5-06",
+   "thresholds": 3,
+   "strength_words": 0,
+   "chars": 69
+  },
+  {
+   "id": "04-3.9-02",
+   "thresholds": 3,
+   "strength_words": 3,
+   "chars": 238
+  },
+  {
+   "id": "04-4.1-13",
+   "thresholds": 4,
+   "strength_words": 0,
+   "chars": 60
+  },
+  {
+   "id": "04-5.2-14",
+   "thresholds": 3,
+   "strength_words": 0,
+   "chars": 57
+  },
+  {
+   "id": "04-6.10-02",
+   "thresholds": 3,
+   "strength_words": 0,
+   "chars": 149
+  },
+  {
+   "id": "04-6.10-06",
+   "thresholds": 3,
+   "strength_words": 0,
+   "chars": 117
+  },
+  {
+   "id": "04-7-02",
+   "thresholds": 4,
+   "strength_words": 0,
+   "chars": 100
+  },
+  {
+   "id": "04-8.1-02",
+   "thresholds": 8,
+   "strength_words": 0,
+   "chars": 168
+  },
+  {
+   "id": "05-2-16",
+   "thresholds": 0,
+   "strength_words": 3,
+   "chars": 78
+  },
+  {
+   "id": "05-4.1-09",
+   "thresholds": 4,
+   "strength_words": 1,
+   "chars": 151
+  },
+  {
+   "id": "05-10.7-05",
+   "thresholds": 3,
+   "strength_words": 0,
+   "chars": 110
+  },
+  {
+   "id": "06-4.6-24",
+   "thresholds": 3,
+   "strength_words": 0,
+   "chars": 103
+  },
+  {
+   "id": "06-13.1-03",
+   "thresholds": 3,
+   "strength_words": 0,
+   "chars": 102
+  },
+  {
+   "id": "07-4.1-15",
+   "thresholds": 3,
+   "strength_words": 0,
+   "chars": 56
+  },
+  {
+   "id": "07-5.4-02",
+   "thresholds": 4,
+   "strength_words": 0,
+   "chars": 97
+  },
+  {
+   "id": "07-9-07",
+   "thresholds": 3,
+   "strength_words": 0,
+   "chars": 117
+  },
+  {
+   "id": "08-5.1-09",
+   "thresholds": 3,
+   "strength_words": 0,
+   "chars": 218
+  },
+  {
+   "id": "08-11-06",
+   "thresholds": 3,
+   "strength_words": 0,
+   "chars": 118
+  }
+ ],
+ "unprocessed": [],
+ "stats": {
+  "warning_count": 22,
+  "note": "原子化粒度按裁决 J04 以源文档行为条目；警告行不再拆条，其全部数值由行级指纹核对覆盖"
+ },
+ "script": "absorb_checks.py",
+ "problem_count": 0,
+ "run_at": "2026-11-11T17:57:17.130179+00:00"
+}
