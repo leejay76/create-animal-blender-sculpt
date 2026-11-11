@@ -1,0 +1,50 @@
+{
+ "errors": [],
+ "template": {
+  "title": "未注入资产数据",
+  "msg": "模板尚未注入资产数据：用 scripts/build_preview.py 生成，或把 .glb 拖入窗口查看。",
+  "state": null
+ },
+ "asset": {
+  "title": "testasset",
+  "state": {
+   "level": "L1",
+   "tris": 36,
+   "meshes": 3,
+   "bones": 2,
+   "clips": 1,
+   "parts": 3
+  },
+  "msg": "已显示交付级 L1（内嵌 L1）",
+  "partCount": "3 个部件",
+  "clips": [
+   "idle_loop（1.00 s）"
+  ],
+  "labels": [
+   "左角鞘",
+   "主体皮肤",
+   "左眼球"
+  ],
+  "leaders": 3,
+  "playing": true,
+  "changeCount": "1 项修改",
+  "lastExport": {
+   "bytes": 6768,
+   "changes": 1
+  },
+  "downloads": [
+   "testasset_L1_preview_derived.glb",
+   "testasset_L1_preview_derived_param_changes.json"
+  ],
+  "msgL3": "交付级 L3 尚未加载：把对应的 .glb 文件拖入窗口，或用“选择文件”加载。",
+  "afterL2": {
+   "level": "L1",
+   "tris": 36,
+   "meshes": 3,
+   "bones": 2,
+   "clips": 1,
+   "parts": 3
+  }
+ }
+}
+rc=0

@@ -1,0 +1,18 @@
+{
+ "asset": "testasset",
+ "level": "L1",
+ "source": "内嵌 L1",
+ "derived": true,
+ "notice": "预览器导出的文件是派生版本；.blend 是唯一源文件。按本记录把修改回写到 Blender 源文件后重新导出各交付级。",
+ "exported_at": "2026-11-11T17:32:25.619Z",
+ "changes": [
+  {
+   "key": "horn_len",
+   "kind": "dimension",
+   "target": "Horn_L",
+   "property": "y",
+   "original": 1,
+   "value": 1.3
+  }
+ ]
+}
