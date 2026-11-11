@@ -67,3 +67,5 @@ SHORT03 += [
  (r'材质一致性方案\s*(?=\d)', '细则 03 §', 'notation', '文档简称改为细则编号', None, 'optional'),
  (r'材质一致性方案', '细则 03', 'notation', '文档简称改为细则编号', None, 'optional'),
 ]
+CLEAN += [(r'层级 层级 L', '层级 L', 'notation', '空格清理', None, 'optional')]
+CLEAN += [(r'层级层级 L', '层级 L', 'notation', '空格清理', None, 'optional')]

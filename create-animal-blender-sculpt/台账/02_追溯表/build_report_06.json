@@ -54,10 +54,12 @@
   2,
   0,
   10,
-  8
+  8,
+  0,
+  0
  ],
  "errors": [],
- "built_at": "2026-11-11T07:51:32.168449+00:00",
+ "built_at": "2026-11-11T07:53:12.491466+00:00",
  "outputs": {
   "references/06a-lifelike-scope-principles-typepacks.md": 97,
   "references/06b-lifelike-general-rules.md": 154,

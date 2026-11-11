@@ -36,10 +36,12 @@
   4,
   0,
   12,
-  12
+  12,
+  0,
+  0
  ],
  "errors": [],
- "built_at": "2026-11-11T07:49:07.194060+00:00",
+ "built_at": "2026-11-11T07:53:12.187903+00:00",
  "outputs": {
   "references/02a-seamless-skeleton-anatomy-mesh.md": 228,
   "references/02b-seamless-fusion-coverings-penetration.md": 234,

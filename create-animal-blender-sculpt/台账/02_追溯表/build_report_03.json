@@ -57,10 +57,12 @@
   25,
   2,
   5,
-  6
+  6,
+  0,
+  0
  ],
  "errors": [],
- "built_at": "2026-11-11T07:49:21.362095+00:00",
+ "built_at": "2026-11-11T07:53:12.301090+00:00",
  "outputs": {
   "references/03a-material-principles-science.md": 179,
   "references/03b-material-units-evidence-mss.md": 261,
