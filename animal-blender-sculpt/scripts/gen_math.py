@@ -10,7 +10,7 @@ Blender 侧生成脚本（bl_blockout、bl_fusion、bl_sculpt、bl_coverings、b
   poisson_points                  表面点阵（近似等间距），instance_matrices 由法线与方向场求实例变换（羽、鳞、卡片）
   card_strip                      毛发卡片条带顶点
   roll_from_bend / hinge_axis     由 bend_vec 求骨的 roll 参考向量与铰链转轴（07 §5.3）
-  two_bone_ik                     两段肢的解析 IK（供足端轨迹求关节位置）
+  two_bone_ik / three_segment_leg 两段肢与三段腿的解析 IK；split_weights_along_bone 扭转骨权重拆分；quat_between 最小旋转
   gait_phase / foot_trajectory    步态相位与足端轨迹（07 §8.2–§8.3）
   merge_bone_weights              删减骨时把权重并入父骨并归一（交付级派生）
   texel_density                   纹素密度与均匀性
@@ -315,6 +315,63 @@ def two_bone_ik(root, target, len_a, len_b, bend_dir):
     return mid, r + dc * u, clamped
 
 
+def three_segment_leg(root, foot_target, len_a, len_b, len_c, distal_dir, bend_dir):
+    """三段腿（大腿、小腿、跖或掌；趾行与蹄行动物的后肢与前肢远端）：远端段的朝向由足控制器给定（distal_dir：由飞节或腕指向球节或趾根的单位方向），
+    先由足目标反推远端段的近端关节（飞节），再对前两段做解析 IK。这样不会出现三段链数值 IK 的翻转（07 §7.2）。
+    返回 (膝或肘位置, 飞节或腕位置, 实际足端位置, 是否被截断)。"""
+    d = np.asarray(distal_dir, dtype=np.float64)
+    n = np.linalg.norm(d)
+    if n < 1e-12:
+        raise ValueError("INPUT_ERROR: distal_dir 为零向量")
+    d = d / n
+    hock_target = np.asarray(foot_target, dtype=np.float64) - len_c * d
+    mid, hock, clamped = two_bone_ik(root, hock_target, len_a, len_b, bend_dir)
+    return mid, hock, hock + len_c * d, clamped
+
+
+def split_weights_along_bone(V, w, head, tail, segments):
+    """扭转骨的权重拆分（07 §6.3）：把一根骨的权重 w 按顶点在骨轴上的投影位置分给 segments 根扭转段，相邻段之间线性过渡。
+    返回 (顶点数, segments) 的权重，逐行之和等于 w。"""
+    if segments < 2:
+        raise ValueError("INPUT_ERROR: 扭转段数须不小于 2")
+    V = np.asarray(V, dtype=np.float64); w = np.asarray(w, dtype=np.float64)
+    axis = np.asarray(tail, dtype=np.float64) - np.asarray(head, dtype=np.float64)
+    L2 = float(axis @ axis)
+    if L2 < 1e-20:
+        raise ValueError("INPUT_ERROR: 骨长为零")
+    t = np.clip(((V - np.asarray(head, dtype=np.float64)) @ axis) / L2, 0.0, 1.0) * segments - 0.5   # 以各段中心为节点
+    t = np.clip(t, 0.0, segments - 1.0)
+    i0 = np.floor(t).astype(int)
+    i1 = np.minimum(i0 + 1, segments - 1)
+    f = t - i0
+    out = np.zeros((len(V), segments))
+    np.add.at(out, (np.arange(len(V)), i0), (1 - f) * w)
+    np.add.at(out, (np.arange(len(V)), i1), f * w)
+    return out
+
+
+def quat_between(a, b):
+    """把单位方向 a 转到 b 的最小旋转四元数 (w, x, y, z)。方向相反时取任一垂直轴转 180°。"""
+    a = np.asarray(a, dtype=np.float64); b = np.asarray(b, dtype=np.float64)
+    a = a / np.linalg.norm(a); b = b / np.linalg.norm(b)
+    d = float(np.clip(np.dot(a, b), -1.0, 1.0))
+    if d < -1.0 + 1e-10:
+        ax = np.cross(a, [1.0, 0.0, 0.0])
+        if np.linalg.norm(ax) < 1e-6:
+            ax = np.cross(a, [0.0, 1.0, 0.0])
+        ax /= np.linalg.norm(ax)
+        return np.array([0.0, ax[0], ax[1], ax[2]])
+    c = np.cross(a, b)
+    q = np.array([1.0 + d, c[0], c[1], c[2]])
+    return q / np.linalg.norm(q)
+
+
+def quat_rotate(q, v):
+    w, x, y, z = q
+    u = np.array([x, y, z]); v = np.asarray(v, dtype=np.float64)
+    return v + 2.0 * np.cross(u, np.cross(u, v) + w * v)
+
+
 # ---------------- 步态 ----------------
 
 def gait_phase(t, period, phase_offset):
@@ -469,6 +526,15 @@ def selfcheck():
     td = texel_density(Vq, np.array([[0, 1, 2]]), np.array([[[0, 0], [0.5, 0], [0, 0.5]]]), 1024)
     res["texel_density"] = bool(abs(td["median"] - 512.0) < 1e-9)
     res["pack_orm"] = bool(pack_orm(np.ones((2, 2)), np.full((2, 2), 0.5), np.zeros((2, 2))).shape == (2, 2, 3))
+    knee, hock, foot, cl3 = three_segment_leg([0, 0, 1.0], [0, 0.05, 0.0], 0.45, 0.45, 0.3, [0, -0.2, -1.0], [0, -1, 0])
+    res["leg3_lengths"] = bool(not cl3 and abs(np.linalg.norm(knee - [0, 0, 1.0]) - 0.45) < 1e-9 and abs(np.linalg.norm(hock - knee) - 0.45) < 1e-9
+                               and abs(np.linalg.norm(foot - hock) - 0.3) < 1e-9 and np.linalg.norm(foot - [0, 0.05, 0.0]) < 1e-9)
+    res["leg3_z_shape"] = bool(knee[1] < 0 and hock[1] > knee[1])      # 膝朝前（−Y 为前）、飞节在膝之后
+    Vt = np.stack([np.zeros(11), np.zeros(11), np.linspace(0, 1, 11)], axis=1)
+    sw = split_weights_along_bone(Vt, np.full(11, 0.8), [0, 0, 0], [0, 0, 1], 3)
+    res["twist_split_sums"] = bool(np.allclose(sw.sum(axis=1), 0.8) and sw[0, 0] == 0.8 and sw[-1, 2] == 0.8 and sw[5, 1] > 0.7)
+    q = quat_between([0, 0, 1], [0, 1, 0])
+    res["quat_between"] = bool(np.allclose(quat_rotate(q, [0, 0, 1]), [0, 1, 0]) and np.allclose(quat_rotate(quat_between([1, 0, 0], [-1, 0, 0]), [1, 0, 0]), [-1, 0, 0]))
     errs = 0
     for fn_, args in ((sweep_rings, ([{"center": [0, 0, 0], "half_width": 1, "half_height": 1}],)), (falloff, (1.0, -1.0)),
                       (foot_trajectory, (0.1, 1.5, 0.4, 0.1)), (hinge_axis, ([0, 0, 0], [0, 0, 1], [0, 0, 2])),

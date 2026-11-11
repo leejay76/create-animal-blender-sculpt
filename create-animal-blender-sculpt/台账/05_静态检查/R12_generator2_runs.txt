@@ -1,0 +1,196 @@
+### gen_math selfcheck
+{
+ "sweep_watertight": true,
+ "sweep_section_ar": true,
+ "displace_local": true,
+ "groove_local": true,
+ "field_tangent_unit": true,
+ "field_follows_guides": true,
+ "poisson_spacing": true,
+ "instance_orthonormal": true,
+ "instance_embedded": true,
+ "card_shape": true,
+ "hinge_axis": true,
+ "ik_lengths": true,
+ "ik_clamped_reported": true,
+ "gait_loop_continuous": true,
+ "gait_stance_on_ground": true,
+ "gait_stance_uniform": true,
+ "merge_weights": true,
+ "limit_influences": true,
+ "texel_density": true,
+ "pack_orm": true,
+ "leg3_lengths": true,
+ "leg3_z_shape": true,
+ "twist_split_sums": true,
+ "quat_between": true,
+ "bad_inputs_rejected": true
+}
+rc=0
+### gen_parts selfcheck
+{
+ "cornea_bulges": true,
+ "cornea_closed": true,
+ "sclera_on_sphere": true,
+ "iris_pupil_face_viewer": true,
+ "iris_concave": true,
+ "pupil_slit_shape": true,
+ "sclera_oriented": true,
+ "eyelid_concentric_upper": true,
+ "eyelid_concentric_lower": true,
+ "eyelid_closed_meets_axis": true,
+ "leaf_closed": true,
+ "leaf_thickness_gradient": true,
+ "membrane_watertight": true,
+ "membrane_free_edge_sags": true,
+ "membrane_attached_to_bones": true,
+ "membrane_slack_side": true,
+ "feather_watertight": true,
+ "feather_asymmetric_vanes": true,
+ "feather_rachis_thickest": true,
+ "feather_calamus_bare": true,
+ "fan_monotonic_spread": true,
+ "fan_overlap_order": true,
+ "tooth_incisor": true,
+ "tooth_canine": true,
+ "tooth_peg": true,
+ "tooth_premolar": true,
+ "tooth_molar": true,
+ "arch_count_and_order": true,
+ "arch_no_overlap": true,
+ "arch_mirrored": true,
+ "ring_count": true,
+ "poles_found": true,
+ "bad_inputs_rejected": true
+}
+rc=0
+### ref_mask selfcheck
+{
+ "mask_iou": true,
+ "noisy_background_flagged": true,
+ "cropped_subject_flagged": true,
+ "alpha_used": true,
+ "regions_fractions": true,
+ "regions_background_zero": true,
+ "region_table_covers": true,
+ "bad_inputs_rejected": true
+}
+rc=0
+### pattern_synth selfcheck
+{
+ "raster_coverage": true,
+ "raster_position": true,
+ "raster_margin_filled": true,
+ "noise_range_deterministic": true,
+ "worley_order": true,
+ "coverage_matches": true,
+ "not_mirrored": true,
+ "gradient_endpoints": true,
+ "region_respected": true,
+ "roughness_layer": true,
+ "bands_wavelength": true,
+ "type_rosettes": true,
+ "type_reticulate": true,
+ "type_mottle": true,
+ "srgb8_output": true,
+ "bad_inputs_rejected": true
+}
+rc=0
+### light_color_solve selfcheck
+{
+ "ratios_albedo_invariant": true,
+ "ratios_direction": true,
+ "solve_within_limit": true,
+ "solve_side_correct": true,
+ "solve_reproduces_ratios": true,
+ "few_pixels_none": true,
+ "shadow_ratio": true,
+ "global_exposure_isolated": true,
+ "matched_parts_untouched": true,
+ "correction_moves_toward_target": true,
+ "damped_not_overshoot": true,
+ "converges_within_rounds": true,
+ "neutral_cast_blocks_palette_change": true,
+ "bad_inputs_rejected": true
+}
+rc=0
+### hair_synth selfcheck
+{
+ "length_exact": true,
+ "roots_fixed_no_penetration": true,
+ "follows_flow": true,
+ "droop_clamped_to_surface": true,
+ "clump_converges_tips": true,
+ "gravity_pulls_down": true,
+ "curl_changes_shape_deterministic": true,
+ "card_root_denser_than_tip": true,
+ "card_has_gaps": true,
+ "card_banding": true,
+ "card_channels": true,
+ "bad_inputs_rejected": true
+}
+rc=0
+### spring_sim selfcheck
+{
+ "rest_stays": true,
+ "lengths_preserved": true,
+ "root_pinned": true,
+ "tip_lags_root": true,
+ "stiffness_reduces_swing": true,
+ "loop_converges": true,
+ "loop_seam_smooth": true,
+ "gravity_droops": true,
+ "quaternions_reproduce_direction": true,
+ "engine_config": true,
+ "bad_inputs_rejected": true
+}
+rc=0
+### post_export selfcheck
+{
+ "atlas_shape": true,
+ "atlas_frame_lookup": true,
+ "impostor_quad": true,
+ "no_tools_all_skipped": true,
+ "supported_tool_planned": true,
+ "failed_step_reported": true,
+ "dry_run": true,
+ "checklist": true,
+ "bad_inputs_rejected": true
+}
+rc=0
+### ast.parse
+parsed 41
+### 无 bpy 导入
+build_eye -> 本函数须在 Blender 内运行
+add_twist_bones -> 本函数须在 Blender 内运行
+synth_pattern_maps -> 本函数须在 Blender 内运行
+build_strands -> 本函数须在 Blender 内运行
+bake_chain -> 本函数须在 Blender 内运行
+render_normal_map -> 本函数须在 Blender 内运行
+### CLI 错误输入
+INPUT_ERROR: [Errno 2] No such file or directory: '/none.png'
+rc=2
+INPUT_ERROR: 文件不存在: /none.glb
+rc=2
+usage: post_export.py [-h] {atlas,compress,selfcheck} ...
+
+post_export.py —— 导出之后的派生处理：Impostor 图集拼合与帧表、Impostor 面片数据、网格与纹理压缩的探测与执行记录、
+目标引擎导入设置清单（references/deliverables.md §3、§5）。纯 Python + numpy，不依赖 Blender，可单独运行自检。
+
+  stitch_atlas       把 bl_lod.render_impostor_atlas 的分视角渲染按方位 × 仰角网格拼成一张图集，并输出每帧的 UV 矩形与视角
+  impostor_quad      面向相机的 Impostor 面片（顶点、UV、尺寸），供目标引擎的 Impostor 着色方案使用
+  plan_compression / run_compression   探测系统中可用的 glTF 压缩工具（gltfpack、gltf-transform、toktx），按目标引擎导入器是否支持
+                     生成命令并执行；工具不存在或引擎不支持时不执行并如实记录，始终保留未压缩版本。压缩不改变贴图边长、面数与骨数。
+  engine_import_checklist   Unity、Unreal、Godot 导入时须核对的设置清单（以目标引擎当前文档为准）
+命令行：
+  python post_export.py atlas --images images.json --out atlas.png [--frames frames.json]
+  python post_export.py compress --glb in.glb --out-dir DIR --engine-supports draco,meshopt,ktx2 [--dry-run]
+  python post_export.py selfcheck
+退出码：0 成功，1 自检失败或压缩命令失败，2 输入错误。
+
+positional arguments:
+  {atlas,compress,selfcheck}
+
+options:
+  -h, --help            show this help message and exit
+rc=2

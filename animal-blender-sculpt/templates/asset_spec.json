@@ -2,7 +2,7 @@
  "_说明": [
   "资产规格文件模板：每个资产复制一份并填写；该资产的一切具体数值只写在这里，不写进 skill 的任何文件。",
   "值为 null、空数组或空对象的项由资产填写；以“_”开头的键是填写说明，脚本忽略。",
-  "scripts/contract.py init 读取 asset、reference_views、threshold_overrides、reliability_tiers、free_choices；scripts/bl_checks.py 读取 body_object 及其后的检查输入；生成类脚本读取 blockout、fusion、sculpt_ops、coverings、rig、animations、material_units、lod。",
+  "scripts/contract.py init 读取 asset、reference_views、threshold_overrides、reliability_tiers、free_choices；scripts/bl_checks.py 读取 body_object 及其后的检查输入；生成类脚本读取 blockout、parts、topology、fusion、sculpt_ops、coverings、rig、animations、material_units、lighting、lod。",
   "门限覆盖只许收紧（09 §4.3）；config/defaults.json 中 ov 为 false 的项不得覆盖。",
   "metrology 与 reliability_tiers 两段即 09 §10.5 规定须由资产填写的项。"
  ],
@@ -86,7 +86,7 @@
  "deviation_list": [],
  "decision_log_file": null,
  "material_units": [],
- "_material_units": "材质单元清单：每项为细则 08 §5.9 的机器可读材质规格（unit_id、role、color.final_hex、material.* 等），由 scripts/bl_materials.py 的 build_material 读取；MSS 全文按 03 §6.1",
+ "_material_units": "材质单元清单：每项为细则 08 §5.9 的机器可读材质规格（unit_id、role、color.final_hex、material.* 等），由 scripts/bl_materials.py 的 build_material 读取；MSS 全文按 03 §6.1；带花纹的单元另含 pattern 段（base 与 layers，格式见 scripts/pattern_synth.py 文件头；占比 coverage 与尺度 feature_size 为参考图实测值）与可选的 view_color_shift（结构色的各视角颜色）",
  "color_roles": {},
  "_color_roles": "每个颜色的角色与先验（08 §3），线性 RGB",
  "body_object": null,
@@ -94,6 +94,14 @@
  "_registered_opening_loops": "登记的自然开口边界环数（口、鼻、泄殖孔等确需开口处）",
  "blockout": [],
  "_blockout": "scripts/bl_blockout.py 的输入：[{\"id\": 部件 ID, \"stations\": [{\"center\": [x,y,z], \"half_width\", \"half_height\", \"eps\", \"offset\": [侧向, 背腹向]}], \"segments\", \"mirror\", \"up_hint\"}]；站位取自比例测量与基准模数，每个部件不少于 3 个站位",
+ "parts": [],
+ "_parts": "scripts/bl_parts.py 的输入：专用部件 [{\"id\", \"kind\": \"eye|eyelids|leaf|membrane|feather_fan|teeth|cavity\", \"frame\": {\"origin\", \"y\", \"z\"}, …}]；各类部件的参数与 scripts/gen_parts.py 对应函数的参数同名（眼：radius、iris_radius、cornea_radius、pupil_w、pupil_h、pupil_eps；眼睑：thickness、half_width_deg、open_upper_deg、open_lower_deg、outer_deg；叶状薄壳：length、width_profile、thickness_root、thickness_tip、cup、curl；薄膜：edge_a、edge_b、sag、slack；羽扇：feather、roots、dir_first、dir_last、normal；齿列：arch_width、arch_depth、formula、upper；开口：skin、stations）",
+ "topology": {
+  "joints": [],
+  "pole_zones": [],
+  "joint_loop_offsets": {}
+ },
+ "_topology": "scripts/bl_parts.py 的拓扑输入：joints [{\"name\", \"center\", \"axis\", \"half_width\"}]；pole_zones [{\"name\", \"center\", \"radius\"}]（关节、口角、眼周等主变形区）；joint_loop_offsets {关节名: [沿骨轴的偏移…]}（需要补加环线处）",
  "fusion": {
   "parts": [],
   "voxel_size": null,
@@ -108,9 +116,10 @@
  "_sculpt_ops": "scripts/bl_sculpt.py 的输入：[{\"id\", \"target\": 对象名, \"type\": \"landmark|polyline|noise|smooth\", \"mask_group\", …}]，各类型的参数见该脚本；按执行顺序排列，可重放",
  "coverings": {
   "direction_guides": {},
-  "layers": []
+  "layers": [],
+  "cards_textures": []
  },
- "_coverings": "scripts/bl_coverings.py 的输入：direction_guides {宿主对象名: [{\"point\", \"dir\"}]}（每个宿主不少于 3 个导向）；layers [{\"id\", \"host\", \"region_group\", \"kind\": \"units|cards\", \"template\", \"spacing\", \"scale\", \"scale_gradient\", \"lift_deg\", \"embed\", \"jitter_deg\", \"seed\", \"length\", \"width\", \"segments\", \"droop\", \"taper\"}]",
+ "_coverings": "scripts/bl_coverings.py 的输入：direction_guides {宿主对象名: [{\"point\", \"dir\"}]}（每个宿主不少于 3 个导向）；layers [{\"id\", \"host\", \"region_group\", \"kind\": \"units|cards\", \"template\", \"spacing\", \"scale\", \"scale_gradient\", \"lift_deg\", \"embed\", \"jitter_deg\", \"seed\", \"length\", \"width\", \"segments\", \"droop\", \"taper\"}]；kind 为 \"strands\" 的层由 scripts/bl_groom.py 生成离线版毛发曲线（另有 length、gravity_weight、clump_size、clump_strength、curl_amp、curl_turns、noise、length_jitter）；cards_textures [{\"id\", \"width\", \"height\", \"strand_count\", \"root_width_px\", \"tip_width_px\", \"band_hex\", \"band_stops\", \"seed\"}] 为毛发卡片贴图的合成参数",
  "lod": {
   "protect_group": null,
   "remove_bones": {
@@ -148,7 +157,8 @@
    "method": null,
    "_method": "engine_spring_bones / baked_simulation（07 §6.7）",
    "items": [],
-   "engine_config_note": null
+   "engine_config_note": null,
+   "_items": "[{\"chain\": [骨名，由根到梢], \"stiffness\", \"damping\", \"gravity_scale\", \"substeps\", \"limit_deg\", \"collision\": []}]（scripts/bl_secondary.py、scripts/spring_sim.py）"
   },
   "def_bones_per_level": {
    "L0": null,
@@ -161,7 +171,15 @@
   "bones": [],
   "_bones": "scripts/bl_rig.py 的输入：[{\"name\"（带 DEF-、CTRL-、MCH- 前缀）, \"head\", \"tail\", \"parent\", \"deform\", \"connect\", \"joint\": \"hinge|ball|chain|rigid\", \"bend_vec\"（铰链骨必填）, \"limits\": {\"x\": [min, max], …}（度）}]",
   "stress_poses": [],
-  "_stress_poses": "压力姿势集（07 §6.9）：[{\"name\", \"pose\": {骨名: [rx, ry, rz]}}]，由 bl_rig.key_stress_poses 逐帧施加"
+  "_stress_poses": "压力姿势集（07 §6.9）：[{\"name\", \"pose\": {骨名: [rx, ry, rz]}}]，由 bl_rig.key_stress_poses 逐帧施加",
+  "legs": [],
+  "_legs": "三段腿（scripts/bl_rig_ext.py）：[{\"thigh\", \"shin\", \"distal\", \"bend_dir\", \"root_bone\"}]",
+  "twist": [],
+  "_twist": "扭转骨：[{\"bone\", \"segments\", \"source_bone\"}]",
+  "correctives": [],
+  "_correctives": "修正形态键：[{\"object\", \"key\", \"displacement\": {\"center\", \"radius\", \"amount\", \"mask_group\"}, \"bone\", \"axis\", \"angle_deg\"}]",
+  "fans": [],
+  "_fans": "扇形骨：[{\"parent_bone\", \"roots\", \"tips\", \"name_stem\", \"side_suffix\"}]"
  },
  "animations": [
   {
@@ -199,5 +217,9 @@
  },
  "_anchor_delta_max": "{锚点 ID: δ_max}：由根部半径与深植量给出（02 §9.1、02 附录 A）",
  "_metal_materials": "金属度为 1 的材质名（只限穿戴物金属件与设定为金属质的非生物部件）",
- "_body_object": "融合后的主体皮肤对象名（以 BODY_ 为前缀）"
+ "_body_object": "融合后的主体皮肤对象名（以 BODY_ 为前缀）",
+ "lighting": {
+  "per_view": {}
+ },
+ "_lighting": "比较光照求解结果（scripts/bl_light.py solve_view 的输出，按视图 ID 记录）；相机变动后重新求解"
 }

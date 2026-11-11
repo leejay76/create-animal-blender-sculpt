@@ -1,12 +1,12 @@
 # A01 skill 文件清单与对齐核对表
 
-文件数：78（SKILL.md 1、config 1、references 43、scripts 28、templates 5）
+文件数：91（SKILL.md 1、config 1、references 43、scripts 41、templates 5）
 
-对齐核对（来源：台账/05_静态检查/R10_internal_final.json）：SKILL.md 导航登记 77 项，目录内非 SKILL.md 文件 77 项，一一对应；节号引用 845 处、文件引用 227 处、函数引用 164 处，问题 0。
+对齐核对（来源：台账/05_静态检查/R12_internal_final.json）：SKILL.md 导航登记 90 项，目录内非 SKILL.md 文件 90 项，一一对应；节号引用 876 处、文件引用 240 处、函数引用 199 处，问题 0。
 
 | 文件 | 字节 | sha256 前 16 位 |
 |---|---|---|
-| SKILL.md | 20995 | 2b32dde8fdbf2419 |
+| SKILL.md | 23350 | 09226721a30499a3 |
 | config/defaults.json | 32925 | 6713cbafa7d89cf0 |
 | references/01a-decomposition-diagnosis-hierarchy.md | 27264 | c480e6bc8f88a551 |
 | references/01b-decomposition-implementation-granularity.md | 15678 | aace756bea9a9d44 |
@@ -43,10 +43,10 @@
 | references/09a-metrology-basics-camera-registration-views.md | 18001 | 65f180fb19915f42 |
 | references/09b-metrology-contract-metrics-attribution.md | 8916 | c20f623a07780511 |
 | references/09c-metrology-checker-selfproof-ledger-repair-report.md | 13732 | e768cb5af549ed4b |
-| references/blender-implementation.md | 15058 | d8669dbf42804941 |
+| references/blender-implementation.md | 14980 | 91b8c440f6b4a181 |
 | references/deliverables.md | 10834 | bf8c44d648bf47f0 |
 | references/gpu-plugins-environment.md | 8049 | 9ae72c10a21c6fdf |
-| references/pipeline.md | 21948 | 674450578c011b00 |
+| references/pipeline.md | 23860 | 0dde548a58abf83d |
 | references/previewer.md | 5808 | ce8e49c2577224f3 |
 | references/reference-image-handling.md | 8236 | cefebe1448dc8681 |
 | references/review-protocol.md | 22154 | 44dd8e2cfe674326 |
@@ -59,12 +59,18 @@
 | scripts/bl_coverings.py | 10017 | a54b85c561b458e3 |
 | scripts/bl_export.py | 9523 | 9ebb14a2938f961b |
 | scripts/bl_fusion.py | 6893 | aebcb6e9eca35b41 |
+| scripts/bl_groom.py | 5754 | a7c82b1802e44929 |
+| scripts/bl_light.py | 11204 | a04301bcc50a5b77 |
 | scripts/bl_lod.py | 10881 | 0da0ca5dbe495c88 |
 | scripts/bl_materials.py | 13327 | 83d391f3e32536cb |
 | scripts/bl_measure.py | 12186 | f46efcc6b5504f45 |
+| scripts/bl_parts.py | 14685 | 1b0571106766aa0b |
+| scripts/bl_patterns.py | 9197 | 38d87ccd47bf122a |
 | scripts/bl_render_review.py | 15474 | ff24a2d5a337f5db |
 | scripts/bl_rig.py | 11069 | 46686d81156d2507 |
+| scripts/bl_rig_ext.py | 14599 | 05d4ef4cbad1d7e7 |
 | scripts/bl_sculpt.py | 7720 | 53a302985aae2b41 |
+| scripts/bl_secondary.py | 5625 | c6a93e69a4d596d3 |
 | scripts/bl_util.py | 5468 | 8f0ecdf6769afc2b |
 | scripts/build_preview.py | 4570 | 8949e4a2827f32c2 |
 | scripts/camera_registration.py | 18519 | a4cf6b48d9119abf |
@@ -72,15 +78,22 @@
 | scripts/color_tools.py | 14333 | 1d21c9f68f8aa7f8 |
 | scripts/consistency_check.py | 6133 | 16ad00fa4fc18d7c |
 | scripts/contract.py | 14975 | 47a974cc1a566e39 |
-| scripts/env_check.py | 3662 | 777ee5272168641f |
-| scripts/gen_math.py | 24933 | c1bd5ad6ca0c76d2 |
+| scripts/env_check.py | 3784 | e6d062788c90ef0b |
+| scripts/gen_math.py | 28839 | c45dca1e4174adfb |
+| scripts/gen_parts.py | 32781 | 84582733d97afb1f |
 | scripts/gpu_setup.py | 13208 | 4e7c3b98a43b21ee |
+| scripts/hair_synth.py | 11943 | ded08e646e6c8b26 |
 | scripts/ledger.py | 9354 | c4ce13a6046f742c |
+| scripts/light_color_solve.py | 13191 | e26b6d69a724cbc5 |
 | scripts/metrics_image.py | 21651 | 8c6e0093cdba1236 |
 | scripts/metrics_mesh.py | 12196 | 880578a26fd372fc |
 | scripts/offline_selftest.py | 11339 | 0cfbe52b0d1d65ec |
+| scripts/pattern_synth.py | 17431 | fe5dfa6ce2bec1c3 |
+| scripts/post_export.py | 14259 | 4cedea3a249015ae |
+| scripts/ref_mask.py | 12110 | 91e7333ee15423c7 |
+| scripts/spring_sim.py | 9936 | aa0a0bb540e90856 |
 | templates/acceptance_contract.md | 2410 | 17c39f59031b246d |
 | templates/acceptance_report.md | 3556 | 92bc45f3f967dced |
-| templates/asset_spec.json | 9212 | cd2189ff82815cb6 |
+| templates/asset_spec.json | 11852 | ce80d2b3c0f95b1c |
 | templates/preview_template.html | 784184 | 0049d451bdce046b |
 | templates/rig_templates.json | 24326 | 42cf287f2b1d427c |

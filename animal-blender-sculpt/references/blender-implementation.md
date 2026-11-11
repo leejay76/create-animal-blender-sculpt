@@ -6,7 +6,7 @@
 
 - 全部操作用 Python（`bpy`、`bmesh`、`mathutils`）脚本执行并写入生产台账；每步的参数来自规格文件，不在脚本里写资产专属数值。
 - 后台运行：`blender --background 文件.blend --python 脚本.py -- 参数`。依赖界面上下文的算子（雕刻笔刷、部分视口算子）在后台模式下不可用，改用 §3 的程序化手段，或用 `bpy.context.temp_override(...)`（核对：3.2 起提供）提供上下文。
-- 建造优先调用现成的生成类脚本（`bl_blockout.py`、`bl_fusion.py`、`bl_sculpt.py`、`bl_coverings.py`、`bl_rig.py`、`bl_anim.py`、`bl_materials.py`、`bl_lod.py`；入口与规格字段的对应表见 `references/pipeline.md` §9）；该表列明没有专用入口的步骤，按下文各表现场编写。
+- 建造调用现成的生成类脚本（文件名以 `bl_` 开头的脚本及其纯计算内核；入口与规格字段的对应表见 `references/pipeline.md` §9）。该表末尾列出脚本覆盖不到的部分，按下文各表现场编写。
 - 测量一律调用 `scripts/bl_measure.py`（07 §10.1 的测量工具箱）与 `scripts/metrics_mesh.py`、`scripts/metrics_image.py`，不目测、不估算。
 
 ## 1 场景与单位
