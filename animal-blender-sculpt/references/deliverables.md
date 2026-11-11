@@ -41,7 +41,13 @@ FBX 的固定缺省规则：只有交付级 L1 另出 FBX（`scripts/bl_export.p
 
 文件名由 `bl_export.deliverable_name` 生成，不手写。
 
-对象与数据命名：网格对象 `XX_部件ID`；主体皮肤 `XX_body`；骨架对象 `XX_rig`；材质名等于材质单元 ID；贴图 `XX_材质单元ID_通道_交付级.png`（通道：`basecolor`、`normal`、`orm`、`emissive`、`thickness`、`alpha`）；LOD 网格后缀 `_LOD0`、`_LOD1`、`_LOD2`；Impostor 网格 `XX_impostor`。名称只用安全字符，脚本遇到不安全名称直接报错，不做静默清洗。
+对象与数据命名：
+
+- 网格对象按变形性质分对象并加前缀（07 §4.3）：`BODY_`（有机皮肤，融合后的主体皮肤是其中唯一的皮肤对象）、`RIGID_`（喙、爪、蹄、角、牙、甲壳）、`EYE_`、`TEETH_`、`TONGUE_`、`MEMB_`（翼膜、鳍膜、蹼）、`COVER_`（毛羽鳞卡片与曲线）、`PROP_`（穿戴物）；前缀后接部件 ID。不同变形性质不得合并为一个对象。
+- 骨架对象 `RIG_XX`；辅助对象用 `HELPER_`、`REF_`、`RULER_` 前缀；碰撞体用 `COL_` 前缀。
+- LOD 网格加后缀 `_LOD0`、`_LOD1`、`_LOD2`；Impostor 网格为 `BODY_impostor`。
+- 材质名等于材质单元 ID；贴图 `XX_材质单元ID_通道_交付级.png`（通道：`basecolor`、`normal`、`orm`、`emissive`、`thickness`、`alpha`）。
+- 资产名与脚本生成的文件名只用小写字母、数字与下划线；脚本遇到不安全名称直接报错，不做静默清洗。`scripts/bl_checks.py` 的 `check_object_naming` 核对前缀。
 
 ## 3 glb 内容要求
 
@@ -54,7 +60,7 @@ FBX 的固定缺省规则：只有交付级 L1 另出 FBX（`scripts/bl_export.p
 - 轴向与单位：glTF 为 Y 向上、米；转换由导出脚本固定完成，不临场判断。
 - 能直接导入 Unreal Engine 5、Unity、Godot 与 Blender。导入验证：往返测试（`bl_export.roundtrip_check`，硬项）必须通过；目标引擎内的导入与压力姿势截图对比在具备该引擎时执行，不具备时写“未执行、未验证”。
 - 引擎侧骨架设置：Unity 用 Generic，Unreal 用自建 Skeleton（需要重定向时配 IK Retargeter），不使用人形专用流程（07 §9）。
-- 碰撞体用胶囊或简化形状，作为独立节点并以 `COL_` 前缀命名（引擎约定不同，以目标引擎文档为准）；骑乘动物预留鞍座与马具挂点（02 §14）。
+- 碰撞体用胶囊或简化形状，作为独立节点并以 `COL_` 前缀命名（引擎对碰撞体的命名约定不同时，导出副本按目标引擎文档改名）；骑乘动物预留鞍座与马具挂点（02 §14）。
 
 ## 4 骨骼与动画的交付
 

@@ -92,17 +92,17 @@
  "registered_opening_loops": 0,
  "_registered_opening_loops": "登记的自然开口边界环数（口、鼻、泄殖孔等确需开口处）",
  "intersection_pairs": [],
- "_intersection_pairs": "[[对象或区域 A, 对象或区域 B, 允许的预期相交说明或 null]]",
+ "_intersection_pairs": "[{\"a\": [对象名, 顶点组名或 null], \"b\": [对象名, 顶点组名或 null], \"exclude_a\": [登记的根部焊接区顶点索引], \"exclude_b\": [...]}]；只列不应相交的区域对，有意嵌入的根部焊接区用 exclude 剔除（02 §7.5）",
  "anchors": [],
- "_anchors": "[{name, object, host, points, kind}]：角、爪、牙、喙鞘、膜、覆盖层根部等锚定件（02 §4）",
+ "_anchors": "[{\"id\": 锚点 ID, \"host\": 宿主对象名, \"point\": [x, y, z], \"kind\": 锚点类型（02 §4.4）}]：角、爪、牙、喙鞘、膜、覆盖层根部等附件根部的基准点（世界坐标）",
  "anchor_delta_max": {},
  "material_groups": {},
- "_material_groups": "{材质组名: [对象或材质槽]}，用于材质组隔离检查",
+ "_material_groups": "{材质组名（等于材质名）: [使用它的对象名]}，用于材质组隔离检查",
  "metal_materials": [],
  "data_images": [],
  "_data_images": "须为 Non-Color 的数据贴图名",
  "texture_lineage": {},
- "_texture_lineage": "{贴图文件名: {chain: procedural / measured_statistics / self_bake, inputs: [输入文件 sha256]}}；任何输入不得是参考图或其派生图",
+ "_texture_lineage": "{图像名: {\"chain\": \"procedural\"（程序化生成）/ \"script\"（按测得的统计值由脚本生成）/ \"self_bake\"（模型自身烘焙）, \"inputs\": [输入文件路径]}}；任何输入不得是参考图或其派生图",
  "rig": {
   "needed": null,
   "reason": null,
@@ -160,5 +160,8 @@
   "parts_table_file": null,
   "params_table_file": null,
   "env_file": null
- }
+ },
+ "_anchor_delta_max": "{锚点 ID: δ_max}：由根部半径与深植量给出（02 §9.1、02 附录 A）",
+ "_metal_materials": "金属度为 1 的材质名（只限穿戴物金属件与设定为金属质的非生物部件）",
+ "_body_object": "融合后的主体皮肤对象名（以 BODY_ 为前缀）"
 }

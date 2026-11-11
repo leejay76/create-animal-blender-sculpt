@@ -30,7 +30,7 @@ def check():
     except ImportError as e:
         add("numpy", False, True, e)
     for rel in ("config/defaults.json", "templates/acceptance_contract.md", "templates/preview_template.html",
-                "templates/rig_templates.json", "templates/asset_spec.json"):
+                "templates/rig_templates.json", "templates/asset_spec.json", "templates/acceptance_report.md"):
         add("file:" + rel, os.path.exists(os.path.join(ROOT, rel)), True)
     try:
         with open(os.path.join(ROOT, "config", "defaults.json"), encoding="utf-8") as f:

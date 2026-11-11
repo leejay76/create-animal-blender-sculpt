@@ -69,6 +69,8 @@ def region_vertex_indices(region):
 def _region_mesh(region):
     V, F = mesh_arrays(region[0])
     idx = region_vertex_indices(region)
+    if region[1] is not None and len(V) != len(_obj(region[0]).data.vertices):
+        raise ValueError("INPUT_ERROR: 对象 %r 的修改器改变了顶点数，顶点组索引与评估后网格不对应；先应用这些修改器或在其副本上测量" % region[0])
     keep = np.zeros(len(V), dtype=bool)
     keep[idx] = True
     return V, F[keep[F].all(axis=1)], idx
@@ -265,9 +267,17 @@ def footfall_events(armature_name, foot_bones, frame_start, frame_end, ground_z=
         st = speed_tol if speed_tol is not None else max(float(np.median(speed)) * 0.25, 1e-9)
         stance = (p[:, 2] - ground_z <= height_tol) & (speed <= st)
         starts = [i for i in range(n) if stance[i] and not stance[i - 1]]
+        slide, anchor = 0.0, None  # 足滑：每个支撑区间内相对该区间首帧的最大位移
+        for i in range(n):
+            if stance[i]:
+                if anchor is None:
+                    anchor = p[i]
+                slide = max(slide, float(np.linalg.norm(p[i] - anchor)))
+            else:
+                anchor = None
         out[b] = {"duty_factor": float(stance.mean()), "touchdown_phase": [float(i / n) for i in starts],
                   "stance_frames": [int(frame_start + i) for i in np.nonzero(stance)[0]],
-                  "max_slide": float(max((np.linalg.norm(p[i] - p[starts[0]]) for i in np.nonzero(stance)[0]), default=0.0)) if starts else None}
+                  "max_slide": slide if stance.any() else None}
     return out
 
 

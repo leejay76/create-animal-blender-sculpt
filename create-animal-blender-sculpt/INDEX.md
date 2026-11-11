@@ -14,3 +14,7 @@
 | R03 | 检查器自证复跑 | 台账/05_静态检查/R03_checker_selfproof.txt(.json) | 像素约定修复后的自证复跑原始输出 | 自证 回归 | 2026-11-11 |
 | R04 | 预览器模板无头浏览器测试 | 台账/05_静态检查/R04_preview/ | 合成 GLB + build_preview.py 生成的预览器在无头 Chromium 中的三轮运行输出(R04_run1–3.txt)与截图；run3 rc=0 | 预览器 three.js playwright 爆炸 导出 | 2026-11-11 |
 | T03 | 预览器源码与组装 | 检查脚本/preview_src/、检查脚本/build_preview_template.py、make_test_glb.py、test_preview.js | 预览器模板的分件源码（three 打包件、css、js、html 骨架）与组装/测试脚本 | 预览器 模板 组装 | 2026-11-11 |
+| R05 | skill 内部一致性检查 | 台账/05_静态检查/R05_internal_run1–3.json；检查脚本/check_skill_internal.py | 节号引用、文件引用、SKILL.md 清单、函数引用、frontmatter、纯净度、语法；run1 发现问题，run2、run3 问题数 0 | 内部一致性 断链 纯净度 | 2026-11-11 |
+| R06 | 纯 Python 脚本真实运行记录 | 台账/05_静态检查/R06_pure_python_runs.txt、R06_checker_selfproof.*、R06_offline_selftest.* | 各脚本正常/边界/错误输入的命令与原始输出；自证与离线自测 rc=0 | 真实运行 边界 错误输入 | 2026-11-11 |
+| R07 | 脚本语法检查 | 台账/05_静态检查/R07_ast_parse.txt | 18 个脚本 ast.parse 结果与导入清单 | ast 语法 | 2026-11-11 |
+| R08 | bpy API 自查记录 | 台账/05_静态检查/R08_bpy_API自查记录.md | 静态自查发现并修复的问题、写成核对步骤的 18 项 | API 自查 核对步骤 未运行 | 2026-11-11 |

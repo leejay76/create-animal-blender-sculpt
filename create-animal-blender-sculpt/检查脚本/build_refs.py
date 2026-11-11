@@ -162,6 +162,7 @@ def main():
     hcount = 0
     in_code = False
     code_item = None
+    code_emit = True
     first_h1_done = set()
     for p in parts:
         a, b, target, title, intro = p
@@ -177,7 +178,8 @@ def main():
             is_fence = text.strip().startswith('```')
             if text.strip() == '':
                 if in_code:
-                    out.append('')
+                    if code_emit:
+                        out.append('')
                 elif out and out[-1] != '':
                     out.append('')
                 continue
@@ -210,6 +212,8 @@ def main():
             row['id'] = f'{doc_id}-{sec}-{seq[sec]:02d}'
             if is_fence:
                 in_code = not in_code
+                if in_code:
+                    code_emit = ln not in drop  # 被整体移走的代码块，其内部空行不再输出
             if not in_code and not is_fence and re.match(r'^\s*-{3,}\s*$', text) and ln not in drop:
                 drop[ln] = ('无实质内容', '分隔线', '')
             if ln in drop:

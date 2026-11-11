@@ -135,15 +135,6 @@ V6 的注意：整体渲染包含色彩图案的能量，因此它只用来判�
 
 函数的可执行实现在 `scripts/metrics_image.py`（图像类：`norm_scale`、`silhouette_stats`、`band_energy`、`spectrum_slope`、`coherence`、`albedo_check`、`highlight_shift`）与 `scripts/metrics_mesh.py`（网格类：`section_ar`、`relief`），仅依赖 numpy，可在无图形环境运行；使用前按 09 §6 通过检查器自证。
 
-
-
-
-
-
-
-
-
-
 使用约定：V6 对每个区域取 band\_energy 的三个值，模型 / 参考之比 ≥ 0.6；V7 取 spectrum\_slope 之差；V8 取 coherence，方向检查把 theta + 90° 与方向场在图像平面的投影比较。所有函数的输入图像都先经 norm\_scale 缩放到相同 L\_px。
 
 ## 04 附录 B 补充检查函数

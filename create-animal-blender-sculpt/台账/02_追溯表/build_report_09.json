@@ -7,8 +7,8 @@
  "ledger_rows": 403,
  "by_verdict": {
   "无实质内容": 81,
-  "采纳": 319,
-  "修改后采纳": 3
+  "采纳": 316,
+  "修改后采纳": 6
  },
  "sub_hits": [
   0,
@@ -53,7 +53,7 @@
   0
  ],
  "errors": [],
- "built_at": "2026-11-11T08:05:45.855512+00:00",
+ "built_at": "2026-11-11T17:48:24.046899+00:00",
  "outputs": {
   "references/09a-metrology-basics-camera-registration-views.md": 232,
   "references/09b-metrology-contract-metrics-attribution.md": 117,

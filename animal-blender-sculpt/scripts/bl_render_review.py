@@ -98,6 +98,8 @@ def _orient(cam_obj, pos, right, fwd, up):
 def panorama_cameras(pivot, L, body_focal_mm=None):
     """建立 10 个全景机位。相机距离取使主体外接尺寸充满画面约 80% 的值；焦距取配置的全身等效焦距。"""
     f = body_focal_mm or P("render", "focal_body_mm")
+    for o in [o for o in bpy.data.objects if o.name.startswith("CAM_pano_")]:  # 重建前清除上一组全景相机
+        bpy.data.objects.remove(o, do_unlink=True)
     cams = []
     for name, az, el in PANORAMA:
         cam = _new_camera("CAM_pano_" + name)
@@ -112,11 +114,11 @@ def panorama_cameras(pivot, L, body_focal_mm=None):
     return cams
 
 
-def camera_from_registration(view_id, cam, shift_sign=(-1.0, 1.0)):
+def camera_from_registration(view_id, cam, shift_sign=(-1.0, 1.0), shift_unit="H"):
     """把冻结相机转成 Blender 相机。主点偏移换算成 shift_x/shift_y。
 
-    Blender 的 shift 以传感器适配边为单位，其符号与参考边在不同版本的文档中须核对；本函数按 shift_sign 给出的符号设置，
-    随后必须调用 adapter_check；不通过时用 adapter_autofix 逐一试验符号组合，仍不通过则全部配准与度量作废。
+    Blender 的 shift 的符号与所参照的边（高、宽或较长边）须按所用版本核对；本函数按 shift_sign 与 shift_unit（"H"、"W"、"MAX"）设置，
+    随后必须调用 adapter_check；不通过时用 adapter_autofix 逐一试验符号与参照边的组合，仍不通过则全部配准与度量作废。
     """
     require_safe_name(view_id)
     o = _new_camera("CAM_ref_" + view_id)
@@ -132,8 +134,9 @@ def camera_from_registration(view_id, cam, shift_sign=(-1.0, 1.0)):
         o.data.ortho_scale = H / (f_px / d)  # 竖直方向可见的世界长度
     else:
         o.data.lens = f_px * 24.0 / H
-    o.data.shift_x = shift_sign[0] * cam["du"] / H
-    o.data.shift_y = shift_sign[1] * cam["dv"] / H
+    unit = {"H": H, "W": W, "MAX": max(W, H)}[shift_unit]
+    o.data.shift_x = shift_sign[0] * cam["du"] / unit
+    o.data.shift_y = shift_sign[1] * cam["dv"] / unit
     return o
 
 
@@ -155,18 +158,33 @@ def adapter_check(cam_obj, cam, markers, scene=None):
 
 
 def adapter_autofix(view_id, cam, markers):
-    """逐一试验 shift 符号组合，返回第一个通过适配检验的相机对象与所用符号；全部不通过返回 (None, 记录)。"""
+    """逐一试验 shift 的符号与参照边组合，返回第一个通过适配检验的相机对象与试验记录；全部不通过返回 (None, 记录)。"""
     tried = []
-    for sx in (-1.0, 1.0):
-        for sy in (1.0, -1.0):
-            o = camera_from_registration(view_id, cam, (sx, sy))
-            bpy.context.view_layer.update()
-            r = adapter_check(o, cam, markers)
-            tried.append({"shift_sign": [sx, sy], **r})
-            if r["ok"]:
-                return o, tried
-            bpy.data.objects.remove(o, do_unlink=True)
+    for unit in ("H", "W", "MAX"):
+        for sx in (-1.0, 1.0):
+            for sy in (1.0, -1.0):
+                o = camera_from_registration(view_id, cam, (sx, sy), unit)
+                bpy.context.view_layer.update()
+                r = adapter_check(o, cam, markers)
+                tried.append({"shift_sign": [sx, sy], "shift_unit": unit, **r})
+                if r["ok"]:
+                    return o, tried
+                bpy.data.objects.remove(o, do_unlink=True)
     return None, tried
+
+
+def _set_world(strength):
+    """中性白环境光（已白平衡）。返回实际设置的强度；节点按类型查找，找不到时返回 None 并由调用方记录。"""
+    scene = bpy.context.scene
+    world = scene.world or bpy.data.worlds.new("HELPER_review_world")
+    scene.world = world
+    world.use_nodes = True
+    bg = next((n for n in world.node_tree.nodes if n.type == "BACKGROUND"), None)
+    if bg is None:
+        return None
+    bg.inputs[0].default_value = (1.0, 1.0, 1.0, 1.0)
+    bg.inputs[1].default_value = float(strength)
+    return float(strength)
 
 
 def setup_lighting(kind, pivot, L, params=None):
@@ -208,6 +226,9 @@ def setup_lighting(kind, pivot, L, params=None):
         light("LIGHT_LF_key", "SUN", params["az"], params["el"], params["key_strength"], size=math.radians(params.get("sun_angle_deg", 2.0)))
     else:
         raise ValueError("INPUT_ERROR: 未知光照 %r（可用 LA、LB、LC、LD、LF）" % kind)
+    # 环境光强度：各光照的固定缺省；LF 取比较光照求解结果。最终曝光由色彩标尺确定（08 §5.5）
+    env_default = {"LA": 0.3, "LB": 0.02, "LC": 0.05, "LD": 0.5, "LF": 0.0}[kind]
+    _set_world(params.get("env_strength", env_default))
     return made
 
 
@@ -223,10 +244,11 @@ def set_clay_override(view_layer, enable=True):
         return None
     m = bpy.data.materials.get("HELPER_clay") or bpy.data.materials.new("HELPER_clay")
     m.use_nodes = True
-    bsdf = m.node_tree.nodes.get("Principled BSDF")
+    bsdf = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
     if bsdf is not None:
-        bsdf.inputs["Base Color"].default_value = (0.18, 0.18, 0.18, 1.0)
-        bsdf.inputs["Roughness"].default_value = 0.6
+        for sock, val in (("Base Color", (0.18, 0.18, 0.18, 1.0)), ("Roughness", 0.6)):
+            if bsdf.inputs.get(sock) is not None:
+                bsdf.inputs[sock].default_value = val
     view_layer.material_override = m
     return m.name
 

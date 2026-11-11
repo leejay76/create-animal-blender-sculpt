@@ -87,19 +87,46 @@ def _save(img, out_dir, name, is_data):
     return path
 
 
-def bake_map(obj, bake_type, level, out_dir, high_objs=None, cage_extrusion_L=None, L=1.0, name=None):
-    """烘焙一张贴图并保存。high_objs 非空时为高模到低模烘焙（selected to active）。返回记录（含设备确认）。"""
+def _verify_saved(img, path, tol=2.0 / 255.0):
+    """数据贴图保存后回读，与内存缓冲逐像素比较，确认保存过程没有对数值做色彩变换。返回 {"checked", "max_abs_diff", "ok"}。
+    颜色贴图的文件值按显示编码存储，不做此项比较。"""
+    import numpy as np
+    n = img.size[0] * img.size[1] * img.channels
+    a = np.empty(n, dtype=np.float32)
+    img.pixels.foreach_get(a)
+    back = bpy.data.images.load(path, check_existing=False)
+    try:
+        back.colorspace_settings.name = "Non-Color"
+        if back.size[0] != img.size[0] or back.size[1] != img.size[1]:
+            return {"checked": True, "ok": False, "note": "回读尺寸与缓冲不一致"}
+        b = np.empty(back.size[0] * back.size[1] * back.channels, dtype=np.float32)
+        back.pixels.foreach_get(b)
+        c = min(img.channels, back.channels, 3)
+        a3 = a.reshape(-1, img.channels)[:, :c]
+        b3 = b.reshape(-1, back.channels)[:, :c]
+        d = float(np.abs(np.clip(a3, 0.0, 1.0) - b3).max())
+        return {"checked": True, "max_abs_diff": d, "ok": d <= tol}
+    finally:
+        bpy.data.images.remove(back)
+
+
+def bake_map(obj, bake_type, level, out_dir, high_objs=None, cage_extrusion_L=None, L=1.0, name=None, data=None, samples=None):
+    """烘焙一张贴图并保存。high_objs 非空时为高模到低模烘焙（selected to active）。返回记录（含设备确认）。
+    data：是否按数据贴图处理（Non-Color、16 位）；缺省按 bake_type 判定。samples：缺省按类型取配置中的交付规格，只允许传入更高的值。"""
     types = available_bake_types()
     if bake_type not in types:
         raise ValueError("INPUT_ERROR: 本版本不支持烘焙类型 %r；可用：%s" % (bake_type, "、".join(types)))
     scene = bpy.context.scene
     gpu = gpu_setup.configure(scene)
     size = texture_size(level)
-    is_data = bake_type in DATA_MAPS
+    is_data = (bake_type in DATA_MAPS) if data is None else bool(data)
     name = require_safe_name(name or ("%s_%s_%s" % (obj.name.lower(), bake_type.lower(), level.lower())))
     img = _target_image(name, size, is_data, float_buffer=is_data)
     made = _ensure_bake_node(obj, img)
-    scene.cycles.samples = P("render", "bake_samples_ao") if bake_type in ("AO", "COMBINED", "SHADOW") else P("render", "bake_samples_other")
+    spec_samples = P("render", "bake_samples_ao") if bake_type in ("AO", "COMBINED", "SHADOW") else P("render", "bake_samples_other")
+    if samples is not None and samples < spec_samples:
+        raise ValueError("INPUT_ERROR: 烘焙采样数不得低于交付规格 %d" % spec_samples)
+    scene.cycles.samples = int(samples or spec_samples)
     bk = scene.render.bake
     bk.margin = int(P("delivery", "bake_margin_px")[str(size)])
     bk.use_selected_to_active = bool(high_objs)
@@ -125,10 +152,15 @@ def bake_map(obj, bake_type, level, out_dir, high_objs=None, cage_extrusion_L=No
     try:
         bpy.ops.object.bake(type=bake_type)
         path = _save(img, out_dir, name, is_data)
+        saved = _verify_saved(img, path) if is_data else {"checked": False, "note": "颜色贴图不做回读比较"}
     finally:
         _cleanup(made)
-    return {"map": bake_type, "level": level, "size": size, "samples": scene.cycles.samples, "margin_px": bk.margin,
-            "file": path, "device": conf, "gpu": gpu, "lineage": {"chain": "self_bake", "inputs": []}}
+    rec = {"map": bake_type, "level": level, "size": size, "samples": scene.cycles.samples, "margin_px": bk.margin,
+           "file": path, "device": conf, "gpu": gpu, "is_data": is_data, "saved_check": saved,
+           "lineage": {"chain": "self_bake", "inputs": []}}
+    if saved.get("checked") and not saved.get("ok"):
+        rec["warning"] = "数据贴图回读值与烘焙缓冲不一致：保存过程改变了数值。按所用版本文档核对图像保存方式后重新保存，本文件不得交付。"
+    return rec
 
 
 def bake_derived(obj, kind, level, out_dir, distance_L=0.05, L=1.0):
@@ -165,7 +197,8 @@ def bake_derived(obj, kind, level, out_dir, distance_L=0.05, L=1.0):
         nt.links.new(emit.outputs["Emission"], out.inputs["Surface"])
         restore.append((nt, out, old, [emit, src]))
     try:
-        rec = bake_map(obj, "EMIT", level, out_dir, name="%s_%s_%s" % (obj.name.lower(), kind.lower(), level.lower()))
+        rec = bake_map(obj, "EMIT", level, out_dir, name="%s_%s_%s" % (obj.name.lower(), kind.lower(), level.lower()), data=True,
+                       samples=P("render", "bake_samples_ao") if kind == "THICKNESS" else None)
     finally:
         for nt, out, old, nodes in restore:
             if old is not None:

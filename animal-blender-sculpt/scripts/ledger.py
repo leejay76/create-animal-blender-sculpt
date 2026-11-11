@@ -3,7 +3,7 @@
 
 纯 Python。台账只增不改：修正是新增记录并引用被修正的记录；每条记录带前一条的哈希，篡改可被发现。
 并行任务写共享状态时用锁文件串行化并以原子替换写入；名称必须是安全标识。
-生产台账与 skill 之外的任何“吸收台账”无关，只记录本资产的生产过程。
+台账只记录本资产的生产过程。
 命令：
   append  --ledger F --op 操作 --tag 标签 [--metrics JSON] [--artifacts JSON] [--contract DIR] [--corrects SEQ]
   stage   --state F --stage 阶段 --fingerprint H [--done]      阶段幂等：已完成且指纹相同则跳过
