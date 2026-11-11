@@ -9,7 +9,7 @@
   - render_view：渲染并返回带稳定图 ID 的记录；非验收预览必须带“非验收预览”标注，不得作为验收证据
   - render_panorama_set：按审查点渲染图像集
 适用版本：Blender 3.0 及以上。未在 Blender 中运行验证。属性按版本差异先检测再使用。
-用法：blender --background file.blend --python bl_render_review.py -- --out DIR --target 对象或集合名 --review-point RP_ID
+用法：blender --background file.blend --python bl_render_review.py -- --out DIR --review-point rp02 --L 体长 [--pivot x,y,z] [--lights LA,LB,LC,LD] [--preview 1]
 """
 import json
 import math

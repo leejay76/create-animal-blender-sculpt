@@ -8,7 +8,7 @@
         [--level L1] [--env env.json]
 parts.json：[{"node": glTF 节点名, "name_zh": 规范中文解剖术语, "group": "skin|eye|teeth|tongue|keratin|membrane|cover|prop", "order": 整数}]
 params.json：{"dimensions": [{"key","label_zh","node","axis","min","max","value"}], "materials": [{"key","label_zh","material","property","min","max","value"}]}
-env.json：{"exposure": 数值, "env_intensity": 数值, "key_light": {"az","el","intensity"}}，与 Blender 评测渲染一致（细则 08 §5.5）。
+env.json：{"exposure": 数值, "key_light": {"az","el","intensity"}}，与 Blender 评测渲染一致（细则 08 §5.5）。
 退出码：0 成功，1 模型体积超过内嵌上限（改内嵌交付级 L2 后重试），2 输入错误。
 """
 import argparse

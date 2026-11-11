@@ -214,7 +214,7 @@
   },
   "delivery": {
     "_note": "交付分级固定规格与默认预算。贴图分辨率来自需求（交付级 L0/L1 2K、L2 1K、L3 512）；面数、骨数、LOD 默认预算为补充值，依据 06 §5 第 4 条的量级、02 §14 与 07 §5.4，用户或规格可覆盖并写入契约。",
-    "texture_px": {"v": {"L0": 2048, "L1": 2048, "L2": 1024, "L3": 512}, "u": "px", "src": "pipeline §交付分级", "cls": "spec", "ov": false, "note": "各交付级贴图边长"},
+    "texture_px": {"v": {"L0": 2048, "L1": 2048, "L2": 1024, "L3": 512}, "u": "px", "src": "references/deliverables.md §1", "cls": "spec", "ov": false, "note": "各交付级贴图边长"},
     "tri_budget_body": {"v": {"L1": 80000, "L2": 25000, "L3": 3000}, "u": "三角面（主体皮肤与刚性件，不含毛发卡片）", "src": "补充", "cls": "default", "ov": true, "note": "假设：单只主要动物；依据 06 §5 第 4 条“游戏主要动物数千至数万面、远景数百至数千面”。交付级 L0 为高模与重拓扑源资产，不设上限"},
     "tri_budget_cards": {"v": {"L1": 60000, "L2": 15000, "L3": 0}, "u": "三角面（毛发卡片、羽卡片、实例鳞）", "src": "补充", "cls": "default", "ov": true, "note": "覆盖层卡片独立预算；交付级 L3 覆盖层并入贴图或壳层"},
     "lod_chain": {"v": {"L2": [1.0, 0.5, 0.25]}, "u": "相对 LOD0 的面数比", "src": "补充", "cls": "default", "ov": true, "note": "交付级 L2 内含 LOD0/LOD1/LOD2；切换条件写屏幕占比"},
@@ -226,7 +226,7 @@
     "uv_feature_min_texels": {"v": 4, "u": "纹素", "src": "04 §3.2", "cls": "threshold", "ov": false, "note": "每个特征宽度不少于 4 个纹素"},
     "bake_margin_px": {"v": {"2048": 16, "1024": 8, "512": 4}, "u": "px", "src": "补充", "cls": "spec", "ov": false, "note": "烘焙边缘扩张，随分辨率等比"},
     "normal_bit_depth": {"v": 16, "u": "bit", "src": "04 §3.2", "cls": "spec", "ov": false, "note": "法线图 16 位；位移 16 位或 32 位浮点"},
-    "preview_embed_level": {"v": "L1", "u": "", "src": "pipeline §预览器", "cls": "spec", "ov": false, "note": "预览器默认内嵌交付级 L1，体积过大时改为交付级 L2"},
+    "preview_embed_level": {"v": "L1", "u": "", "src": "references/previewer.md §1", "cls": "spec", "ov": false, "note": "预览器默认内嵌交付级 L1，体积过大时改为交付级 L2"},
     "preview_embed_max_mb": {"v": 40, "u": "MB", "src": "补充", "cls": "default", "ov": true, "note": "内嵌模型体积上限，超过则改内嵌交付级 L2"}
   },
   "render": {
@@ -243,6 +243,8 @@
     "grazing_light_el_deg": {"v": [10, 25], "u": "deg", "src": "04 §9.1", "cls": "spec", "ov": false, "note": "LB 掠射硬光仰角"},
     "standard_light_cct_k": {"v": [5000, 6500], "u": "K", "src": "03 §9.2", "cls": "spec", "ov": false, "note": "标准光照主光色温"},
     "structural_color_view_deg": {"v": [0, 30, 60], "u": "deg", "src": "03 §9.2", "cls": "spec", "ov": false, "note": "结构色角度扫描"},
+    "review_plate_columns": {"v": ["参考视图", "渲染（同一冻结相机）", "剪影异或图", "轮廓距离热图", "局部放大对照"], "u": "", "src": "09 §5.6", "cls": "spec", "ov": false, "note": "审查图版的固定列"},
+    "review_min_differences_per_view": {"v": 3, "u": "处", "src": "04 §9.3", "cls": "spec", "ov": false, "note": "视觉审查中每个视角至少列出的差异数；只许调高"},
     "preview_label": {"v": "非验收预览", "u": "", "src": "补充", "cls": "spec", "ov": false, "note": "低配快速预览必须带此标注，不得作为验收证据或最终产物"}
   }
 }
