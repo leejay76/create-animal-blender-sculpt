@@ -1,5 +1,5 @@
 # 任务
-根据 `{\create-animal-blender-sculpt\需求说明}` 中的全部文档，从零创建一个基于blender的专门用于"雕刻资产品类为「{动物类}」的游戏资产 3D 模型"的 skill，名称为 `{animal-blender-sculpt}`。最终将 skill 打包成一个压缩包供我下载。
+根据 `{\create-animal-blender-sculpt\需求说明}` 中的全部文档（先逐字阅读「动物类3D建模skill创建需求说明.md」文档；如文档中需指定阅读其他文档，也必须逐字阅读，按需求说明中文档中的方案来），从零创建一个基于blender的专门用于"雕刻资产品类为「{动物类}」的游戏资产 3D 模型"的 skill，名称为 `{animal-blender-sculpt}`。最终将 skill 打包成一个压缩包供我下载。
 
 **参数区（使用前填写，填写后保留在指令中即可）**
 - `{动物}`：本 skill 所专攻的资产品类名称
