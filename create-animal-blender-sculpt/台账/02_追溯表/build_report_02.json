@@ -1,0 +1,48 @@
+{
+ "doc": "02",
+ "src": "动物类3D建模通用规则_消除拼接感穿模与分离.md",
+ "src_sha256": "a40343f784815a9085fe8980832e702872240ae5405f812cfb4ce916d030b493",
+ "src_lines": 688,
+ "nonblank": 507,
+ "ledger_rows": 507,
+ "by_verdict": {
+  "无实质内容": 93,
+  "采纳": 397,
+  "修改后采纳": 17
+ },
+ "sub_hits": [
+  1,
+  0,
+  1,
+  0,
+  0,
+  0,
+  1,
+  1,
+  0,
+  3,
+  1,
+  17,
+  8,
+  1,
+  1,
+  4,
+  20,
+  0,
+  24,
+  14,
+  1,
+  0,
+  4,
+  0,
+  12,
+  12
+ ],
+ "errors": [],
+ "built_at": "2026-11-11T07:46:07.366093+00:00",
+ "outputs": {
+  "references/02a-seamless-skeleton-anatomy-mesh.md": 228,
+  "references/02b-seamless-fusion-coverings-penetration.md": 234,
+  "references/02c-seamless-gates-acceptance-params.md": 198
+ }
+}
