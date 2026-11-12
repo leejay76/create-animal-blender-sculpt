@@ -2,8 +2,8 @@
 """bl_fusion.py —— 阶段 S4F 融合与焊接：把有机肌肉体积的制作单元融合为单一皮肤流形，并做四边形重拓扑与细节回贴（依赖 bpy）。
 
 流程（细则 02 §7.6、§15）：fuse 合并副本、体素重网格并清理退化面（clean_mesh）→ smooth_band 在登记的交界带内做不缩体积的平滑 → retopo_quads 四边形重网格（算子未完成、四边面占比不足或不闭合时 ok 为假；布线不顺肢体走向），
-或 retopo_from_stations 由体块站位生成环线垂直于肢体轴线的全四边形网格（主体皮肤优先用它）
-→ shrinkwrap_to 把重拓扑网格贴回融合高模 → add_multires 建立雕刻用的多级细分。每一步返回操作记录；水密性按多边形的边统计（bl_util.polygon_health）。
+或 retopo_from_stations 由体块站位生成环线垂直于肢体轴线的全四边形网格（主体皮肤优先用它；结果须封闭、流形且无自相交，否则 ok 为假）
+→ shrinkwrap_to 把重拓扑网格贴回融合高模（两种重拓扑与回贴之后都检查自相交并用局部松弛消除，消不掉时 ok 为假）→ add_multires 建立雕刻用的多级细分。每一步返回操作记录；水密性按多边形的边统计（bl_util.polygon_health）。
 体素尺寸、目标面数、细分级别来自规格文件（由最小特征尺寸与面数预算推出），本脚本不设资产数值，也不提供比规格更粗的缺省。
 刚性角质件、薄壳张力膜、簇状与样条构件不参与融合（细则 02 §4.4），不要传入。原制作单元保留不动，融合在其副本上进行。
 适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9。算子参数按所用版本检测，被忽略的参数写入记录。
@@ -95,7 +95,7 @@ def smooth_band(obj_name, centers, radius, iterations, lamb=0.5, nu=0.5):
 
 
 def retopo_quads(high_name, out_name, target_faces, use_symmetry=True, collection="FUSED"):
-    """四边形重网格作为拓扑初稿（副本上进行）。关节边环、眼口环线、极点位置随后按细则 02 §6、07 §4.4 修正并用 bl_checks.check_topology_numbers 验收。"""
+    """四边形重网格作为拓扑初稿（副本上进行）。结果有自相交时用局部松弛加贴回高模消除（_untangle），消不掉时 ok 为假。关节边环、眼口环线、极点位置随后按细则 02 §6、07 §4.4 修正并用 bl_checks.check_topology_numbers 验收。"""
     bu.need_bpy()
     if not target_faces or target_faces <= 0:
         raise ValueError("INPUT_ERROR: 须给出正的 target_faces（由面数预算决定）")
@@ -111,10 +111,15 @@ def retopo_quads(high_name, out_name, target_faces, use_symmetry=True, collectio
     ratio = quads / max(len(me.polygons), 1)
     h = _health(o)
     ok = bool("FINISHED" in result and ratio > 0.9 and h["boundary_edges"] == 0 and h["nonmanifold_edges"] == 0 and h["components"] == 1)
+    hits = _untangle(o, src) if ok else None
+    if hits is not None and hits["before"] > 0:
+        h = _health(o)
+        ok = bool(hits["after"] == 0 and h["boundary_edges"] == 0 and h["nonmanifold_edges"] == 0 and h["components"] == 1)
     rec = {"op": "fit", "step": "retopo_quads", "object": o.name, "operator_result": sorted(result), "ignored_params": ignored,
-           "faces": len(me.polygons), "target_faces": int(target_faces), "quad_ratio": ratio, "health": h, "ok": ok}
+           "faces": len(me.polygons), "target_faces": int(target_faces), "quad_ratio": ratio, "health": h, "self_intersections": hits, "ok": ok}
     if not ok:
-        rec["note"] = "重网格未完成或结果不是封闭四边形网格：输入须为流形且法向一致（先对高模运行 clean_mesh 并确认水密），再重做"
+        rec["note"] = ("重网格未完成或结果不是封闭四边形网格：输入须为流形且法向一致（先对高模运行 clean_mesh 并确认水密），再重做" if hits is None or hits["after"] == 0
+                       else "重网格结果有消不掉的自相交：调整目标面数后重做，或改用 retopo_from_stations")
     return rec
 
 
@@ -146,13 +151,68 @@ def _wrap_and_fix(o, hi, rounds=3):
     return h
 
 
+def _self_hits(o):
+    """自相交的三角对（剔除共享顶点的相邻三角）：返回 (对数, 涉及的顶点索引集合)。"""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    V = bu.get_vertices(o)
+    F = bu.get_triangles(o)
+    tree = BVHTree.FromPolygons([Vector(v) for v in V], [tuple(int(x) for x in f) for f in F])
+    verts, n = set(), 0
+    for i, j in tree.overlap(tree):
+        if i < j and not (set(F[i]) & set(F[j])):
+            n += 1
+            verts.update(int(x) for x in F[i]); verts.update(int(x) for x in F[j])
+    return n, verts
+
+
+def _untangle(o, hi, rounds=12, rings=2, smooth_iterations=4):
+    """消除贴合后的自相交（多出现在肢根分叉处）：把相交三角的顶点连同其周围 rings 圈邻点做拉普拉斯松弛，再贴回高模；重复到没有自相交或用完轮数；仍有残留时改为只松弛不贴合。
+    返回 {"before", "after", "rounds", "unwrapped_rounds"}。"""
+    nb = {}
+    for e in o.data.edges:
+        a, b = e.vertices
+        nb.setdefault(a, []).append(b); nb.setdefault(b, []).append(a)
+    n0, verts = _self_hits(o)
+    n, used = n0, 0
+    while n > 0 and used < rounds:
+        sel = set(verts)
+        for _ in range(rings):
+            sel |= {y for x in sel for y in nb.get(x, ())}
+        idx = sorted(sel)
+        V = bu.get_vertices(o)
+        for _ in range(smooth_iterations):
+            new = V.copy()
+            for v in idx:
+                new[v] = 0.5 * V[v] + 0.5 * V[nb[v]].mean(axis=0)
+            V = new
+        bu.set_vertices(o, V)
+        _wrap_and_fix(o, hi)
+        n, verts = _self_hits(o)
+        used += 1
+    # 贴回高模会把同一处褶皱重新压出来时：只松弛相交三角自身的顶点而不再贴合，局部偏离由贴合误差如实计量
+    free = 0
+    while n > 0 and free < rounds:
+        idx = sorted(set(verts) | {y for x in verts for y in nb.get(x, ())})
+        V = bu.get_vertices(o)
+        for _ in range(smooth_iterations):
+            new = V.copy()
+            for v in idx:
+                new[v] = 0.5 * V[v] + 0.5 * V[nb[v]].mean(axis=0)
+            V = new
+        bu.set_vertices(o, V)
+        n, verts = _self_hits(o)
+        free += 1
+    return {"before": n0, "after": n, "rounds": used, "unwrapped_rounds": free}
+
+
 def retopo_from_stations(blockout, high_name, out_name, target_faces, joints=None, collection="FUSED", mirror_axis=0):
     """顺肢体走向的重拓扑：由体块站位建“骨架图”（gen_math.station_graph），用 Skin 修改器沿每段中心线生成横截面环，
     细分成全四边形网格后贴到融合高模上。环线垂直于各部件的中心线（躯干、颈、四肢、尾各自成管），
     joints（[{"name","center","half_width"}]，同规格文件 topology.joints）处保证有环线。极点集中在肢根、颈根、尾根的分叉处。
     blockout：规格文件 blockout 段，第一项须为躯干。target_faces：面数上限（面数预算），细分级别取不超过上限的最大值。
     Skin 修改器对站位间距与半径敏感：本函数依次试几组（间距系数、半径系数），取第一组全程无退化面、无重合顶点、封闭且流形的结果，
-    试过的组合写入记录；全部不成立时 ok 为假。结果仍须经 bl_parts.topology_report 与 RP 审查；眼周、口周的环线不在本函数内。"""
+    贴合后在肢根分叉处出现的自相交用局部松弛加重新贴合消除（_untangle），消不掉的组合视为不成立。试过的组合写入记录；全部不成立时 ok 为假。结果仍须经 bl_parts.topology_report 与 RP 审查；眼周、口周的环线不在本函数内。"""
     bu.need_bpy()
     if not target_faces or target_faces <= 0:
         raise ValueError("INPUT_ERROR: 须给出正的 target_faces（由面数预算决定）")
@@ -190,6 +250,11 @@ def retopo_from_stations(blockout, high_name, out_name, target_faces, joints=Non
             levels += 1
             h = _wrap_and_fix(o, hi)
             good = h["watertight"] and h["components"] == 1
+        untangle = _untangle(o, hi) if (good and levels >= 1) else None
+        if untangle is not None:
+            h = bu.polygon_health(o)
+            good = h["watertight"] and h["components"] == 1 and untangle["after"] == 0
+            rec["self_intersections"] = untangle
         rec.update({"levels": levels, "faces": len(o.data.polygons), "clean": bool(good)})
         tried.append(rec)
         if good and levels >= 1:
@@ -197,7 +262,7 @@ def retopo_from_stations(blockout, high_name, out_name, target_faces, joints=Non
             break
     if best is None:
         note = ("面数上限不足以细分一级（基础网格细分一级后才是全四边形）：提高面数预算" if any(t["clean"] and t["levels"] == 0 for t in tried)
-                else "各组间距与半径都得不到封闭流形的结果：检查站位（相邻部件端部须相互重叠、半径为正、中心线不自交）后重做")
+                else "各组间距与半径都得不到封闭、流形且无自相交的结果：检查站位（相邻部件端部须相互重叠、半径为正、中心线不自交）后重做")
         return {"op": "fit", "step": "retopo_from_stations", "object": out_name, "tried": tried, "ok": False, "note": note}
     rec, sg, h = best
     o = bu.obj(out_name)
@@ -216,25 +281,30 @@ def retopo_from_stations(blockout, high_name, out_name, target_faces, joints=Non
     return {"op": "fit", "step": "retopo_from_stations", "object": o.name, "target": hi.name, "faces": len(me.polygons), "target_faces": int(target_faces),
             "quad_ratio": quads / max(len(me.polygons), 1), "levels": rec["levels"], "spacing_factor": rec["spacing_factor"], "radius_scale": rec["radius_scale"],
             "health": h, "fit_error_mean_rel": float(d.mean() / size), "fit_error_p99_rel": float(np.percentile(d, 99) / size), "fit_error_max_rel": float(d.max() / size),
-            "mirror_error_rel": float(mm.mirror_pair_error(Vl, mirror_axis) / size),
+            "mirror_error_rel": float(mm.mirror_pair_error(Vl, mirror_axis) / size), "self_intersections": rec.get("self_intersections"),
             "joint_vertices": {k: [float(x) for x in sg["vertices"][v]] for k, v in sg["joint_vertices"].items()}, "tried": tried,
             "note": "fit_error 是高模到低模的距离与包围盒对角线之比：低模面数有限，细小突起（耳、趾等未列入站位的形体）不会被覆盖，须加站位或在多级细分上回贴",
             "ok": bool(quads == len(me.polygons) and len(me.polygons) <= int(target_faces))}
 
 
 def shrinkwrap_to(low_name, high_name, apply=True):
-    """把重拓扑网格贴回高模表面（最近表面点）。"""
+    """把重拓扑网格贴回高模表面（最近表面点）。贴合后检查自相交并用局部松弛消除（_untangle）；消不掉时 ok 为假。"""
     bu.need_bpy()
     o, hi = bu.obj(low_name), bu.obj(high_name)
     before = bu.get_vertices(o)
     mod = o.modifiers.new("fit_shrinkwrap", "SHRINKWRAP")
     mod.target = hi
     mod.wrap_method = "NEAREST_SURFACEPOINT"
+    rec = {"op": "fit", "step": "shrinkwrap", "object": o.name, "target": hi.name, "applied": bool(apply)}
     if apply:
         bu.apply_modifier(o, mod.name)
+        rec["self_intersections"] = _untangle(o, hi)
+        rec["ok"] = rec["self_intersections"]["after"] == 0
+        if not rec["ok"]:
+            rec["note"] = "贴合后仍有自相交的三角对：在这些位置按 02 §6 局部重新布线或加密后重做，不得带着自相交进入绑定"
     after = bu.get_vertices(o)
-    return {"op": "fit", "step": "shrinkwrap", "object": o.name, "target": hi.name, "applied": bool(apply),
-            "max_move": float(np.linalg.norm(after - before, axis=1).max()) if apply else None}
+    rec["max_move"] = float(np.linalg.norm(after - before, axis=1).max()) if apply else None
+    return rec
 
 
 def add_multires(obj_name, levels):

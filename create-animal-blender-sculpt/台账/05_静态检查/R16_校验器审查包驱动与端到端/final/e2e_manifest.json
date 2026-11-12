@@ -1,0 +1,155 @@
+{
+ "asset": "test_quad",
+ "file_count": 4,
+ "files": [
+  {
+   "path": "test_quad_L0.glb",
+   "bytes": 1547096,
+   "sha256": "bbcaa89f6bd5f1d17916fe2e5aad645e93f2e354d2a113db291166d4a81db4cc",
+   "glb": {
+    "triangles": 9744,
+    "triangles_by_group": {
+     "body": 8912,
+     "cards": 832,
+     "other": 0
+    },
+    "triangles_by_node": {
+     "COVER_back_cards": 832,
+     "BODY_skin": 8912
+    },
+    "mesh_nodes": [
+     "BODY_skin",
+     "COVER_back_cards"
+    ],
+    "joints": 20,
+    "non_def_joints": [],
+    "animations": [
+     "walk",
+     "look_l"
+    ],
+    "images": [
+     {
+      "name": "test_quad_coat_body_basecolor_l0",
+      "mime": "image/png",
+      "size": [
+       2048,
+       2048
+      ]
+     },
+     {
+      "name": "test_quad_coat_body_roughness_l0",
+      "mime": "image/png",
+      "size": [
+       2048,
+       2048
+      ]
+     }
+    ],
+    "max_influences_upper_bound": 4,
+    "extensions_used": [],
+    "generator": "Khronos glTF Blender I/O v5.3.43"
+   }
+  },
+  {
+   "path": "test_quad_L1_engine.fbx",
+   "bytes": 1957884,
+   "sha256": "ff669731a1079f8e222bdd1c0128debb555fac5fa78e4dade482830094049d9b"
+  },
+  {
+   "path": "test_quad_L1_engine.glb",
+   "bytes": 1513540,
+   "sha256": "2864052bca9cf328bfb4111d9f959cb9b62ab067e779e8d5e8272c462e2a5da6",
+   "glb": {
+    "triangles": 9744,
+    "triangles_by_group": {
+     "body": 8912,
+     "cards": 832,
+     "other": 0
+    },
+    "triangles_by_node": {
+     "COVER_back_cards_L1": 832,
+     "BODY_skin_L1": 8912
+    },
+    "mesh_nodes": [
+     "BODY_skin_L1",
+     "COVER_back_cards_L1"
+    ],
+    "joints": 20,
+    "non_def_joints": [],
+    "animations": [
+     "walk",
+     "look_l"
+    ],
+    "images": [
+     {
+      "name": "test_quad_coat_body_basecolor_l0",
+      "mime": "image/png",
+      "size": [
+       2048,
+       2048
+      ]
+     },
+     {
+      "name": "test_quad_coat_body_roughness_l0",
+      "mime": "image/png",
+      "size": [
+       2048,
+       2048
+      ]
+     }
+    ],
+    "max_influences_upper_bound": 4,
+    "extensions_used": [],
+    "generator": "Khronos glTF Blender I/O v5.3.43"
+   }
+  },
+  {
+   "path": "test_quad_L2.glb",
+   "bytes": 820656,
+   "sha256": "ba14c46f8787aeff9481139e06934a62227d2b92254fa72c682c764aca4089df",
+   "glb": {
+    "triangles": 4400,
+    "triangles_by_group": {
+     "body": 4000,
+     "cards": 400,
+     "other": 0
+    },
+    "triangles_by_node": {
+     "COVER_back_cards_L2": 400,
+     "BODY_skin_L2": 4000
+    },
+    "mesh_nodes": [
+     "BODY_skin_L2",
+     "COVER_back_cards_L2"
+    ],
+    "joints": 20,
+    "non_def_joints": [],
+    "animations": [
+     "walk",
+     "look_l"
+    ],
+    "images": [
+     {
+      "name": "test_quad_coat_body_basecolor_l0__1024",
+      "mime": "image/png",
+      "size": [
+       1024,
+       1024
+      ]
+     },
+     {
+      "name": "test_quad_coat_body_roughness_l0__1024",
+      "mime": "image/png",
+      "size": [
+       1024,
+       1024
+      ]
+     }
+    ],
+    "max_influences_upper_bound": 4,
+    "extensions_used": [],
+    "generator": "Khronos glTF Blender I/O v5.3.43"
+   }
+  }
+ ]
+}

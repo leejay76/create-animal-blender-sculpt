@@ -1,0 +1,1108 @@
+{
+ "asset": "test_quad",
+ "reference_views": [],
+ "body_object": "BODY_skin",
+ "metrology": {
+  "body_length_L": {
+   "value": 1.6,
+   "basis": "测试体"
+  }
+ },
+ "target": {
+  "levels": [
+   "L0",
+   "L1",
+   "L2"
+  ],
+  "fbx_levels": [
+   "L1"
+  ],
+  "budget_overrides": {
+   "tri_budget_body": {
+    "L2": 4000
+   },
+   "tri_budget_cards": {
+    "L2": 400
+   }
+  }
+ },
+ "blockout": [
+  {
+   "id": "trunk",
+   "stations": [
+    {
+     "center": [
+      0,
+      0.45,
+      0.62
+     ],
+     "half_width": 0.1,
+     "half_height": 0.12,
+     "eps": 1.0
+    },
+    {
+     "center": [
+      0,
+      0.3,
+      0.62
+     ],
+     "half_width": 0.15,
+     "half_height": 0.17,
+     "eps": 1.0
+    },
+    {
+     "center": [
+      0,
+      0.0,
+      0.62
+     ],
+     "half_width": 0.16,
+     "half_height": 0.19,
+     "eps": 0.9
+    },
+    {
+     "center": [
+      0,
+      -0.3,
+      0.64
+     ],
+     "half_width": 0.15,
+     "half_height": 0.2,
+     "eps": 0.9
+    },
+    {
+     "center": [
+      0,
+      -0.45,
+      0.66
+     ],
+     "half_width": 0.1,
+     "half_height": 0.13,
+     "eps": 1.0
+    }
+   ],
+   "up_hint": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "neck",
+   "stations": [
+    {
+     "center": [
+      0,
+      -0.4,
+      0.68
+     ],
+     "half_width": 0.08,
+     "half_height": 0.11,
+     "eps": 1.0
+    },
+    {
+     "center": [
+      0,
+      -0.52,
+      0.78
+     ],
+     "half_width": 0.07,
+     "half_height": 0.09,
+     "eps": 1.0
+    },
+    {
+     "center": [
+      0,
+      -0.62,
+      0.86
+     ],
+     "half_width": 0.06,
+     "half_height": 0.08,
+     "eps": 1.0
+    }
+   ]
+  },
+  {
+   "id": "head",
+   "stations": [
+    {
+     "center": [
+      0,
+      -0.58,
+      0.87
+     ],
+     "half_width": 0.07,
+     "half_height": 0.08,
+     "eps": 1.0
+    },
+    {
+     "center": [
+      0,
+      -0.68,
+      0.87
+     ],
+     "half_width": 0.075,
+     "half_height": 0.08,
+     "eps": 1.0
+    },
+    {
+     "center": [
+      0,
+      -0.8,
+      0.84
+     ],
+     "half_width": 0.05,
+     "half_height": 0.055,
+     "eps": 1.0
+    },
+    {
+     "center": [
+      0,
+      -0.88,
+      0.82
+     ],
+     "half_width": 0.03,
+     "half_height": 0.035,
+     "eps": 1.0
+    }
+   ]
+  },
+  {
+   "id": "foreleg",
+   "mirror": true,
+   "up_hint": [
+    0,
+    1,
+    0
+   ],
+   "stations": [
+    {
+     "center": [
+      0.11,
+      -0.3,
+      0.6
+     ],
+     "half_width": 0.06,
+     "half_height": 0.07,
+     "eps": 1.0
+    },
+    {
+     "center": [
+      0.11,
+      -0.28,
+      0.4
+     ],
+     "half_width": 0.04,
+     "half_height": 0.05,
+     "eps": 1.0
+    },
+    {
+     "center": [
+      0.11,
+      -0.3,
+      0.2
+     ],
+     "half_width": 0.03,
+     "half_height": 0.035,
+     "eps": 1.0
+    },
+    {
+     "center": [
+      0.11,
+      -0.3,
+      0.02
+     ],
+     "half_width": 0.035,
+     "half_height": 0.04,
+     "eps": 1.0
+    }
+   ]
+  },
+  {
+   "id": "hindleg",
+   "mirror": true,
+   "up_hint": [
+    0,
+    1,
+    0
+   ],
+   "stations": [
+    {
+     "center": [
+      0.11,
+      0.32,
+      0.6
+     ],
+     "half_width": 0.07,
+     "half_height": 0.09,
+     "eps": 1.0
+    },
+    {
+     "center": [
+      0.11,
+      0.26,
+      0.4
+     ],
+     "half_width": 0.045,
+     "half_height": 0.06,
+     "eps": 1.0
+    },
+    {
+     "center": [
+      0.11,
+      0.36,
+      0.22
+     ],
+     "half_width": 0.03,
+     "half_height": 0.035,
+     "eps": 1.0
+    },
+    {
+     "center": [
+      0.11,
+      0.33,
+      0.02
+     ],
+     "half_width": 0.035,
+     "half_height": 0.04,
+     "eps": 1.0
+    }
+   ]
+  },
+  {
+   "id": "tail",
+   "stations": [
+    {
+     "center": [
+      0,
+      0.44,
+      0.66
+     ],
+     "half_width": 0.04,
+     "half_height": 0.04,
+     "eps": 1.0
+    },
+    {
+     "center": [
+      0,
+      0.6,
+      0.6
+     ],
+     "half_width": 0.03,
+     "half_height": 0.03,
+     "eps": 1.0
+    },
+    {
+     "center": [
+      0,
+      0.75,
+      0.5
+     ],
+     "half_width": 0.015,
+     "half_height": 0.015,
+     "eps": 1.0
+    }
+   ]
+  }
+ ],
+ "rig": {
+  "needed": true,
+  "bones": [
+   {
+    "name": "DEF-root",
+    "head": [
+     0,
+     0.3,
+     0.62
+    ],
+    "tail": [
+     0,
+     0.4,
+     0.62
+    ],
+    "parent": null
+   },
+   {
+    "name": "DEF-spine_01",
+    "head": [
+     0,
+     0.3,
+     0.62
+    ],
+    "tail": [
+     0,
+     0.0,
+     0.62
+    ],
+    "parent": "DEF-root"
+   },
+   {
+    "name": "DEF-spine_02",
+    "head": [
+     0,
+     0.0,
+     0.62
+    ],
+    "tail": [
+     0,
+     -0.35,
+     0.64
+    ],
+    "parent": "DEF-spine_01"
+   },
+   {
+    "name": "DEF-neck",
+    "head": [
+     0,
+     -0.35,
+     0.66
+    ],
+    "tail": [
+     0,
+     -0.6,
+     0.86
+    ],
+    "parent": "DEF-spine_02"
+   },
+   {
+    "name": "DEF-head",
+    "head": [
+     0,
+     -0.6,
+     0.86
+    ],
+    "tail": [
+     0,
+     -0.85,
+     0.83
+    ],
+    "parent": "DEF-neck"
+   },
+   {
+    "name": "DEF-tail_01",
+    "head": [
+     0,
+     0.44,
+     0.66
+    ],
+    "tail": [
+     0,
+     0.55,
+     0.62
+    ],
+    "parent": "DEF-root"
+   },
+   {
+    "name": "DEF-tail_02",
+    "head": [
+     0,
+     0.55,
+     0.62
+    ],
+    "tail": [
+     0,
+     0.65,
+     0.57
+    ],
+    "parent": "DEF-tail_01"
+   },
+   {
+    "name": "DEF-tail_03",
+    "head": [
+     0,
+     0.65,
+     0.57
+    ],
+    "tail": [
+     0,
+     0.75,
+     0.5
+    ],
+    "parent": "DEF-tail_02"
+   },
+   {
+    "name": "DEF-upperarm.L",
+    "head": [
+     0.11,
+     -0.3,
+     0.6
+    ],
+    "tail": [
+     0.11,
+     -0.25,
+     0.4
+    ],
+    "parent": "DEF-spine_02",
+    "joint": "ball"
+   },
+   {
+    "name": "DEF-forearm.L",
+    "head": [
+     0.11,
+     -0.25,
+     0.4
+    ],
+    "tail": [
+     0.11,
+     -0.3,
+     0.2
+    ],
+    "parent": "DEF-upperarm.L",
+    "joint": "hinge",
+    "bend_vec": [
+     0,
+     -1,
+     0
+    ],
+    "limits": {
+     "flex": [
+      -10,
+      140
+     ]
+    }
+   },
+   {
+    "name": "DEF-metacarpus.L",
+    "head": [
+     0.11,
+     -0.3,
+     0.2
+    ],
+    "tail": [
+     0.11,
+     -0.3,
+     0.02
+    ],
+    "parent": "DEF-forearm.L",
+    "joint": "hinge",
+    "bend_vec": [
+     0,
+     1,
+     0
+    ]
+   },
+   {
+    "name": "DEF-thigh.L",
+    "head": [
+     0.11,
+     0.32,
+     0.6
+    ],
+    "tail": [
+     0.11,
+     0.26,
+     0.4
+    ],
+    "parent": "DEF-root",
+    "joint": "ball"
+   },
+   {
+    "name": "DEF-shin.L",
+    "head": [
+     0.11,
+     0.26,
+     0.4
+    ],
+    "tail": [
+     0.11,
+     0.36,
+     0.22
+    ],
+    "parent": "DEF-thigh.L",
+    "joint": "hinge",
+    "bend_vec": [
+     0,
+     1,
+     0
+    ]
+   },
+   {
+    "name": "DEF-metatarsus.L",
+    "head": [
+     0.11,
+     0.36,
+     0.22
+    ],
+    "tail": [
+     0.11,
+     0.33,
+     0.02
+    ],
+    "parent": "DEF-shin.L",
+    "joint": "hinge",
+    "bend_vec": [
+     0,
+     -1,
+     0
+    ]
+   },
+   {
+    "name": "DEF-upperarm.R",
+    "head": [
+     -0.11,
+     -0.3,
+     0.6
+    ],
+    "tail": [
+     -0.11,
+     -0.25,
+     0.4
+    ],
+    "parent": "DEF-spine_02",
+    "joint": "ball"
+   },
+   {
+    "name": "DEF-forearm.R",
+    "head": [
+     -0.11,
+     -0.25,
+     0.4
+    ],
+    "tail": [
+     -0.11,
+     -0.3,
+     0.2
+    ],
+    "parent": "DEF-upperarm.R",
+    "joint": "hinge",
+    "bend_vec": [
+     0,
+     -1,
+     0
+    ],
+    "limits": {
+     "flex": [
+      -10,
+      140
+     ]
+    }
+   },
+   {
+    "name": "DEF-metacarpus.R",
+    "head": [
+     -0.11,
+     -0.3,
+     0.2
+    ],
+    "tail": [
+     -0.11,
+     -0.3,
+     0.02
+    ],
+    "parent": "DEF-forearm.R",
+    "joint": "hinge",
+    "bend_vec": [
+     0,
+     1,
+     0
+    ]
+   },
+   {
+    "name": "DEF-thigh.R",
+    "head": [
+     -0.11,
+     0.32,
+     0.6
+    ],
+    "tail": [
+     -0.11,
+     0.26,
+     0.4
+    ],
+    "parent": "DEF-root",
+    "joint": "ball"
+   },
+   {
+    "name": "DEF-shin.R",
+    "head": [
+     -0.11,
+     0.26,
+     0.4
+    ],
+    "tail": [
+     -0.11,
+     0.36,
+     0.22
+    ],
+    "parent": "DEF-thigh.R",
+    "joint": "hinge",
+    "bend_vec": [
+     0,
+     1,
+     0
+    ]
+   },
+   {
+    "name": "DEF-metatarsus.R",
+    "head": [
+     -0.11,
+     0.36,
+     0.22
+    ],
+    "tail": [
+     -0.11,
+     0.33,
+     0.02
+    ],
+    "parent": "DEF-shin.R",
+    "joint": "hinge",
+    "bend_vec": [
+     0,
+     -1,
+     0
+    ]
+   }
+  ],
+  "legs": [
+   {
+    "thigh": "DEF-thigh.L",
+    "shin": "DEF-shin.L",
+    "distal": "DEF-metatarsus.L",
+    "bend_dir": [
+     0,
+     -1,
+     0
+    ]
+   },
+   {
+    "thigh": "DEF-upperarm.L",
+    "shin": "DEF-forearm.L",
+    "distal": "DEF-metacarpus.L",
+    "bend_dir": [
+     0,
+     1,
+     0
+    ]
+   },
+   {
+    "thigh": "DEF-thigh.R",
+    "shin": "DEF-shin.R",
+    "distal": "DEF-metatarsus.R",
+    "bend_dir": [
+     0,
+     -1,
+     0
+    ]
+   },
+   {
+    "thigh": "DEF-upperarm.R",
+    "shin": "DEF-forearm.R",
+    "distal": "DEF-metacarpus.R",
+    "bend_dir": [
+     0,
+     1,
+     0
+    ]
+   }
+  ],
+  "tip_bones": [
+   "DEF-head",
+   "DEF-tail_03",
+   "DEF-metacarpus.L",
+   "DEF-metacarpus.R",
+   "DEF-metatarsus.L",
+   "DEF-metatarsus.R"
+  ],
+  "weight_whitelist": {},
+  "rigid_objects": [],
+  "soft_contact_regions": [
+   "reg_axilla",
+   "reg_groin"
+  ]
+ },
+ "parts": [],
+ "fusion": {
+  "parts": [
+   "BODY_trunk",
+   "BODY_neck",
+   "BODY_head",
+   "BODY_foreleg_l",
+   "BODY_foreleg_r",
+   "BODY_hindleg_l",
+   "BODY_hindleg_r",
+   "BODY_tail"
+  ],
+  "voxel_size": 0.012,
+  "band_centers": [],
+  "retopo_target_faces": 6000,
+  "multires_levels": null
+ },
+ "topology": {
+  "joints": [
+   {
+    "name": "stifle_l",
+    "center": [
+     0.11,
+     0.26,
+     0.4
+    ],
+    "axis": [
+     0,
+     0.1,
+     -1
+    ],
+    "half_width": 0.03,
+    "radius": 0.09
+   },
+   {
+    "name": "elbow_l",
+    "center": [
+     0.11,
+     -0.25,
+     0.4
+    ],
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "half_width": 0.03,
+    "radius": 0.09
+   },
+   {
+    "name": "stifle_r",
+    "center": [
+     -0.11,
+     0.26,
+     0.4
+    ],
+    "axis": [
+     0,
+     0.1,
+     -1
+    ],
+    "half_width": 0.03,
+    "radius": 0.09
+   },
+   {
+    "name": "elbow_r",
+    "center": [
+     -0.11,
+     -0.25,
+     0.4
+    ],
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "half_width": 0.03,
+    "radius": 0.09
+   }
+  ],
+  "pole_zones": []
+ },
+ "sculpt_ops": [
+  {
+   "id": "withers",
+   "target": "BODY_skin",
+   "type": "landmark",
+   "center": [
+    0,
+    -0.3,
+    0.84
+   ],
+   "radius": 0.08,
+   "amount": 0.008,
+   "falloff": "smooth"
+  }
+ ],
+ "regions": [
+  {
+   "name": "reg_back",
+   "object": "BODY_skin",
+   "all_of": [
+    {
+     "box": [
+      [
+       -0.2,
+       -0.3,
+       0.7
+      ],
+      [
+       0.2,
+       0.3,
+       1.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reg_axilla",
+   "object": "BODY_skin",
+   "any_of": [
+    {
+     "sphere": {
+      "center": [
+       0.07,
+       -0.25,
+       0.46
+      ],
+      "radius": 0.06
+     }
+    },
+    {
+     "sphere": {
+      "center": [
+       -0.07,
+       -0.25,
+       0.46
+      ],
+      "radius": 0.06
+     }
+    }
+   ]
+  },
+  {
+   "name": "reg_groin",
+   "object": "BODY_skin",
+   "any_of": [
+    {
+     "sphere": {
+      "center": [
+       0.07,
+       0.21,
+       0.46
+      ],
+      "radius": 0.06
+     }
+    },
+    {
+     "sphere": {
+      "center": [
+       -0.07,
+       0.21,
+       0.46
+      ],
+      "radius": 0.06
+     }
+    }
+   ]
+  }
+ ],
+ "coverings": {
+  "direction_guides": {
+   "BODY_skin": [
+    {
+     "point": [
+      0,
+      -0.6,
+      0.95
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "point": [
+      0,
+      0,
+      0.82
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "point": [
+      0,
+      0.4,
+      0.75
+     ],
+     "dir": [
+      0,
+      1,
+      -0.3
+     ]
+    },
+    {
+     "point": [
+      0.16,
+      0,
+      0.6
+     ],
+     "dir": [
+      0,
+      0.5,
+      -1
+     ]
+    },
+    {
+     "point": [
+      -0.16,
+      0,
+      0.6
+     ],
+     "dir": [
+      0,
+      0.5,
+      -1
+     ]
+    }
+   ]
+  },
+  "layers": [
+   {
+    "id": "back_cards",
+    "host": "BODY_skin",
+    "region_group": "reg_back",
+    "kind": "cards",
+    "spacing": 0.03,
+    "length": 0.06,
+    "width": 0.02,
+    "embed": 0.002,
+    "droop": 0.1,
+    "max_root_dist": 0.01
+   }
+  ]
+ },
+ "material_units": [
+  {
+   "unit_id": "COAT-BODY",
+   "role": "fur_melanin",
+   "color": {
+    "final_hex": "#8C6A44"
+   },
+   "material": {
+    "metallic": 0,
+    "roughness": {
+     "value": 0.6,
+     "source": "default"
+    }
+   },
+   "pattern": {
+    "base": {
+     "type": "gradient",
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "from_hex": "#D8CDB8",
+     "to_hex": "#8C6A44",
+     "center": 0.6,
+     "width": 0.2
+    },
+    "layers": [
+     {
+      "id": "spots",
+      "type": "spots",
+      "hex": "#2A2018",
+      "coverage": 0.2,
+      "feature_size": 0.08,
+      "seed": 3,
+      "roughness": 0.7
+     }
+    ]
+   }
+  },
+  {
+   "unit_id": "COAT-CARDS",
+   "role": "fur_melanin",
+   "color": {
+    "final_hex": "#6E5234"
+   },
+   "material": {
+    "metallic": 0,
+    "roughness": {
+     "value": 0.7,
+     "source": "default"
+    }
+   }
+  }
+ ],
+ "material_groups": {
+  "COAT-BODY": [
+   "BODY_skin"
+  ],
+  "COAT-CARDS": [
+   "COVER_back_cards"
+  ]
+ },
+ "animations": [
+  {
+   "clip": "walk",
+   "fps": 30,
+   "cycle_frames": 24,
+   "loop": true,
+   "root_motion": false,
+   "speed": 0.19999999999999998,
+   "ground_z": 0.0,
+   "locomotion": {
+    "stride": 0.16,
+    "lift": 0.03,
+    "duty": 0.65,
+    "forward": [
+     0,
+     -1,
+     0
+    ],
+    "feet": [
+     {
+      "ik_bone": "CTRL-metatarsus.L_ik",
+      "def_bone": "DEF-metatarsus.L",
+      "phase": 0.0,
+      "rest_height": 0.02
+     },
+     {
+      "ik_bone": "CTRL-metacarpus.L_ik",
+      "def_bone": "DEF-metacarpus.L",
+      "phase": 0.25,
+      "rest_height": 0.02
+     },
+     {
+      "ik_bone": "CTRL-metatarsus.R_ik",
+      "def_bone": "DEF-metatarsus.R",
+      "phase": 0.5,
+      "rest_height": 0.02
+     },
+     {
+      "ik_bone": "CTRL-metacarpus.R_ik",
+      "def_bone": "DEF-metacarpus.R",
+      "phase": 0.75,
+      "rest_height": 0.02
+     }
+    ]
+   }
+  },
+  {
+   "clip": "look_l",
+   "fps": 30,
+   "cycle_frames": 23,
+   "loop": false,
+   "poses": [
+    {
+     "frame": 1,
+     "pose": {}
+    },
+    {
+     "frame": 12,
+     "pose": {
+      "DEF-head": [
+       0,
+       0,
+       30
+      ]
+     }
+    },
+    {
+     "frame": 24,
+     "pose": {}
+    }
+   ]
+  }
+ ],
+ "lod": {
+  "protect_group": null,
+  "remove_bones": {
+   "L2": [
+    "DEF-tail_03"
+   ]
+  }
+ }
+}

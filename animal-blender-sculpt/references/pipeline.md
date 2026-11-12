@@ -122,7 +122,7 @@
 
 ## 9 建造步骤与脚本入口
 
-每个建造步骤调用下表的脚本入口，参数全部来自规格文件；脚本返回的操作记录写入生产台账，记录中 `ok` 为假的步骤不得继续往下做。脚本首次在某一 Blender 版本上使用前，按 `references/blender-implementation.md` §9 核对并先在基本体测试场景运行一次。
+每个建造步骤调用下表的脚本入口，参数全部来自规格文件；脚本返回的操作记录写入生产台账，记录中 `ok` 为假的步骤不得继续往下做。`scripts/bl_pipeline.py` 按同一张表把规格文件字段映射成函数调用并自动写台账、遇到不成立的记录即停（`--steps` 列出本次要做的步骤）；它不替代闸口，每个阶段的审查通过后才运行下一阶段的步骤。脚本首次在某一 Blender 版本上使用前，按 `references/blender-implementation.md` §9 核对并先在基本体测试场景运行一次。
 
 | 阶段 | 建造步骤 | 脚本入口 | 规格文件字段 |
 | --- | --- | --- | --- |
@@ -133,11 +133,13 @@
 | S3 | 口腔、鼻孔、耳道开口与内衬；齿列；耳廓等叶状薄壳 | `bl_parts.cut_cavity`、`build_teeth`、`build_leaf` | `parts` |
 | S3、S4、S7 | 一级形、二级形、三级形的加形与局部修复 | `bl_sculpt.apply_ops`；冻结基线 `bl_sculpt.save_baseline` | `sculpt_ops` |
 | S4F | 融合为单一皮肤 | `bl_fusion.fuse`、`smooth_band` | `fusion` |
-| S4F | 重拓扑：主体皮肤由体块站位生成环线垂直于肢体轴线的全四边形网格并贴到融合高模；没有站位的形体用自动四边形重网格（前先清理退化面）；回贴、多级细分 | `bl_fusion.retopo_from_stations`；`clean_mesh`、`retopo_quads`、`shrinkwrap_to`；`add_multires` | `blockout`、`topology.joints`、`fusion` |
+| S4F | 重拓扑：主体皮肤由体块站位生成环线垂直于肢体轴线的全四边形网格并贴到融合高模；没有站位的形体用自动四边形重网格（前先清理退化面）；回贴、多级细分；重拓扑与回贴的记录含自相交三角对数（`self_intersections`），不为 0 时 `ok` 为假 | `bl_fusion.retopo_from_stations`；`clean_mesh`、`retopo_quads`、`shrinkwrap_to`；`add_multires` | `blockout`、`topology.joints`、`fusion` |
 | S4F、S5 | 关节环线补加；环线圈数与极点报告 | `bl_parts.add_joint_loops`、`topology_report` | `topology` |
+| S5a | R1 骨架校验：骨在体内、关节居中、左右镜像、层级与命名、骨长比 | `bl_rig_checks.check_bones_inside`、`check_joints_centered`、`check_bone_symmetry`、`check_hierarchy_naming`、`check_limb_ratios` | `rig.bones`、`rig.tip_bones`、`rig.centered_joints`、`rig.limb_ratios` |
 | S5b | 初始权重与清理；扭转骨与权重拆分；修正形态键 | `bl_rig.bind_auto_weights`、`cleanup_weights`；`bl_rig_ext.add_twist_bones`、`add_corrective_shape` | `rig.weight_whitelist`、`rig.twist`、`rig.correctives` |
 | S5b、S6、S7 | 压力姿势集 | `bl_rig.key_stress_poses` | `rig.stress_poses` |
 | S5c | 两段链 IK、三段腿 IK、FK/IK 切换、驱动属性；限位随 `build_armature` 写入 | `bl_rig.add_ik`；`bl_rig_ext.add_three_segment_leg`、`add_fk_ik_switch`、`add_driven_property` | `rig.bones`、`rig.legs`、`rig.driven_properties` |
+| S6 | 体区顶点组（供覆盖层铺设范围、材质分区与权重白名单使用） | `bl_util.define_regions` | `regions` |
 | S6 | 方向场 | `bl_coverings.build_direction_field` | `coverings.direction_guides` |
 | S6 | 羽、鳞、甲片铺设；毛发卡片；离线毛发曲线 | `bl_coverings.scatter_units`、`build_hair_cards`；`bl_groom.build_strands` | `coverings.layers` |
 | S6 | 薄膜（翼膜、鳍膜、蹼）；逐枚飞羽与尾羽的扇形排布与扇形骨 | `bl_parts.build_membrane`、`build_feather_fan`；`bl_rig_ext.add_fan_bones` | `parts`、`rig.fans` |
@@ -148,9 +150,13 @@
 | S8、S9 | 比较光照求解与校色轮 | `bl_light.render_normal_map`、`render_index_map`、`measure_view`、`solve_view`、`correction_round` | `lighting`、`material_units` |
 | S8、SX | 烘焙与通道打包 | `bl_bake.bake_map`、`bake_derived`；`bl_materials.pack_orm_png` | `texture_lineage` |
 | S8a | 移动循环、关键姿势动作、烘焙到 DEF 骨（烘焙后在停用 DEF 骨约束的条件下回放核对）、循环闭合 | `bl_anim.make_locomotion`、`key_poses`、`bake_to_def`、`use_baked`、`check_loop` | `animations` |
+| S8a | A1 动画校验（片段烘焙到 DEF 骨之后逐片段执行）。自穿插按 07 §6.9 判定：登记的软组织接触区（腋下、腹股沟等皮褶相贴处）内的重叠不计入判定，但逐帧计数列入报告项并看图确认没有穿入；其余部位出现重叠即不通过 | `bl_rig_checks.check_animation` | `animations`、`rig.soft_contact_regions`、`regions` |
 | S8a | 次级运动：模拟烘焙或引擎侧配置 | `bl_secondary.bake_chain`、`write_engine_config` | `rig.secondary_motion` |
 | SX | 交付级派生、骨删减、LOD 链、Impostor 渲染与图集拼合 | `bl_lod.derive_level`、`reduce_bones`、`build_lod_chain`、`render_impostor_atlas`；`post_export.py atlas` | `lod`、`target.budget_overrides` |
-| SX | 导出（烘焙片段经 NLA 轨道逐个写入）、导出文件内容核对、往返测试、压缩、预览器、引擎导入核对清单 | `bl_export.export_level`、`inspect_glb`、`roundtrip_check`；`post_export.py compress`；`build_preview.py`；`post_export.engine_import_checklist` | — |
+| SX | 导出（烘焙片段经 NLA 轨道逐个写入；贴图按该交付级的固定边长写出）、导出文件内容核对、往返测试、压缩、预览器、引擎导入核对清单 | `bl_export.export_level`、`inspect_glb`、`roundtrip_check`；`post_export.py compress`；`build_preview.py`；`post_export.engine_import_checklist` | `target.levels`、`target.fbx_levels` |
+| SX | 交付清单与交付前核对；预览器一致性；预览器参数修改记录的回写 | `report.py manifest`、`check`；`preview_parity.py spec`、`compare` 与 `bl_render_review.render_parity_set`；`bl_export.apply_param_changes` | `target` |
+| 各闸口 | 审查包：问卷作答骨架、对照图版、图像拼版、作答校验与判定 | `review_pack.py questionnaire`、`board`、`sheet`、`judge` | — |
+| 终审 | 验收报告的机械填写与固定段核对 | `report.py fill`、`verify` | — |
 
 **脚本覆盖不到、仍须按细则现场处理的部分**（同样逐步记入台账并通过对应闸口；不得因没有现成脚本而省略）：
 

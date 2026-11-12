@@ -1,6 +1,6 @@
 # START_HERE（固定入口，只更新不删除）
 
-**任务一句话目标**：依据《动物类3D建模skill创建任务指令.md》（唯一权威、只读）与「需求说明」目录全部文档，从零创建基于 Blender 的动物类游戏资产 3D 建模 skill `animal-blender-sculpt`，打包为 zip 交付（用户后续要求由 `.skill` 改为 `.zip`）；不做实例验证；全程主智能体完成，不用子代理。创建阶段未运行 Blender；交付后经用户明确同意（裁决 J19），用 bpy 模块在 Blender 5.3 无界面模式实跑了 Blender 侧脚本（R14），GPU 路径仍未运行。
+**任务一句话目标**：依据《动物类3D建模skill创建任务指令.md》（唯一权威、只读）与「需求说明」目录全部文档，从零创建基于 Blender 的动物类游戏资产 3D 建模 skill `animal-blender-sculpt`，打包为 zip 交付（用户后续要求由 `.skill` 改为 `.zip`）；不做实例验证；全程主智能体完成，不用子代理。创建阶段未运行 Blender；交付后经用户明确同意（裁决 J19），用 bpy 模块在 Blender 5.3 无界面模式实跑了 Blender 侧脚本（R14），GPU 路径仍未运行。其后应用户要求三次补全（R15 顺肢体重拓扑与缝线；R16 校验器、审查包、一致性、报告、流程驱动与端到端；裁决 J20 允许参考用户上传的植物类 skill 的结构）。
 
 ## 位置（均为绝对路径）
 - 任务指令（只读权威）：`/home/user/create-animal-blender-sculpt/create-animal-blender-sculpt/动物类3D建模skill创建任务指令.md`

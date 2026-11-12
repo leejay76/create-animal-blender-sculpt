@@ -1,0 +1,5 @@
+PASS  render_review.render_parity_set {"op": "render", "step": "parity_set", "glb": "<暂存目录>/bt/exp/test_quad_L1_engine.glb", "images": [{"view": "parity_front_left", "file": "/tmp/claude-0/-home-user-create-animal-blender-sculpt/b471846b-df2e-
+PASS  parity scene cleaned up {"objects_before": 71, "objects_after": 71, "scenes": ["Scene"], "ok": true}
+PASS  build_preview with parity spec {"rc": 0, "ok": true}
+PASS  export.apply_param_changes (dry run, apply, linked, rejected, unresolved) {"plan": {"tail_len": "planned", "coat_rough": "linked", "irid_rough": "planned", "irid_metal": "rejected", "ghost": "unresolved"}, "done": {"tail_len": "applied", "coat_rough": "linked", "irid_rough": "applied", "irid_metal": "rejected", "ghost": "unresolved"}, "dry_run_left_scene_unchanged": true,
+SUMMARY steps=4 pass=4 error=0 not_ok=0

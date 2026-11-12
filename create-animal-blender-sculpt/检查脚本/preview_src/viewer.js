@@ -14,7 +14,7 @@
 
   // ---------- 渲染器：线性色调映射 + sRGB 输出，与 Blender 的 Standard 显示变换一致 ----------
   const canvas = $('canvas');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.LinearToneMapping;
@@ -344,6 +344,60 @@
   $('speed').addEventListener('input', (e) => { if (state.mixer) state.mixer.timeScale = +e.target.value; $('speedOut').textContent = (+e.target.value).toFixed(2); });
   $('exposure').addEventListener('input', (e) => { renderer.toneMappingExposure = +e.target.value; $('exposureOut').textContent = (+e.target.value).toFixed(2); });
   $('export').addEventListener('click', exportGLB);
+
+  // ---------- 一致性对照：与 Blender 对照渲染使用同一份机位与光照参数（parity.json），输出带透明通道的 PNG ----------
+  // Blender（Z 向上，−Y 为正面）→ glTF（Y 向上）：(x, y, z) → (x, z, −y)
+  function b2t(v) { return new THREE.Vector3(v[0], v[2], -v[1]); }
+  function dirFrom(azDeg, elDeg) {
+    const az = THREE.MathUtils.degToRad(azDeg), el = THREE.MathUtils.degToRad(elDeg);
+    return b2t([Math.sin(az) * Math.cos(el), -Math.cos(az) * Math.cos(el), Math.sin(el)]);
+  }
+  function parityCapture(spec, view) {
+    const saved = { bg: scene.background, env: scene.environment, exp: renderer.toneMappingExposure, pr: renderer.getPixelRatio(), size: renderer.getSize(new THREE.Vector2()),
+      pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov, aspect: camera.aspect, near: camera.near, far: camera.far,
+      keyI: key.intensity, keyP: key.position.clone(), keyT: key.target.position.clone(), ground: ground.visible, sk: state.skeletonHelper ? state.skeletonHelper.visible : false,
+      explode: state.explode, view: state.view };
+    if (state.mixer) { state.mixer.stopAllAction(); $('play').classList.remove('on'); }
+    state.explode = 0; applyExplode();
+    state.view = 'final'; applyView();
+    ground.visible = false; if (state.skeletonHelper) state.skeletonHelper.visible = false;
+    const amb = spec.ambient;
+    const envScene = new THREE.Scene(); envScene.background = new THREE.Color().setRGB(amb, amb, amb, THREE.LinearSRGBColorSpace);
+    const envTex = pmrem.fromScene(envScene, 0).texture;
+    scene.environment = envTex; scene.background = null;
+    renderer.setClearColor(0x000000, 0);
+    renderer.toneMappingExposure = spec.exposure;
+    renderer.setPixelRatio(1); renderer.setSize(spec.width, spec.height, false);
+    const pivot = b2t(spec.pivot);
+    camera.fov = spec.fov_v_deg; camera.aspect = spec.width / spec.height; camera.near = spec.distance / 100; camera.far = spec.distance * 100;
+    camera.position.copy(pivot).add(dirFrom(view.az, view.el).multiplyScalar(spec.distance));
+    camera.up.set(0, 1, 0); camera.lookAt(pivot); camera.updateProjectionMatrix();
+    key.intensity = spec.sun.strength;
+    key.position.copy(pivot).add(dirFrom(spec.sun.az, spec.sun.el).multiplyScalar(spec.distance * 4)); key.target.position.copy(pivot); key.target.updateMatrixWorld();
+    scene.updateMatrixWorld(true);
+    renderer.render(scene, camera);
+    const url = canvas.toDataURL('image/png');
+    envTex.dispose();
+    scene.background = saved.bg; scene.environment = saved.env; renderer.toneMappingExposure = saved.exp;
+    renderer.setPixelRatio(saved.pr); renderer.setSize(saved.size.x, saved.size.y, false);
+    camera.position.copy(saved.pos); camera.quaternion.copy(saved.quat); camera.fov = saved.fov; camera.aspect = saved.aspect; camera.near = saved.near; camera.far = saved.far;
+    camera.updateProjectionMatrix();
+    key.intensity = saved.keyI; key.position.copy(saved.keyP); key.target.position.copy(saved.keyT);
+    ground.visible = saved.ground; if (state.skeletonHelper) state.skeletonHelper.visible = saved.sk;
+    state.explode = saved.explode; applyExplode(); state.view = saved.view; applyView();
+    resize();
+    return url;
+  }
+  window.__parityCapture = parityCapture;
+  const paritySpec = DATA && DATA.parity;
+  $('parity').disabled = !paritySpec;
+  $('parity').addEventListener('click', () => {
+    if (!paritySpec || !state.level) return;
+    paritySpec.views.forEach((v, i) => setTimeout(() => {
+      const a = document.createElement('a'); a.href = parityCapture(paritySpec, v); a.download = DATA.asset + '_' + v.id + '_viewer.png'; a.click();
+    }, 300 * i));
+    msg('已导出 ' + paritySpec.views.length + ' 张对照图（静止姿势、未拆解、成品视图）');
+  });
   $('resetView').addEventListener('click', () => { if (state.level) showLevel(state.level); });
 
   // ---------- 启动 ----------

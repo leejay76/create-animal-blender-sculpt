@@ -100,12 +100,12 @@ def bake():
 t0 = time.time(); step("bake: AO + NORMAL + CURVATURE with saved-value readback", bake); print("bake seconds", round(time.time() - t0, 1))
 # 动画
 card = {"clip": "walk", "fps": 30, "cycle_frames": 24, "loop": True, "root_motion": False,
-        "locomotion": {"stride": 0.3, "lift": 0.05, "duty": 0.65, "forward": [0, -1, 0],
+        "locomotion": {"stride": 0.16, "lift": 0.03, "duty": 0.65, "forward": [0, -1, 0],
                        "feet": [{"ik_bone": "CTRL-metatarsus.L_ik", "phase": 0.0}, {"ik_bone": "CTRL-metacarpus.L_ik", "phase": 0.25}, {"ik_bone": "CTRL-metatarsus.R_ik", "phase": 0.5}, {"ik_bone": "CTRL-metacarpus.R_ik", "phase": 0.75}],
                        "body_bob": {"bone": "DEF-root", "amplitude": 0.01, "cycles_per_stride": 2}}}
 step("anim.make_locomotion", lambda: bl_anim.make_locomotion("RIG_test", card))
 def foot():
-    ev = bm.footfall_events("RIG_test", ["DEF-metatarsus.L", "DEF-metacarpus.L"], 1, 24, ground_z=0.02, height_tol=0.004, L=1.0, body_velocity=[0, -0.3 / (0.65 * 24), 0])
+    ev = bm.footfall_events("RIG_test", ["DEF-metatarsus.L", "DEF-metacarpus.L"], 1, 24, ground_z=0.02, height_tol=0.004, L=1.0, body_velocity=[0, -0.16 / 24, 0])
     return {k: {"duty": round(v["duty_factor"], 3), "touchdown": [round(x, 3) for x in v["touchdown_phase"]], "max_slide": v["max_slide"]} for k, v in ev.items()}
 step("measure.footfall_events on generated walk", foot)
 step("anim.bake_to_def", lambda: bl_anim.bake_to_def("RIG_test", "walk", 1, 25))
@@ -138,6 +138,15 @@ def impostor():
     rc = post_export.main(["atlas", "--images", os.path.join(OUT, "imp", "images.json"), "--out", os.path.join(OUT, "imp", "atlas.png"), "--frames", os.path.join(OUT, "imp", "frames.json")])
     return {"views": r["views"], "tile_px": r["tile_px"], "atlas_rc": rc, "ok": rc == 0}
 t0 = time.time(); step("lod.render_impostor_atlas + post_export atlas", impostor); print("impostor seconds", round(time.time() - t0, 1))
+def export_below_spec():
+    # 贴图是按 L3 边长生成的：按 L1 导出时须被判为低于规格（不得放大充数）
+    scene.frame_set(1)
+    r = bl_export.export_level("test_quad", "L1", os.path.join(OUT, "exp_below"), "test_quad_L0", clips=["walk", "look_l"])
+    return {"export_ok": r["ok"], "textures_below_spec": r["textures_below_spec"], "ok": r["ok"] is False and len(r["textures_below_spec"]) >= 1}
+step("export.export_level(L1) with L3-size textures is flagged below spec", export_below_spec)
+t0 = time.time()
+step("patterns.synth_pattern_maps at L1 size", lambda: bl_patterns.synth_pattern_maps("BODY_skin", mss, "L1", os.path.join(OUT, "tex"), "test_quad"))
+print("pattern L1 seconds", round(time.time() - t0, 1))
 def export():
     scene.frame_set(1)
     r = bl_export.export_level("test_quad", "L1", os.path.join(OUT, "exp"), "test_quad_L0", clips=["walk", "look_l"])

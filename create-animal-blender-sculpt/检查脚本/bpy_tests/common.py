@@ -40,8 +40,8 @@ BONES = [bone("DEF-root", [0, 0.3, 0.62], [0, 0.4, 0.62]),
  bone("DEF-neck", [0, -0.35, 0.66], [0, -0.6, 0.86], "DEF-spine_02"), bone("DEF-head", [0, -0.6, 0.86], [0, -0.85, 0.83], "DEF-neck"),
  bone("DEF-tail_01", [0, 0.44, 0.66], [0, 0.55, 0.62], "DEF-root"), bone("DEF-tail_02", [0, 0.55, 0.62], [0, 0.65, 0.57], "DEF-tail_01"), bone("DEF-tail_03", [0, 0.65, 0.57], [0, 0.75, 0.5], "DEF-tail_02")]
 for s, x in ((".L", 0.11), (".R", -0.11)):
-    BONES += [bone("DEF-upperarm" + s, [x, -0.3, 0.6], [x, -0.28, 0.4], "DEF-spine_02", joint="ball"),
-              bone("DEF-forearm" + s, [x, -0.28, 0.4], [x, -0.3, 0.2], "DEF-upperarm" + s, joint="hinge", bend_vec=[0, -1, 0], limits={"x": [-10, 140]}),
+    BONES += [bone("DEF-upperarm" + s, [x, -0.3, 0.6], [x, -0.25, 0.4], "DEF-spine_02", joint="ball"),
+              bone("DEF-forearm" + s, [x, -0.25, 0.4], [x, -0.3, 0.2], "DEF-upperarm" + s, joint="hinge", bend_vec=[0, -1, 0], limits={"flex": [-10, 140]}),
               bone("DEF-metacarpus" + s, [x, -0.3, 0.2], [x, -0.3, 0.02], "DEF-forearm" + s, joint="hinge", bend_vec=[0, 1, 0]),
               bone("DEF-thigh" + s, [x, 0.32, 0.6], [x, 0.26, 0.4], "DEF-root", joint="ball"),
               bone("DEF-shin" + s, [x, 0.26, 0.4], [x, 0.36, 0.22], "DEF-thigh" + s, joint="hinge", bend_vec=[0, 1, 0]),

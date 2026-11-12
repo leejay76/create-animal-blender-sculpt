@@ -9,6 +9,7 @@ python scripts/build_preview.py --asset XX --glb XX_L1_engine.glb --parts parts.
 ```
 
 - 默认内嵌交付级 L1（`delivery.preview_embed_level`）；模型体积超过 `delivery.preview_embed_max_mb` 时脚本以退出码 1 结束，改为 `--glb XX_L2.glb --level L2` 重试。其余交付级在页面内用文件选择或拖入加载（浏览器从本地 `file://` 打开页面时通常不能读取同目录的其他文件）；文件名含 `_L0`–`_L3` 时自动归入对应交付级。
+- 做 §5 的一致性对照时加 `--parity parity.json`（由 `scripts/preview_parity.py spec` 生成），页面上出现“导出对照图”按钮。
 - 脚本校验：资产名安全、文件为 glTF 二进制、部件表字段齐全且节点名不重复、中文名含中文、主体皮肤恰好一个部件、模板中的注入标记恰好一处。任一不满足以退出码 2 结束。
 
 ## 2 注入数据
@@ -41,13 +42,13 @@ python scripts/build_preview.py --asset XX --glb XX_L1_engine.glb --parts parts.
 
 1. 预览器与 Blender 评测渲染使用同一个模型文件（导出的 `.glb`）、同样的线性色调映射与 sRGB 输出、同样的曝光（`env.json`）。模板使用线性色调映射，对应 Blender 的 Standard 显示变换。
 2. 环境光照：模板内置一个程序化中性环境。Blender 侧做一致性评测时，使用 08 §5.5 的色彩标尺场景与等效的中性环境；两侧主光方位、仰角与强度取同一份 `env.json`。
-3. 一致性按 08 §6 的“预览器与离线渲染一致性”指标用数值验收（平均 ΔE2000、单材质 ΔE2000、偏暗像素占比，门限见 08 §6 与 `config/defaults.json`）：在 Blender 与预览器中用相同机位各出一张图，按部件掩膜取色后用 `scripts/color_tools.py` 计算。不以“看起来差不多”为准。
+3. 一致性按 08 §6 的“预览器与离线渲染一致性”指标用数值验收（平均 ΔE2000、单材质 ΔE2000、偏暗像素占比，门限见 08 §6 与 `config/defaults.json`），不以“看起来差不多”为准。步骤：`python scripts/preview_parity.py spec` 生成对照参数（机位、一盏平行光、均匀环境光、曝光；对照光照只为让两个渲染器逐项对应，不是审查光照）→ Blender 内 `bl_render_review.render_parity_set(glb, parity, out_dir)` 对同一个 `.glb` 逐机位渲染颜色图与材质序号图 → 预览器页面点“导出对照图”得到同机位的图 → `python scripts/preview_parity.py compare` 输出四条检查器记录（`PARITY.registration` 剪影配准、`PARITY.delta_e_mean`、`PARITY.delta_e_unit`、`PARITY.dark_pixels`）。配准不通过时其余三项为“不可判断”，先查两侧机位与模型是否相同。
 4. 无法完全一致的特性在验收报告“预览器一致性”段写明差异：曲线毛发与卡片的差异、次表面散射、部分透射与薄膜干涉效果、环境贴图差异造成的高光形状差异。
 5. 指标不达标时按 08 §6 的修复列排查环境全景、遮蔽半径与色调映射，不通过修改底色来凑一致。
 
 ## 6 参数回写
 
-预览器中的微调只用于查看与沟通。需要采纳时，按导出的参数修改记录把改动写回 `.blend`（尺寸参数写回对应部件或骨的比例参数，材质参数写回对应材质单元的规格与节点），随后被改动的部件走“解冻 → 修改 → 重新验收 → 重新冻结 → 复验依赖它的部件”，再重新导出各交付级与预览器。预览器导出的 `.glb` 不作为交付文件。
+预览器中的微调只用于查看与沟通。需要采纳时，按导出的参数修改记录把改动写回 `.blend`（尺寸参数写回对应部件或骨的比例参数，材质参数写回对应材质单元的规格与节点）：`bl_export.apply_param_changes(record)` 先列出每条改动对应的对象或材质、原值与新值以及须解冻的部件清单（`apply=False`），确认后以 `apply=True` 写入；对不上对象、材质或属性的条目标为未解决，不猜测对应关系。随后被改动的部件走“解冻 → 修改 → 重新验收 → 重新冻结 → 复验依赖它的部件”，再重新导出各交付级与预览器。预览器导出的 `.glb` 不作为交付文件。
 
 ## 7 验收
 

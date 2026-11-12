@@ -91,7 +91,7 @@
 | 权重转移 | Data Transfer 修改器（顶点组，最近面插值）把裸体基础体权重转到覆盖层与卡片（07 §6.6） | — |
 | 校验 | `bl_checks.check_weights`、`check_topology_numbers`、`check_symmetry`、`check_transforms_applied`；压力姿势集下 `bl_measure.edge_stretch`、`bvh_overlap`、`section_area` | — |
 | 动画生成 | 步态参数与足端轨迹驱动 IK，再烘焙：`bpy.ops.nla.bake(frame_start=, frame_end=, only_selected=True, visual_keying=True, clear_constraints=False, bake_types={'POSE'})`；每个片段一个 Action，推入 NLA 轨道以便 glTF 按片段导出 | 核对：Action 的数据结构（4.4 起为分槽 Action）；`nla.bake` 参数名 |
-| 足滑与触地 | `bl_measure.footfall_events`；`bl_checks.check_ground_contact` | — |
+| 骨架与动画校验 | R1：`bl_rig_checks.check_bones_inside`、`check_joints_centered`、`check_bone_symmetry`、`check_hierarchy_naming`、`check_limb_ratios`；A1：`bl_rig_checks.check_animation`（在停用 DEF 骨约束的条件下逐帧采样烘焙后的片段，数值内核为 `anim_metrics.py`）。足端事件另可用 `bl_measure.footfall_events`、`bl_checks.check_ground_contact` | — |
 | 次级运动 | 引擎侧弹簧骨（附配置说明），或 Blender 内模拟后烘焙为 DEF 骨关键帧（07 §6.7） | — |
 
 ## 8 分级、导出与预览
@@ -104,7 +104,7 @@
 | 导出 | `scripts/bl_export.py`：`export_level` 只传入所用版本算子实际支持的参数并记录被忽略的参数，导出后用 `inspect_glb` 读回文件中的节点、蒙皮与动画名；`roundtrip_check` 做往返测试 | 核对：记录中 `ignored_params` 非空时，按该版本文档找到等效设置后重新导出 |
 | glTF 材质扩展 | 透射、体积、绒光、清漆、各向异性、虹彩、IOR、高光、自发光强度等扩展由导出器按 Principled 插口映射 | 核对：所用版本导出器支持的扩展清单；目标引擎导入器支持的扩展清单 |
 | 压缩 | Draco 网格压缩由导出器选项开启；meshopt 与 KTX2/Basis 纹理压缩用 glTF 官方工具链在导出后处理 | 核对：目标引擎导入器是否支持；不支持时同时交付未压缩版本 |
-| 预览器 | `scripts/build_preview.py`，见 `references/previewer.md` | — |
+| 预览器 | `scripts/build_preview.py`，见 `references/previewer.md`；一致性对照渲染 `bl_render_review.render_parity_set`（导入导出的 `.glb` 到临时场景，一盏平行光加均匀环境光，渲染后清理） | 核对：glTF 导入算子在所用版本的参数名 |
 
 ## 9 使用前核对步骤（逐项执行，结果写入验收报告）
 

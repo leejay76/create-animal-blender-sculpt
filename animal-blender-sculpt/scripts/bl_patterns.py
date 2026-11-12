@@ -40,16 +40,17 @@ def _principled(mat):
     return n
 
 
-def _image_node(mat, name, path, is_data):
+def _image_node(mat, node_name, image_name, path, is_data):
+    """在材质里放一个贴图节点。节点按用途命名（不含交付级），同名节点先删除：换一个交付级的边长重新生成时，材质里不留下指向旧贴图的节点。"""
     img = bpy.data.images.load(path, check_existing=False)
-    img.name = name
+    img.name = image_name
     img.colorspace_settings.name = "Non-Color" if is_data else "sRGB"
     nt = mat.node_tree
-    old = nt.nodes.get(name)
+    old = nt.nodes.get(node_name)
     if old is not None:
         nt.nodes.remove(old)
     n = nt.nodes.new("ShaderNodeTexImage")
-    n.name = n.label = name
+    n.name = n.label = node_name
     n.image = img
     return n
 
@@ -87,8 +88,8 @@ def synth_pattern_maps(obj_name, mss, level, out_dir, asset):
     write_png(f_col, ps.to_srgb8(ps.fill_margin(out["albedo_linear"], mask, margin)))
     write_png(f_rgh, (np.clip(ps.fill_margin(out["roughness"], mask, margin), 0, 1) * 65535.0 + 0.5).astype(np.uint16))
     bsdf = _principled(mat)
-    nc = _image_node(mat, os.path.splitext(os.path.basename(f_col))[0], f_col, False)
-    nr = _image_node(mat, os.path.splitext(os.path.basename(f_rgh))[0], f_rgh, True)
+    nc = _image_node(mat, "pattern_basecolor", os.path.splitext(os.path.basename(f_col))[0], f_col, False)
+    nr = _image_node(mat, "pattern_roughness", os.path.splitext(os.path.basename(f_rgh))[0], f_rgh, True)
     mat.node_tree.links.new(nc.outputs["Color"], bsdf.inputs["Base Color"])
     mat.node_tree.links.new(nr.outputs["Color"], bsdf.inputs["Roughness"])
     mirrored = [s["id"] or s["type"] for s in out["stats"] if abs(s["mirror_correlation"]) > 0.5]

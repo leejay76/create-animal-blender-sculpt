@@ -1,0 +1,283 @@
+### gen_math selfcheck
+{
+ "sweep_watertight": true,
+ "sweep_section_ar": true,
+ "displace_local": true,
+ "groove_local": true,
+ "field_tangent_unit": true,
+ "field_follows_guides": true,
+ "poisson_spacing": true,
+ "instance_orthonormal": true,
+ "instance_embedded": true,
+ "card_shape": true,
+ "flexion_is_negative_about_hinge_axis": true,
+ "hinge_axis": true,
+ "ik_lengths": true,
+ "ik_clamped_reported": true,
+ "gait_loop_continuous": true,
+ "gait_stance_on_ground": true,
+ "gait_phase_is_touchdown_time": true,
+ "gait_stance_travel_is_duty_times_stride": true,
+ "gait_stance_uniform": true,
+ "merge_weights": true,
+ "station_graph": true,
+ "seam_charts_and_path": true,
+ "seam_chart_is_one_piece": true,
+ "polyline_project": true,
+ "vertex_components": true,
+ "unit_root_weights": true,
+ "limit_influences": true,
+ "texel_density": true,
+ "pack_orm": true,
+ "leg3_lengths": true,
+ "leg3_z_shape": true,
+ "twist_split_sums": true,
+ "quat_between": true,
+ "bad_inputs_rejected": true
+}
+exit=0
+### gen_parts selfcheck
+{
+ "cornea_bulges": true,
+ "cornea_closed": true,
+ "sclera_on_sphere": true,
+ "iris_pupil_face_viewer": true,
+ "iris_concave": true,
+ "pupil_slit_shape": true,
+ "sclera_oriented": true,
+ "eyelid_concentric_upper": true,
+ "eyelid_concentric_lower": true,
+ "eyelid_closed_meets_axis": true,
+ "leaf_closed": true,
+ "leaf_thickness_gradient": true,
+ "membrane_watertight": true,
+ "membrane_free_edge_sags": true,
+ "membrane_attached_to_bones": true,
+ "membrane_slack_side": true,
+ "feather_watertight": true,
+ "feather_asymmetric_vanes": true,
+ "feather_rachis_thickest": true,
+ "feather_calamus_bare": true,
+ "fan_monotonic_spread": true,
+ "fan_overlap_order": true,
+ "tooth_incisor": true,
+ "tooth_canine": true,
+ "tooth_peg": true,
+ "tooth_premolar": true,
+ "tooth_molar": true,
+ "arch_count_and_order": true,
+ "arch_no_overlap": true,
+ "arch_mirrored": true,
+ "ring_count": true,
+ "ring_count_wider_band": true,
+ "ring_misaligned_flagged": true,
+ "poles_found": true,
+ "bad_inputs_rejected": true
+}
+exit=0
+### anim_metrics selfcheck
+{
+ "stance_duty": true,
+ "stance_no_slide": true,
+ "stance_touchdown": true,
+ "slide_detected": true,
+ "height_err_detected": true,
+ "phase_errors": true,
+ "duty_speed": true,
+ "loop_closure": true,
+ "rotation_flips": true,
+ "accel_spikes": true,
+ "limit_violations": true,
+ "variance_ratio": true,
+ "support_polygon": true,
+ "bad_inputs_rejected": true
+}
+exit=0
+### review_pack selfcheck
+{
+ "protocol_has_rp01_to_rp14": true,
+ "every_rp_has_questions": true,
+ "questionnaire_skeleton": true,
+ "unknown_rp_rejected": true,
+ "judge_pass": true,
+ "judge_numeric_priority": true,
+ "judge_visual_fail": true,
+ "judge_vague_rejected": true,
+ "judge_no_evidence_rejected": true,
+ "judge_unknown_image_rejected": true,
+ "judge_too_few_differences": true,
+ "judge_needs_semantic_check": true,
+ "judge_na_needs_reason": true,
+ "judge_undecidable_record": true,
+ "board": true,
+ "sheet": true
+}
+exit=0
+### report selfcheck
+{
+ "glb_stats": true,
+ "delivery_good_passes": true,
+ "delivery_bad_fails": true,
+ "fill_keeps_sections_and_statements": true,
+ "verify_flags_todo_and_terminal": true,
+ "verify_passes_when_complete": true,
+ "verify_flags_changed_statement": true,
+ "bad_glb_rejected": true
+}
+exit=0
+### preview_parity selfcheck
+{
+ "identical_passes": true,
+ "small_difference_passes": true,
+ "dark_unit_fails": true,
+ "misregistration_undecidable": true,
+ "spec": true,
+ "bad_inputs_rejected": true
+}
+exit=0
+### ref_mask selfcheck
+{
+ "mask_iou": true,
+ "noisy_background_flagged": true,
+ "cropped_subject_flagged": true,
+ "alpha_used": true,
+ "regions_fractions": true,
+ "regions_background_zero": true,
+ "region_table_covers": true,
+ "bad_inputs_rejected": true
+}
+exit=0
+### pattern_synth selfcheck
+{
+ "raster_coverage": true,
+ "raster_position": true,
+ "raster_margin_filled": true,
+ "noise_range_deterministic": true,
+ "worley_order": true,
+ "coverage_matches": true,
+ "not_mirrored": true,
+ "gradient_endpoints": true,
+ "region_respected": true,
+ "roughness_layer": true,
+ "bands_wavelength": true,
+ "type_rosettes": true,
+ "type_reticulate": true,
+ "type_mottle": true,
+ "srgb8_output": true,
+ "bad_inputs_rejected": true
+}
+exit=0
+### light_color_solve selfcheck
+{
+ "ratios_albedo_invariant": true,
+ "ratios_direction": true,
+ "solve_within_limit": true,
+ "solve_side_correct": true,
+ "solve_reproduces_ratios": true,
+ "few_pixels_none": true,
+ "shadow_ratio": true,
+ "global_exposure_isolated": true,
+ "matched_parts_untouched": true,
+ "correction_moves_toward_target": true,
+ "damped_not_overshoot": true,
+ "converges_within_rounds": true,
+ "neutral_cast_blocks_palette_change": true,
+ "bad_inputs_rejected": true
+}
+exit=0
+### hair_synth selfcheck
+{
+ "length_exact": true,
+ "roots_fixed_no_penetration": true,
+ "follows_flow": true,
+ "droop_clamped_to_surface": true,
+ "clump_converges_tips": true,
+ "clump_keeps_length_and_locality": true,
+ "gravity_pulls_down": true,
+ "curl_changes_shape_deterministic": true,
+ "card_root_denser_than_tip": true,
+ "card_has_gaps": true,
+ "card_banding": true,
+ "card_channels": true,
+ "bad_inputs_rejected": true
+}
+exit=0
+### spring_sim selfcheck
+{
+ "rest_stays": true,
+ "lengths_preserved": true,
+ "root_pinned": true,
+ "tip_lags_root": true,
+ "stiffness_reduces_swing": true,
+ "loop_converges": true,
+ "loop_seam_smooth": true,
+ "gravity_droops": true,
+ "quaternions_reproduce_direction": true,
+ "engine_config": true,
+ "bad_inputs_rejected": true
+}
+exit=0
+### post_export selfcheck
+{
+ "atlas_shape": true,
+ "atlas_frame_lookup": true,
+ "impostor_quad": true,
+ "no_tools_all_skipped": true,
+ "supported_tool_planned": true,
+ "failed_step_reported": true,
+ "dry_run": true,
+ "checklist": true,
+ "bad_inputs_rejected": true
+}
+exit=0
+### checker_selfproof
+proof_albedo_and_reference_paste       通过自证  间隔=0.983
+proof_camera_model                     通过自证  间隔=1.000
+proof_color_cast_and_ruler             通过自证  间隔=1.000
+proof_count_components                 通过自证  间隔=1.000
+proof_detail_ratio                     通过自证  间隔=0.711
+proof_mesh_health                      通过自证  间隔=1.000
+proof_mirror_pattern                   通过自证  间隔=1.000
+proof_registration_front_back          跳过(slow)
+proof_registration_prior_offset        通过自证  间隔=0.336
+proof_root_anchor                      通过自证  间隔=1.000
+proof_section_ar                       通过自证  间隔=0.667
+proof_silhouette_iou_contour           通过自证  间隔=0.169
+proof_symmetry                         通过自证  间隔=0.369
+exit=0
+### offline_selftest (空目录)
+{"contract": "/tmp/claude-0/-home-user-create-animal-blender-sculpt/b471846b-df2e-5ca5-b8f4-842fd00277ec/scratchpad/offline_wd/contract/contract.json", "static_hash": "a33126663a4419b75ccbbab02dd3f46d301393cfd205c2fd3d44d53539066ca7", "version": 1}
+{"camera_hash": "1b6d5fc93ed99e2f550372b18b5507a88b817d5f7b6863c0795d9660d2dd3a18", "views": ["view_high", "view_mislabeled", "view_rear", "view_side", "view_state"]}
+{
+ "criteria": {
+  "registration_recovered": true,
+  "mislabeled_view_recovered": true,
+  "state_view_flagged_pending": true,
+  "contract_verified": true,
+  "truth_distance_decreasing": true,
+  "ledger_chain_ok": true
+ },
+ "truth_comparison": {
+  "coarse_volume": {
+   "mean_L": 0.04148063808679581,
+   "p95_L": 0.17517365515232086
+  },
+  "measured_volume": {
+   "mean_L": 0.007220943458378315,
+   "p95_L": 0.015135249122977257
+  }
+ },
+ "skipped": [
+  "建模工具内的体量建造（以参数化合成体代替）",
+  "渲染工具适配像素检验（09 §1.2 自检 3，须在 Blender 内由 bl_render_review.adapter_check 完成）",
+  "Cycles 渲染与视觉审查图版"
+ ],
+ "passed": true
+}
+exit=0
+### ast
+ast ok 47
+### consistency_check
+{"checked_values": 317, "problem_count": 0, "skipped": 19}
+exit=0
+### check_skill_internal exit=0

@@ -1,0 +1,12 @@
+PASS  rig_checks.selfproof {"R1.bones_inside": {"ok": true, "good": "通过", "bad": "不通过", "error": null}, "R1.joints_centered": {"ok": true, "good": "通过", "bad": "不通过", "error": null}, "R1.bone_symmetry": {"ok": true, "good": "通过", "bad": "不通过", "error": null}, "R1.hierarchy_naming": {"ok": true, "good": "通过", "bad": "不通过", "er
+PASS  R1.bones_inside on test rig vs flow retopo {"status": "不通过", "m": {"violations": [{"bone": "DEF-tail_03", "end": "tail", "phi": 0.002020307355373793, "need_inside": 0.0}, {"bone": "DEF-thigh.L", "end": "head", "phi": -0.03646919532148083, "section_radius": 0.2650914522756054, "need_inside": 0.03976371784134081}, {"bone": "DEF-thigh.R", "end"
+PASS  R1.joints_centered (limb mid joints) {"status": "不通过", "m": {"offset_over_radius": {"DEF-forearm.L": 0.7648214005787487, "DEF-metacarpus.L": 0.026159570141066582, "DEF-forearm.R": 0.7661608432333938, "DEF-shin.L": 0.32176211647623415, "DEF-metatarsus.L": 0.2928191325371219, "DEF-shin.R": 0.3498752817497533}, "violations": [{"bone": "DE
+PASS  R1.bone_symmetry {"status": "通过", "m": {"max_err_L": 0.0, "unpaired": []}, "ok": true}
+PASS  R1.hierarchy_naming vs spec {"status": "通过", "m": {"missing": [], "extra": [], "wrong_parent": [], "zero_length": []}, "ok": true}
+PASS  R1.hierarchy_naming detects missing and extra {"status": "不通过", "m": {"missing": ["DEF-ghost"], "extra": ["DEF-head"], "wrong_parent": [], "zero_length": []}, "ok": true}
+PASS  R1.limb_ratios (2% off passes, 20% off fails) {"good": "通过", "bad": "不通过", "ok": true}
+PASS  anim.use_baked(walk) {"op": "build", "step": "use_baked", "clip": "walk"}
+PASS  A1.check_animation on baked walk {"A1.loop_closure": {"status": "通过", "m": {"rot_max_deg": 0.04165472033421374, "pos_max_L": 3.332000937312528e-08}}, "A1.foot_slide": {"status": "通过", "m": {"DEF-metatarsus.L": 2.254048983275568e-07, "DEF-metacarpus.L": 2.2692502355629075e-07, "DEF-metatarsus.R": 1.7902245659431425e-07, "DEF-metacar
+PASS  A1 detects wrong phase table, wrong speed, exceeded limits {"status": {"A1.loop_closure": "通过", "A1.foot_slide": "通过", "A1.foot_height": "通过", "A1.phase": "不通过", "A1.duty": "通过", "A1.speed": "不通过", "A1.joint_limits": "不通过", "A1.flips": "通过", "A1.review_items": null}, "ok": true}
+PASS  uncertified checker returns undecidable {"status": "不可判断", "code": "CHECKER_UNCERTIFIED", "ok": true}
+SUMMARY steps=11 pass=11 error=0 not_ok=0

@@ -1,0 +1,1070 @@
+{
+ "_说明": [
+  "体制模板库（细则 07 §5.1、§5.1A、§5.3–§5.5）。阶段 S0 判定类群后从本库选模板，不自由生成骨架。",
+  "本文件给出骨链结构、父子关系、关节类型与屈曲方向的解剖学描述；头尾位置由体表标志点按 07 §5.2 推导，段数按 07 §5.4 计算，限位按 07 §5.5 的来源优先级取得，均写入该资产自己的规格文件，不写回本文件。",
+  "flex_distal_swings 表示绑定姿势下该关节屈曲时远端骨的摆动方向；据此与骨轴正交化得到 bend_vec，并按 07 §5.3 第 7 条校验（转轴与 bend_vec 垂直，误差 ≤ 1°；左右镜像骨的转轴互为镜像）。未写方向的关节，由参考图与 01 §2.3 确定后写入规格文件。",
+  "正负号约定（全库统一）：铰链骨的局部 X 对齐转轴 bend_vec × 骨轴，按右手定则屈曲（远端骨朝 bend_vec 摆动）是绕局部 X 的负向旋转；规格文件里铰链骨的限位用 flex: [min, max]（屈曲为正）填写，由 scripts/gen_math.py 的 limits_to_local 换算。",
+  "解剖方位词：颅侧＝朝头，尾侧＝朝尾，背侧＝朝背，腹侧＝朝腹。关节弯向与参考图冲突时按 references/reference-image-handling.md 的参考图错误判定处理。",
+  "幻想生物与合成怪兽按来源体制拼装：每个来源部分用其体制模板，交界处设明确挂接骨（01 §3.4）。"
+ ],
+ "naming": {
+  "pattern": "前缀-部位_序号.侧，例如 DEF-thigh.L、DEF-spine_03、CTRL-foot_ik.R、MCH-knee_pole.L（仅示意格式）",
+  "prefix": {
+   "DEF": "变形骨，唯一导出的骨",
+   "CTRL": "控制骨，不导出",
+   "MCH": "机械辅助骨，不导出"
+  },
+  "side": {
+   ".L": "动物自身左侧",
+   ".R": "动物自身右侧",
+   "无后缀": "中线骨"
+  },
+  "rule": "全部物种使用同一命名词表；左右对称骨由镜像生成；各交付级共用同一套骨名（低交付级只删减末端骨与次级骨链）"
+ },
+ "joint_types": {
+  "ball": "球窝，三轴，四元数旋转，主屈伸轴对齐矢状面",
+  "hinge": "铰链，单轴欧拉加限位",
+  "chain": "多段链，四元数；长链用样条 IK",
+  "fan": "扇形组，绕基部展开与收拢",
+  "rigid": "刚体，不变形",
+  "slide": "滑动",
+  "slide_rotate": "沿体表滑动并旋转",
+  "ball_limited": "受限球窝，只保留模板写明的自由度"
+ },
+ "per_asset_fields": [
+  "各链段数与依据",
+  "各关节中心与推导所用标志点（07 §5.2）",
+  "各铰链 bend_vec 数值与正负号",
+  "各关节限位值与来源（实测、文献含出处、保守宽限位标“推断”）",
+  "根骨与根运动约定",
+  "驱动属性清单（07 §7.4）",
+  "DEF 骨总数与各交付级保留清单"
+ ],
+ "templates": {
+  "T-QUAD": {
+   "applies_to": "四足哺乳类与体制相同的四足动物（趾行、蹄行、跖行只有足部链不同）",
+   "root": "root 位于骨盆附近（接近重心），不挂在足或头上",
+   "chains": [
+    {
+     "chain": "spine",
+     "parent": "root",
+     "bones": [
+      {
+       "name": "pelvis",
+       "joint": "ball"
+      },
+      {
+       "name": "spine",
+       "joint": "chain",
+       "segments": "按 07 §5.4：预期最大总弯曲角 ÷ 段数 ≤ 15°–20°（起始值），每段 ≥ 2 圈环线",
+       "note": "腰段与胸段分别计段"
+      },
+      {
+       "name": "chest",
+       "joint": "ball"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "neck_head",
+     "parent": "chest",
+     "bones": [
+      {
+       "name": "neck",
+       "joint": "chain",
+       "segments": "按 07 §5.4：预期最大总弯曲角 ÷ 段数 ≤ 15°–20°（起始值），每段 ≥ 2 圈环线"
+      },
+      {
+       "name": "head",
+       "joint": "ball"
+      },
+      {
+       "name": "jaw",
+       "joint": "hinge",
+       "flex_distal_swings": "腹侧（张口）"
+      },
+      {
+       "name": "ear.L/.R",
+       "joint": "chain",
+       "segments": "每耳 2–3 骨"
+      },
+      {
+       "name": "eye.L/.R",
+       "joint": "ball"
+      },
+      {
+       "name": "eyelid_upper/lower.L/.R",
+       "joint": "hinge"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "forelimb.L/.R",
+     "parent": "chest",
+     "bones": [
+      {
+       "name": "scapula",
+       "joint": "slide_rotate",
+       "note": "必含：沿胸廓滑动并旋转，是前肢第一运动段（07 §5.1A）"
+      },
+      {
+       "name": "upperarm",
+       "joint": "ball",
+       "note": "肩关节点朝前"
+      },
+      {
+       "name": "forearm",
+       "joint": "hinge",
+       "flex_distal_swings": "颅侧（肘尖朝后）"
+      },
+      {
+       "name": "metacarpus",
+       "joint": "hinge",
+       "flex_distal_swings": "尾侧（腕屈）"
+      },
+      {
+       "name": "digit",
+       "joint": "hinge",
+       "flex_distal_swings": "尾侧（掌侧屈）",
+       "note": "趾行为指骨链，蹄行为系、冠、蹄，跖行为掌与指；指数以参考图为准"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "hindlimb.L/.R",
+     "parent": "pelvis",
+     "bones": [
+      {
+       "name": "thigh",
+       "joint": "ball",
+       "note": "髋；股骨自髋向前下方到膝"
+      },
+      {
+       "name": "shin",
+       "joint": "hinge",
+       "flex_distal_swings": "尾侧（膝朝前）"
+      },
+      {
+       "name": "metatarsus",
+       "joint": "hinge",
+       "flex_distal_swings": "颅侧（飞节朝后；飞节是踝不是膝）"
+      },
+      {
+       "name": "toe",
+       "joint": "hinge",
+       "flex_distal_swings": "尾侧（跖侧屈）"
+      }
+     ],
+     "note": "后肢必须为多段 Z 字链，不得建成两段"
+    },
+    {
+     "chain": "tail",
+     "parent": "pelvis",
+     "bones": [
+      {
+       "name": "tail",
+       "joint": "chain",
+       "segments": "6–12 段，按 07 §5.4 复核"
+      }
+     ],
+     "note": ""
+    }
+   ],
+   "optional": [
+    "肩胛滑动辅助骨",
+    "扭转骨（前臂、小腿）",
+    "腹部与胸廓呼吸骨",
+    "垂皮、长耳、鬃毛、尾毛的次级骨链（07 §6.7）",
+    "舌",
+    "鼻唇与面部表情骨或形态键"
+   ]
+  },
+  "T-PRIMATE": {
+   "applies_to": "灵长类与两足姿态的哺乳类",
+   "root": "root 位于骨盆",
+   "chains": [
+    {
+     "chain": "spine",
+     "parent": "root",
+     "bones": [
+      {
+       "name": "pelvis",
+       "joint": "ball"
+      },
+      {
+       "name": "spine",
+       "joint": "chain",
+       "segments": "按 07 §5.4：预期最大总弯曲角 ÷ 段数 ≤ 15°–20°（起始值），每段 ≥ 2 圈环线"
+      },
+      {
+       "name": "chest",
+       "joint": "ball"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "neck_head",
+     "parent": "chest",
+     "bones": [
+      {
+       "name": "neck",
+       "joint": "chain",
+       "segments": "按 07 §5.4：预期最大总弯曲角 ÷ 段数 ≤ 15°–20°（起始值），每段 ≥ 2 圈环线"
+      },
+      {
+       "name": "head",
+       "joint": "ball"
+      },
+      {
+       "name": "jaw",
+       "joint": "hinge",
+       "flex_distal_swings": "腹侧（张口）"
+      },
+      {
+       "name": "eye.L/.R",
+       "joint": "ball"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "arm.L/.R",
+     "parent": "chest",
+     "bones": [
+      {
+       "name": "clavicle",
+       "joint": "ball"
+      },
+      {
+       "name": "upperarm",
+       "joint": "ball"
+      },
+      {
+       "name": "forearm",
+       "joint": "hinge",
+       "flex_distal_swings": "颅侧（肘尖朝后）",
+       "note": "含前臂扭转骨"
+      },
+      {
+       "name": "hand",
+       "joint": "ball"
+      },
+      {
+       "name": "finger_1..5",
+       "joint": "chain",
+       "segments": "每指 3 节；拇指对握"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "leg.L/.R",
+     "parent": "pelvis",
+     "bones": [
+      {
+       "name": "thigh",
+       "joint": "ball"
+      },
+      {
+       "name": "shin",
+       "joint": "hinge",
+       "flex_distal_swings": "尾侧（膝朝前）"
+      },
+      {
+       "name": "foot",
+       "joint": "hinge",
+       "flex_distal_swings": "背侧（踝背屈）"
+      },
+      {
+       "name": "toe_1..5",
+       "joint": "chain",
+       "segments": "对握足的大趾独立成链"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "tail",
+     "parent": "pelvis",
+     "bones": [
+      {
+       "name": "tail",
+       "joint": "chain",
+       "segments": "有尾时按 07 §5.4；卷尾按样条 IK"
+      }
+     ],
+     "note": ""
+    }
+   ],
+   "optional": [
+    "面部表情骨或形态键",
+    "手指掌骨",
+    "扭转骨"
+   ]
+  },
+  "T-BIRD": {
+   "applies_to": "鸟类",
+   "root": "root 位于骨盆（综荐骨）附近",
+   "chains": [
+    {
+     "chain": "spine",
+     "parent": "root",
+     "bones": [
+      {
+       "name": "pelvis",
+       "joint": "ball"
+      },
+      {
+       "name": "spine",
+       "joint": "chain",
+       "segments": "躯干段短而少，胸腰部刚性强"
+      },
+      {
+       "name": "chest",
+       "joint": "ball"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "neck_head",
+     "parent": "chest",
+     "bones": [
+      {
+       "name": "neck",
+       "joint": "chain",
+       "segments": "多段 S 形颈，段数按颈长与 07 §5.4，不按椎骨数"
+      },
+      {
+       "name": "head",
+       "joint": "ball"
+      },
+      {
+       "name": "beak_upper",
+       "joint": "hinge",
+       "note": "上喙活动仅在该类群具备时启用"
+      },
+      {
+       "name": "beak_lower",
+       "joint": "hinge",
+       "flex_distal_swings": "腹侧（张喙）"
+      },
+      {
+       "name": "eye.L/.R",
+       "joint": "ball"
+      },
+      {
+       "name": "nictitating.L/.R",
+       "joint": "slide",
+       "note": "瞬膜"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "wing.L/.R",
+     "parent": "chest",
+     "bones": [
+      {
+       "name": "shoulder",
+       "joint": "ball",
+       "note": "肩带：叉骨、乌喙骨"
+      },
+      {
+       "name": "upperarm",
+       "joint": "ball",
+       "note": "肱骨"
+      },
+      {
+       "name": "forearm",
+       "joint": "hinge",
+       "note": "桡尺骨；次级飞羽附着于尺骨；折叠轴在翼面内"
+      },
+      {
+       "name": "hand",
+       "joint": "hinge",
+       "note": "腕掌骨；初级飞羽附着于手部"
+      },
+      {
+       "name": "alula",
+       "joint": "hinge",
+       "note": "小翼羽附着于第一指"
+      },
+      {
+       "name": "feather_primary_group",
+       "joint": "fan",
+       "note": "飞羽扇形组，数量以参考图为准"
+      },
+      {
+       "name": "feather_secondary_group",
+       "joint": "fan"
+      }
+     ],
+     "note": "上下拍动轴垂直于展翼平面，翼面内前后折叠轴另取（07 §5.3 第 5 条）；收拢与展开两种状态都要校验"
+    },
+    {
+     "chain": "leg.L/.R",
+     "parent": "pelvis",
+     "bones": [
+      {
+       "name": "thigh",
+       "joint": "ball",
+       "note": "大腿在体羽内；真正的膝藏在体内"
+      },
+      {
+       "name": "tibiotarsus",
+       "joint": "hinge",
+       "flex_distal_swings": "尾侧（膝朝前）"
+      },
+      {
+       "name": "tarsometatarsus",
+       "joint": "hinge",
+       "flex_distal_swings": "颅侧（跗间关节朝后）"
+      },
+      {
+       "name": "toe_1..4",
+       "joint": "chain",
+       "segments": "趾数与趾型以参考图为准"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "tail",
+     "parent": "pelvis",
+     "bones": [
+      {
+       "name": "tail_base",
+       "joint": "ball"
+      },
+      {
+       "name": "tail_feather_fan",
+       "joint": "fan",
+       "note": "尾羽扇"
+      }
+     ],
+     "note": ""
+    }
+   ],
+   "optional": [
+    "冠羽与饰羽骨",
+    "肉垂与喉囊次级骨",
+    "蹼"
+   ]
+  },
+  "T-BAT": {
+   "applies_to": "翼手类与翼龙",
+   "root": "root 位于骨盆附近",
+   "chains": [
+    {
+     "chain": "spine",
+     "parent": "root",
+     "bones": [
+      {
+       "name": "pelvis",
+       "joint": "ball"
+      },
+      {
+       "name": "spine",
+       "joint": "chain",
+       "segments": "按 07 §5.4：预期最大总弯曲角 ÷ 段数 ≤ 15°–20°（起始值），每段 ≥ 2 圈环线"
+      },
+      {
+       "name": "chest",
+       "joint": "ball"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "neck_head",
+     "parent": "chest",
+     "bones": [
+      {
+       "name": "neck",
+       "joint": "chain",
+       "segments": "按 07 §5.4：预期最大总弯曲角 ÷ 段数 ≤ 15°–20°（起始值），每段 ≥ 2 圈环线"
+      },
+      {
+       "name": "head",
+       "joint": "ball"
+      },
+      {
+       "name": "jaw",
+       "joint": "hinge",
+       "flex_distal_swings": "腹侧（张口）"
+      },
+      {
+       "name": "ear.L/.R",
+       "joint": "chain",
+       "segments": "每耳 2–3 骨"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "wing.L/.R",
+     "parent": "chest",
+     "bones": [
+      {
+       "name": "upperarm",
+       "joint": "ball"
+      },
+      {
+       "name": "forearm",
+       "joint": "hinge"
+      },
+      {
+       "name": "wrist",
+       "joint": "ball"
+      },
+      {
+       "name": "thumb",
+       "joint": "chain",
+       "segments": "带爪短拇指"
+      },
+      {
+       "name": "finger_2..5",
+       "joint": "chain",
+       "segments": "翼手类：四根延长指骨链，每指数节；翼龙：由极长的第四指支撑，其余指短而带爪"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "hindlimb.L/.R",
+     "parent": "pelvis",
+     "bones": [
+      {
+       "name": "thigh",
+       "joint": "ball"
+      },
+      {
+       "name": "shin",
+       "joint": "hinge"
+      },
+      {
+       "name": "foot",
+       "joint": "hinge"
+      },
+      {
+       "name": "toe",
+       "joint": "chain",
+       "segments": "以参考图为准"
+      }
+     ],
+     "note": "后肢外展角与膝朝向因类群而异，由参考图与 01 §2.3 确定后写入"
+    },
+    {
+     "chain": "tail",
+     "parent": "pelvis",
+     "bones": [
+      {
+       "name": "tail",
+       "joint": "chain",
+       "segments": "有尾时"
+      }
+     ],
+     "note": ""
+    }
+   ],
+   "membrane_attach": [
+    "臂膜",
+    "指间膜",
+    "体膜（连接体侧与后肢）",
+    "尾膜（有则分）"
+   ],
+   "optional": [
+    "膜面张力辅助骨",
+    "翼龙的翅骨（pteroid）"
+   ]
+  },
+  "T-LIZARD": {
+   "applies_to": "蜥蜴、蝾螈、鳄等四肢外展的类群",
+   "root": "root 位于骨盆附近",
+   "chains": [
+    {
+     "chain": "spine",
+     "parent": "root",
+     "bones": [
+      {
+       "name": "pelvis",
+       "joint": "ball"
+      },
+      {
+       "name": "spine",
+       "joint": "chain",
+       "segments": "按 07 §5.4：预期最大总弯曲角 ÷ 段数 ≤ 15°–20°（起始值），每段 ≥ 2 圈环线；必须具备侧向弯曲能力"
+      },
+      {
+       "name": "chest",
+       "joint": "ball"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "neck_head",
+     "parent": "chest",
+     "bones": [
+      {
+       "name": "neck",
+       "joint": "chain",
+       "segments": "按 07 §5.4：预期最大总弯曲角 ÷ 段数 ≤ 15°–20°（起始值），每段 ≥ 2 圈环线"
+      },
+      {
+       "name": "head",
+       "joint": "ball"
+      },
+      {
+       "name": "jaw",
+       "joint": "hinge",
+       "flex_distal_swings": "腹侧（张口）"
+      },
+      {
+       "name": "tongue",
+       "joint": "chain",
+       "segments": "需要吐舌动作时"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "forelimb.L/.R",
+     "parent": "chest",
+     "bones": [
+      {
+       "name": "upperarm",
+       "joint": "ball",
+       "note": "四肢外展：肱骨近水平向外"
+      },
+      {
+       "name": "forearm",
+       "joint": "hinge"
+      },
+      {
+       "name": "hand",
+       "joint": "ball"
+      },
+      {
+       "name": "finger",
+       "joint": "chain",
+       "segments": "指数以参考图为准"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "hindlimb.L/.R",
+     "parent": "pelvis",
+     "bones": [
+      {
+       "name": "thigh",
+       "joint": "ball",
+       "note": "股骨近水平向外"
+      },
+      {
+       "name": "shin",
+       "joint": "hinge"
+      },
+      {
+       "name": "foot",
+       "joint": "ball"
+      },
+      {
+       "name": "toe",
+       "joint": "chain",
+       "segments": "趾数以参考图为准"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "tail",
+     "parent": "pelvis",
+     "bones": [
+      {
+       "name": "tail",
+       "joint": "chain",
+       "segments": "长尾链，按 07 §5.4"
+      }
+     ],
+     "note": ""
+    }
+   ],
+   "optional": [
+    "喉扇、颈伞、背帆、冠的展开骨",
+    "鳄类的腭瓣与尾部鳞脊次级骨"
+   ]
+  },
+  "T-SNAKE": {
+   "applies_to": "蛇、蚓类与无肢长体动物",
+   "root": "root 位于体长中部偏前的重心附近",
+   "chains": [
+    {
+     "chain": "body",
+     "parent": "root",
+     "bones": [
+      {
+       "name": "spine",
+       "joint": "chain",
+       "segments": "长脊柱链，每骨段约 1–2 倍体宽（起始值）；样条 IK 驱动"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "head",
+     "parent": "spine_01",
+     "bones": [
+      {
+       "name": "head",
+       "joint": "ball"
+      },
+      {
+       "name": "jaw",
+       "joint": "hinge",
+       "flex_distal_swings": "腹侧（张口）",
+       "note": "大张口类群另设方骨与左右下颌分离的自由度"
+      },
+      {
+       "name": "tongue",
+       "joint": "chain",
+       "segments": "分叉舌需要动作时"
+      }
+     ],
+     "note": ""
+    }
+   ],
+   "optional": [
+    "颈部扩张骨（颈部可扁平展开的类群）",
+    "响环或尾端次级骨"
+   ]
+  },
+  "T-FISH": {
+   "applies_to": "鱼类；鲸豚借用",
+   "root": "root 位于躯干重心附近",
+   "chains": [
+    {
+     "chain": "body",
+     "parent": "root",
+     "bones": [
+      {
+       "name": "spine",
+       "joint": "chain",
+       "segments": "8–20 段；波动平面为左右向"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "head",
+     "parent": "spine_01",
+     "bones": [
+      {
+       "name": "head",
+       "joint": "ball"
+      },
+      {
+       "name": "jaw",
+       "joint": "hinge",
+       "flex_distal_swings": "腹侧（张口）"
+      },
+      {
+       "name": "operculum.L/.R",
+       "joint": "hinge",
+       "note": "鳃盖"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "pectoral_fin.L/.R",
+     "parent": "spine",
+     "bones": [
+      {
+       "name": "fin_base",
+       "joint": "ball"
+      },
+      {
+       "name": "fin_ray",
+       "joint": "fan",
+       "note": "鳍条骨，数量以参考图为准"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "pelvic_fin.L/.R",
+     "parent": "spine",
+     "bones": [
+      {
+       "name": "fin_base",
+       "joint": "ball"
+      },
+      {
+       "name": "fin_ray",
+       "joint": "fan"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "dorsal_anal_fins",
+     "parent": "spine",
+     "bones": [
+      {
+       "name": "fin_ray",
+       "joint": "fan",
+       "note": "背鳍、臀鳍、脂鳍按参考图分别设置"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "caudal_fin",
+     "parent": "spine_last",
+     "bones": [
+      {
+       "name": "caudal_ctrl",
+       "joint": "fan",
+       "segments": "3–5 个控制骨"
+      }
+     ],
+     "note": ""
+    }
+   ],
+   "variant_cetacean": "鲸豚借用时：脊柱波动平面改为背腹向（上下）；胸鳍改为含指骨的鳍状肢骨链；尾鳍改为尾叶；去掉鳃盖；按需增加呼吸孔开合",
+   "optional": [
+    "须、吻突、鳍棘的独立骨"
+   ]
+  },
+  "T-INSECT": {
+   "applies_to": "昆虫与其他节肢动物",
+   "root": "root 位于胸部（蛛形类为头胸部）",
+   "chains": [
+    {
+     "chain": "body",
+     "parent": "root",
+     "bones": [
+      {
+       "name": "head",
+       "joint": "ball"
+      },
+      {
+       "name": "thorax_1..3",
+       "joint": "rigid",
+       "note": "昆虫胸三节；蛛形类为头胸部与腹部"
+      },
+      {
+       "name": "abdomen",
+       "joint": "chain",
+       "segments": "按可见腹节与弯曲需要"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "leg_n.L/.R",
+     "parent": "thorax",
+     "bones": [
+      {
+       "name": "coxa",
+       "joint": "ball_limited",
+       "note": "基节保留抬落与前后摆"
+      },
+      {
+       "name": "trochanter",
+       "joint": "hinge"
+      },
+      {
+       "name": "femur",
+       "joint": "hinge"
+      },
+      {
+       "name": "tibia",
+       "joint": "hinge"
+      },
+      {
+       "name": "tarsus",
+       "joint": "hinge"
+      }
+     ],
+     "note": "每足分节按类群：昆虫 5 节（基节、转节、腿节、胫节、跗节），蛛形 7 节；足对数与分节以参考标本为准；基节外各节按单自由度铰链处理，其余自由度用限位锁为 0（07 §5.3 第 6 条）"
+    },
+    {
+     "chain": "wing_n.L/.R",
+     "parent": "thorax",
+     "bones": [
+      {
+       "name": "wing_hinge",
+       "joint": "hinge",
+       "note": "翅铰链；鞘翅与膜翅分别设置"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "antenna.L/.R",
+     "parent": "head",
+     "bones": [
+      {
+       "name": "antenna",
+       "joint": "chain",
+       "segments": "触角链"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "mouthparts",
+     "parent": "head",
+     "bones": [
+      {
+       "name": "mandible.L/.R",
+       "joint": "hinge",
+       "note": "口器类型以参考图为准"
+      }
+     ],
+     "note": ""
+    }
+   ],
+   "optional": [
+    "螯肢、须肢、尾须、产卵器、纺器的独立骨",
+    "甲壳类的尾扇与游泳足"
+   ]
+  },
+  "T-TURTLE": {
+   "applies_to": "龟鳖类",
+   "root": "root 位于甲壳中心；甲壳为刚体",
+   "chains": [
+    {
+     "chain": "shell",
+     "parent": "root",
+     "bones": [
+      {
+       "name": "shell",
+       "joint": "rigid",
+       "note": "背甲与腹甲 100% 绑单骨"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "neck_head",
+     "parent": "shell",
+     "bones": [
+      {
+       "name": "neck",
+       "joint": "chain",
+       "segments": "头颈链可缩回；缩颈方式（竖向 S 形或侧向）以类群为准"
+      },
+      {
+       "name": "head",
+       "joint": "ball"
+      },
+      {
+       "name": "jaw",
+       "joint": "hinge",
+       "flex_distal_swings": "腹侧（张口）"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "forelimb.L/.R",
+     "parent": "shell",
+     "bones": [
+      {
+       "name": "upperarm",
+       "joint": "ball"
+      },
+      {
+       "name": "forearm",
+       "joint": "hinge"
+      },
+      {
+       "name": "hand",
+       "joint": "ball"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "hindlimb.L/.R",
+     "parent": "shell",
+     "bones": [
+      {
+       "name": "thigh",
+       "joint": "ball"
+      },
+      {
+       "name": "shin",
+       "joint": "hinge"
+      },
+      {
+       "name": "foot",
+       "joint": "ball"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "tail",
+     "parent": "shell",
+     "bones": [
+      {
+       "name": "tail",
+       "joint": "chain",
+       "segments": "短尾链"
+      }
+     ],
+     "note": ""
+    }
+   ],
+   "optional": [
+    "海龟鳍状肢的指骨链",
+    "甲壳开口处皮肤的滑动辅助骨"
+   ]
+  },
+  "T-TENTACLE": {
+   "applies_to": "头足类的腕与触腕、象鼻、水母口腕与触手等无骨柔性长件",
+   "root": "挂接到宿主体制模板的对应骨上；独立软体动物以外套膜或体盘中心为 root",
+   "chains": [
+    {
+     "chain": "tentacle_n",
+     "parent": "host",
+     "bones": [
+      {
+       "name": "tentacle",
+       "joint": "chain",
+       "segments": "多段样条 IK 链，8–20 骨；段数按 07 §5.4 复核"
+      }
+     ],
+     "note": ""
+    },
+    {
+     "chain": "mantle_or_bell",
+     "parent": "root",
+     "bones": [
+      {
+       "name": "mantle",
+       "joint": "chain",
+       "segments": "外套膜、伞体的收缩与舒张骨或形态键"
+      }
+     ],
+     "note": ""
+    }
+   ],
+   "optional": [
+    "吸盘不单独设骨，随所在段变形",
+    "头足类的漏斗与鳍",
+    "眼"
+   ]
+  }
+ }
+}

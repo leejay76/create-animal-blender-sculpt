@@ -88,3 +88,5 @@ FBX 的固定缺省规则：只有交付级 L1 另出 FBX（`scripts/bl_export.p
 4. 预览器由固定模板生成，内嵌交付级与体积符合 `references/previewer.md`。
 5. 验收报告各固定段齐全，三条固定声明逐字保留，终态已写明。
 6. 贴图来源登记完整，`bl_checks.check_texture_lineage` 通过。
+
+第 1、2 项由 `python scripts/report.py manifest` 与 `check` 直接解析交付文件核对（不依赖 Blender 的读回）：清单列出每个文件的大小与 sha256、每个 `.glb` 的三角面数（主体、卡片与其他分列）、蒙皮关节、片段名、内嵌贴图边长与每顶点影响数；核对输出 `DELIVERY.files_present`、`DELIVERY.glb_magic`、`DELIVERY.level_specs`、`DELIVERY.clip_names`。第 5 项由 `python scripts/report.py verify` 核对；`fill` 只填写能由文件机械得到的段落，其余段落留“待填”标记，逐段按事实填写后再核对。

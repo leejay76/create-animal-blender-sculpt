@@ -1,0 +1,115 @@
+{
+ "blender": "5.3.0",
+ "steps": 4,
+ "pass": 4,
+ "error": 0,
+ "not_ok": 0,
+ "results": [
+  {
+   "step": "render_review.render_parity_set",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "render",
+    "step": "parity_set",
+    "glb": "/tmp/claude-0/-home-user-create-animal-blender-sculpt/b471846b-df2e-5ca5-b8f4-842fd00277ec/scratchpad/bt/exp/test_quad_L1_engine.glb",
+    "images": [
+     {
+      "view": "parity_front_left",
+      "file": "/tmp/claude-0/-home-user-create-animal-blender-sculpt/b471846b-df2e-5ca5-b8f4-842fd00277ec/scratchpad/bt/parity/parity_front_left_blender.png",
+      "index_file": "/tmp/claude-0/-home-user-create-animal-blender-sculpt/b471846b-df2e-5ca5-b8f4-842fd00277ec/scratchpad/bt/parity/parity_front_left_index.png",
+      "device": {
+       "purpose": "验收渲染",
+       "engine": "CYCLES",
+       "scene_device": "CPU",
+       "compute_device_type": "NONE",
+       "enabled_devices": [],
+       "samples": 512,
+       "resolution": [
+        640,
+        480,
+        100
+       ],
+       "is_gpu": false,
+       "warning": "本次 验收渲染 实际使用 CPU。报告中写明回退原因与耗时变化，不得写成使用了 GPU。"
+      },
+      "samples": 512
+     },
+     {
+      "view": "parity_back_right",
+      "file": "/tmp/claude-0/-home-user-create-animal-blender-sculpt/b471846b-df2e-5ca5-b8f4-842fd00277ec/scratchpad/bt/parity/parity_back_right_blender.png",
+      "index_file": "/tmp/claude-0/-home-user-create-animal-blender-sculpt/b471846b-df2e-5ca5-b8f4-842fd00277ec/scratchpad/bt/parity/parity_back_right_index.png",
+      "device": {
+       "purpose": "验收渲染",
+       "engine": "CYCLES",
+       "scene_device": "CPU",
+       "compute_device_type": "NONE",
+       "enabled_devices": [],
+       "samples": 512,
+       "resolution": [
+        640,
+        480,
+        100
+       ],
+       "is_gpu": false,
+       "warning": "本次 验收渲染 实际使用 CPU。报告中写明回退原因与耗时变化，不得写成使用了 GPU。"
+      },
+      "samples": 512
+     }
+    ],
+    "ok": true
+   }
+  },
+  {
+   "step": "parity scene cleaned up",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "objects_before": 71,
+    "objects_after": 71,
+    "scenes": [
+     "Scene"
+    ],
+    "ok": true
+   }
+  },
+  {
+   "step": "build_preview with parity spec",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "rc": 0,
+    "ok": true
+   }
+  },
+  {
+   "step": "export.apply_param_changes (dry run, apply, linked, rejected, unresolved)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "plan": {
+     "tail_len": "planned",
+     "coat_rough": "linked",
+     "irid_rough": "planned",
+     "irid_metal": "rejected",
+     "ghost": "unresolved"
+    },
+    "done": {
+     "tail_len": "applied",
+     "coat_rough": "linked",
+     "irid_rough": "applied",
+     "irid_metal": "rejected",
+     "ghost": "unresolved"
+    },
+    "dry_run_left_scene_unchanged": true,
+    "scale_z_after": 1.2000000476837158,
+    "unfreeze": [
+     "COAT-BODY",
+     "RIGID_tailfeather_01",
+     "SHELL-IRID"
+    ],
+    "ok": true
+   }
+  }
+ ]
+}

@@ -5,10 +5,11 @@
 纯 Python，不依赖 Blender。
 用法：
   python build_preview.py --asset NAME --glb NAME_L1_engine.glb --parts parts.json --params params.json --out NAME_preview.html
-        [--level L1] [--env env.json]
+        [--level L1] [--env env.json] [--parity parity.json]
 parts.json：[{"node": glTF 节点名, "name_zh": 规范中文解剖术语, "group": "skin|eye|teeth|tongue|keratin|membrane|cover|prop", "order": 整数}]
 params.json：{"dimensions": [{"key","label_zh","node","axis","min","max","value"}], "materials": [{"key","label_zh","material","property","min","max","value"}]}
 env.json：{"exposure": 数值, "key_light": {"az","el","intensity"}}，与 Blender 评测渲染一致（细则 08 §5.5）。
+parity.json：一致性对照的机位与光照（由 preview_parity.py spec 生成；Blender 对照渲染与预览器的“导出对照图”共用同一份）。
 退出码：0 成功，1 模型体积超过内嵌上限（改内嵌交付级 L2 后重试），2 输入错误。
 """
 import argparse
@@ -44,7 +45,7 @@ def validate_parts(parts):
     return parts
 
 
-def build(asset, glb_path, parts, params, out_path, level=None, env=None):
+def build(asset, glb_path, parts, params, out_path, level=None, env=None, parity=None):
     require_safe_name(asset)
     level = level or P("delivery", "preview_embed_level")
     size_mb = os.path.getsize(glb_path) / (1024.0 * 1024.0)
@@ -63,7 +64,7 @@ def build(asset, glb_path, parts, params, out_path, level=None, env=None):
         raise ValueError("模板中的数据注入标记数量不是 1，模板可能被改动")
     data = {"asset": asset, "embedded_level": level, "glb_base64": b64, "glb_sha256": sha256_file(glb_path),
             "parts": validate_parts(parts), "params": params or {"dimensions": [], "materials": []},
-            "env": env or {}, "generated_at": now_iso(), "derived_notice": "预览器导出的文件是派生版本；.blend 是唯一源文件"}
+            "env": env or {}, "parity": parity, "generated_at": now_iso(), "derived_notice": "预览器导出的文件是派生版本；.blend 是唯一源文件"}
     js = "window.__ASSET_DATA__ = " + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + ";"
     atomic_write_text(out_path, tpl.replace(MARK, js))
     return 0, out_path
@@ -72,11 +73,11 @@ def build(asset, glb_path, parts, params, out_path, level=None, env=None):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--asset", required=True); ap.add_argument("--glb", required=True); ap.add_argument("--parts", required=True)
-    ap.add_argument("--params"); ap.add_argument("--env"); ap.add_argument("--out", required=True); ap.add_argument("--level")
+    ap.add_argument("--params"); ap.add_argument("--env"); ap.add_argument("--out", required=True); ap.add_argument("--level"); ap.add_argument("--parity")
     args = ap.parse_args(argv)
     try:
         load = lambda p: json.load(open(p, encoding="utf-8")) if p else None
-        rc, msg = build(args.asset, args.glb, load(args.parts), load(args.params), args.out, args.level, load(args.env))
+        rc, msg = build(args.asset, args.glb, load(args.parts), load(args.params), args.out, args.level, load(args.env), load(args.parity))
     except (ValueError, OSError, KeyError) as e:
         print("INPUT_ERROR: %s" % e)
         return 2

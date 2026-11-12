@@ -1,0 +1,1 @@
+{"errors":[],"title":"test_quad","msg":"已显示交付级 L1（内嵌 L1）","state":{"level":"L1","tris":7088,"meshes":3,"bones":28,"clips":2,"parts":2},"partCount":"2 个部件","clips":["walk（0.83 s）","look_l（0.80 s）"],"labels":["主体皮肤","尾羽"],"playing":true,"stateAfter":{"level":"L1","tris":7088,"meshes":3,"bones":28,"clips":2,"parts":2}}

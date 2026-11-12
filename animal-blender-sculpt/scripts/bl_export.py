@@ -4,11 +4,13 @@
 适用版本：Blender 3.0 及以上（自带 glTF 2.0 与 FBX 导入导出插件）。运行验证范围见 references/blender-implementation.md §9。
 导出算子的参数名随版本变化：本脚本先读取算子实际支持的属性，只传入存在的参数，并把被忽略的参数写入记录；
 被忽略的参数若影响交付内容（动画、蒙皮、形态键、切线），须按所用版本的官方文档核对等效设置后再导出。
+贴图：导出期间把各材质的贴图缩到该交付级的固定边长（delivery.texture_px），导出后还原；边长低于规格的贴图不放大，列入记录的 textures_below_spec 并使 ok 为假。
 用法（在 Blender 内）：
   import bl_export
   bl_export.export_level("asset_name", "L1", out_dir, collection_name, clips=["walk", "idle"])
   bl_export.roundtrip_check(glb_path, armature_name, body_name, L, contract_dir, clip="walk")
   bl_export.inspect_glb(glb_path)          # 纯 Python：核对片段名、关节、节点
+  bl_export.apply_param_changes(record, apply=False)   # 预览器参数回写：先看计划，再写入
 """
 import json
 import os
@@ -24,7 +26,9 @@ except ImportError:
 
 import bl_measure as bm
 import contract as contract_mod
-from abs_common import FAIL, PASS, checker_result, require_safe_name
+import color_tools as ct
+import metrics_image as mi
+from abs_common import FAIL, P, PASS, checker_result, require_safe_name
 
 LEVELS = ("L0", "L1", "L2", "L3")
 
@@ -58,6 +62,62 @@ def inspect_glb(path):
             "meshes": len(g.get("meshes", [])), "materials": [m.get("name", "") for m in g.get("materials", [])], "images": len(g.get("images", [])),
             "extensions_used": g.get("extensionsUsed", []), "max_influence_sets": max([sum(1 for k in p.get("attributes", {}) if k.startswith("JOINTS_"))
                                                                                        for m in g.get("meshes", []) for p in m.get("primitives", [])] or [0])}
+
+
+def apply_param_changes(record, apply=False):
+    """预览器参数回写（references/previewer.md §6）。record：预览器导出的 …_param_changes.json 的内容。
+    尺寸参数：把对象在对应轴上的缩放乘以（新值 ÷ 原值）；glTF 的 Y（上）对应 Blender 的 Z，glTF 的 Z 对应 Blender 的 Y。
+    材质参数：roughness、metalness、emissiveIntensity 写到同名材质的 Principled 输入；该输入接有贴图或节点时不改，
+    标为 linked（改材质规格后重新生成贴图）。金属度只接受 0 或 1。
+    apply 为假时只返回将要做的改动（缺省）；为真时写入。被改动的对象与材质单元列在 unfreeze 中：它们必须走
+    “解冻 → 修改 → 重新验收 → 重新冻结 → 复验依赖它的部件”，尺寸改动还须应用缩放后重跑 R0 检查，再重新导出各交付级与预览器。"""
+    if not HAVE_BPY:
+        raise RuntimeError("本函数须在 Blender 内运行")
+    axis_map = {"x": 0, "y": 2, "z": 1}
+    prop_map = {"roughness": ("Roughness",), "metalness": ("Metallic",), "emissiveIntensity": ("Emission Strength",)}
+    out, unfreeze = [], []
+    for c in record.get("changes", []):
+        r = {"key": c.get("key"), "kind": c.get("kind"), "target": c.get("target"), "property": c.get("property"), "original": c.get("original"), "value": c.get("value")}
+        try:
+            if c["kind"] == "dimension":
+                o = bpy.data.objects.get(c["target"])
+                if o is None:
+                    r["status"] = "unresolved"; r["note"] = "没有名为 %r 的对象（预览器节点名与 Blender 对象名不一致时按部件名称表对应后手工写回）" % c["target"]
+                elif not c["original"]:
+                    r["status"] = "unresolved"; r["note"] = "原值为 0，无法换算比例"
+                else:
+                    k = float(c["value"]) / float(c["original"])
+                    axes = [0, 1, 2] if c["property"] == "uniform" else [axis_map[c["property"]]]
+                    r["scale_factor"], r["blender_axes"] = k, ["XYZ"[i] for i in axes]
+                    if apply:
+                        for i in axes:
+                            o.scale[i] *= k
+                    r["status"] = "applied" if apply else "planned"
+                    unfreeze.append(o.name)
+            elif c["kind"] == "material":
+                m = bpy.data.materials.get(c["target"])
+                names = prop_map.get(c["property"])
+                bsdf = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if (m is not None and m.use_nodes) else None
+                sock = next((bsdf.inputs[n] for n in (names or ()) if bsdf is not None and bsdf.inputs.get(n) is not None), None)
+                if m is None or names is None or sock is None:
+                    r["status"] = "unresolved"; r["note"] = "材质、属性或对应的 Principled 输入不存在"
+                elif sock.is_linked:
+                    r["status"] = "linked"; r["note"] = "该输入接有贴图或节点：修改材质规格后重新生成贴图，不直接改数值"
+                    unfreeze.append(m.name)
+                elif c["property"] == "metalness" and float(c["value"]) not in (0.0, 1.0):
+                    r["status"] = "rejected"; r["note"] = "金属度只取 0 或 1"
+                else:
+                    if apply:
+                        sock.default_value = float(c["value"])
+                    r["status"] = "applied" if apply else "planned"
+                    unfreeze.append(m.name)
+            else:
+                r["status"] = "unresolved"; r["note"] = "未知的修改类型"
+        except (KeyError, TypeError, ValueError) as e:
+            r["status"] = "unresolved"; r["note"] = "记录格式错误：%s" % e
+        out.append(r)
+    return {"op": "repair", "step": "apply_param_changes", "applied": bool(apply), "changes": out, "unfreeze": sorted(set(unfreeze)),
+            "ok": all(r["status"] in ("applied", "planned") for r in out)}
 
 
 def _find_armature(objs):
@@ -132,10 +192,75 @@ def pre_export_checks(objs, max_influences=4):
     return problems
 
 
+class level_textures:
+    """上下文管理器：导出某一交付级期间，把该级对象的材质里边长大于该级固定规格（配置 delivery.texture_px）的贴图换成缩小后的副本，导出后换回。
+    缩小用面积平均：颜色贴图（sRGB）先转线性再平均，法线贴图平均后重新归一，其余数据贴图直接平均。边长小于固定规格的贴图不放大，
+    列入 below_spec（须按该级规格重新生成或烘焙）。副本命名“原名__边长”，保留在文件里供下次导出复用。swaps 与 below_spec 供记录使用。"""
+
+    def __init__(self, objs, level):
+        self.objs, self.level, self.prev, self.swaps, self.below_spec = objs, level, [], [], []
+
+    def _resized(self, img, px):
+        name = "%s__%d" % (img.name, px)
+        got = bpy.data.images.get(name)
+        if got is not None and tuple(got.size) == (px, px):
+            return got
+        w, h = img.size
+        a = np.empty(w * h * 4, dtype=np.float32)
+        img.pixels.foreach_get(a)
+        a = a.reshape(h, w, 4).astype(np.float64)
+        srgb = img.colorspace_settings.name == "sRGB"
+        if srgb:
+            a[..., :3] = ct.srgb_to_linear(a[..., :3])
+        b = np.dstack([mi.resize_area(a[..., c], px / float(w), px / float(h)) for c in range(4)])
+        if "normal" in img.name.lower() and not srgb:
+            n = b[..., :3] * 2.0 - 1.0
+            n /= np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-12)
+            b[..., :3] = n * 0.5 + 0.5
+        if srgb:
+            b[..., :3] = ct.linear_to_srgb(np.clip(b[..., :3], 0.0, 1.0))
+        new = bpy.data.images.new(name, px, px, alpha=True, float_buffer=img.is_float)
+        new.colorspace_settings.name = img.colorspace_settings.name
+        new.pixels.foreach_set(np.clip(b, 0.0, None).astype(np.float32).ravel())
+        new.pack()
+        return new
+
+    def __enter__(self):
+        px = int(P("delivery", "texture_px")[self.level])
+        seen = set()
+        for o in self.objs:
+            for slot in getattr(o, "material_slots", []):
+                m = slot.material
+                if m is None or not m.use_nodes or m.name in seen:
+                    continue
+                seen.add(m.name)
+                for n in m.node_tree.nodes:
+                    if n.type != "TEX_IMAGE" or n.image is None or n.image.size[0] == 0:
+                        continue
+                    if not any(s.is_linked for s in n.outputs):
+                        continue                                  # 没有接入着色网络的节点不会被导出
+                    w, h = n.image.size
+                    if (w, h) == (px, px):
+                        continue
+                    if w < px or h < px:
+                        self.below_spec.append({"material": m.name, "image": n.image.name, "size": [w, h], "spec": px})
+                        continue
+                    new = self._resized(n.image, px)
+                    self.prev.append((n, n.image))
+                    self.swaps.append({"material": m.name, "image": n.image.name, "from": [w, h], "to": px})
+                    n.image = new
+        return self
+
+    def __exit__(self, *exc):
+        for n, img in self.prev:
+            n.image = img
+        return False
+
+
 def export_level(asset, level, out_dir, collection_name, with_fbx=None, clips=None, draco=False):
     """导出一个交付级。with_fbx 缺省规则：仅交付级 L1 另出 FBX。draco 只在确认目标引擎导入器支持后开启，并同时保留未压缩版本。
     clips：要导出的动画片段名（已由 bl_anim.bake_to_def 烘焙到 DEF 骨的 Action）；为空或 None 时不导出动画（Impostor 与静态资产）。
-    导出期间停用 DEF 骨上的约束，使导出器采样到的是烘焙出的关键帧；导出后恢复。导出完成后用 inspect_glb 核对片段名与关节。"""
+    导出期间停用 DEF 骨上的约束，使导出器采样到的是烘焙出的关键帧；导出后恢复。导出期间贴图按该级的固定边长缩小（level_textures）。导出完成后用 inspect_glb 核对片段名与关节。"""
     import bl_util
     os.makedirs(out_dir, exist_ok=True)
     objs = _select_collection(collection_name)
@@ -153,16 +278,19 @@ def export_level(asset, level, out_dir, collection_name, with_fbx=None, clips=No
     if muted is not None:
         muted.__enter__()
     try:
-        _do_export(asset, level, out_dir, with_fbx, animations, draco, rec)
+        with level_textures(objs, level) as lt:
+            _do_export(asset, level, out_dir, with_fbx, animations, draco, rec)
+        rec["textures_resized"], rec["textures_below_spec"] = lt.swaps, lt.below_spec
     finally:
         if muted is not None:
             muted.__exit__(None, None, None)
     info = inspect_glb(rec["files"][0])
     rec["glb"] = info
     want_clips = sorted(clips) if animations else []
-    rec["ok"] = bool(sorted(info["animations"]) == want_clips and not info["non_def_joints"] and info["max_influence_sets"] <= 1)
+    rec["ok"] = bool(sorted(info["animations"]) == want_clips and not info["non_def_joints"] and info["max_influence_sets"] <= 1 and not rec.get("textures_below_spec"))
     if not rec["ok"]:
-        rec["note"] = "导出的片段名与要求不一致、含非 DEF 关节或每顶点影响数超过 4：按所用版本的导出器文档核对参数（见 ignored_params）后重导"
+        rec["note"] = ("导出的片段名与要求不一致、含非 DEF 关节或每顶点影响数超过 4：按所用版本的导出器文档核对参数（见 ignored_params）后重导；"
+                       "textures_below_spec 非空时，这些贴图的边长低于该交付级的固定规格，须按规格重新生成或烘焙，不得放大充数")
     return rec
 
 

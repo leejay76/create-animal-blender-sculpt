@@ -3,7 +3,8 @@
 
 规格文件字段 rig.bones：[{"name","head":[x,y,z],"tail":[x,y,z],"parent":父骨名或 null,"deform":true,"connect":false,
   "bend_vec":[…]（铰链关节必填，决定 roll；07 §5.3）,"joint":"hinge|ball|chain|rigid",
-  "limits":{"x":[min,max],"y":[…],"z":[…]}（度；来源按 07 §5.5 写在规格文件，不由本脚本给出）}]
+  "limits":{"flex":[min,max]（铰链骨：屈曲为正，即远端骨朝 bend_vec 摆动）或 "x":[min,max],"y":[…],"z":[…]}（度；来源按 07 §5.5 写在规格文件，不由本脚本给出）}]
+  正负号约定：铰链骨的局部 X 对齐转轴 bend_vec × 骨轴，屈曲是绕局部 X 的负向旋转；flex 区间由 gen_math.limits_to_local 换算为 x 区间。
 骨名带 DEF-、CTRL-、MCH- 前缀（templates/rig_templates.json 的命名规则）；关节中心由体表标志点按 07 §5.2 推导后写入 head、tail。
 函数：build_armature、add_ik、bind_auto_weights、cleanup_weights、bind_rigid、transfer_cover_weights、apply_pose、key_stress_poses。
 多段腿（趾行、蹄行后肢）的 IK 不在本脚本：用 bl_rig_ext.add_three_segment_leg 或经过验证的绑定生成器的肢体模块（07 §7.2）；add_ik 只用于两段链。
@@ -63,7 +64,7 @@ def build_armature(name, bones, collection="RIG"):
     for b in bones:
         pb = o.pose.bones[b["name"]]
         pb.rotation_mode = "XYZ" if b.get("joint") == "hinge" else "QUATERNION"
-        lim = b.get("limits")
+        lim = gm.limits_to_local(b.get("limits"))
         if lim:
             c = pb.constraints.new("LIMIT_ROTATION")
             c.owner_space = "LOCAL"

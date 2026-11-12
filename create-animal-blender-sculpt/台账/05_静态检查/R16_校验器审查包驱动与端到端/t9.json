@@ -1,0 +1,454 @@
+{
+ "blender": "5.3.0",
+ "steps": 12,
+ "pass": 12,
+ "error": 0,
+ "not_ok": 0,
+ "results": [
+  {
+   "step": "contract init",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "rc": 0,
+    "ok": true
+   }
+  },
+  {
+   "step": "pipeline S2.armature,S2.blockout,S3.parts",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "ran": [
+     "S2.armature",
+     "S2.blockout",
+     "S3.parts"
+    ],
+    "stopped_at": null,
+    "problems": [],
+    "n_records": {
+     "S2.armature": 1,
+     "S2.blockout": 8,
+     "S3.parts": 0
+    },
+    "seconds": 0.1,
+    "ok": true
+   }
+  },
+  {
+   "step": "pipeline S4F.fuse,S4F.retopo,S3.cavities,S4.sculpt,S5.topology",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "ran": [
+     "S4F.fuse",
+     "S4F.retopo",
+     "S3.cavities",
+     "S4.sculpt",
+     "S5.topology"
+    ],
+    "stopped_at": null,
+    "problems": [],
+    "n_records": {
+     "S4F.fuse": 1,
+     "S4F.retopo": 1,
+     "S3.cavities": 0,
+     "S4.sculpt": 1,
+     "S5.topology": 1
+    },
+    "seconds": 2.8,
+    "ok": true
+   }
+  },
+  {
+   "step": "pipeline S5b.bind stops on failed R1 checks of the unfitted test rig, with records in ledger",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "stopped_at": "S5b.bind",
+    "records": {
+     "auto_weights": true,
+     "cleanup_weights": true,
+     "R1.hierarchy_naming": "通过",
+     "R1.bone_symmetry": "通过",
+     "R1.bones_inside": "不通过"
+    },
+    "ok": true
+   }
+  },
+  {
+   "step": "pipeline S5c.controls",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "ran": [
+     "S5c.controls"
+    ],
+    "stopped_at": null,
+    "problems": [],
+    "n_records": {
+     "S5c.controls": 4
+    },
+    "seconds": 0.1,
+    "ok": true
+   }
+  },
+  {
+   "step": "pipeline S6.regions,S6.coverings,S7.rigid",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "ran": [
+     "S6.regions",
+     "S6.coverings",
+     "S7.rigid"
+    ],
+    "stopped_at": null,
+    "problems": [],
+    "n_records": {
+     "S6.regions": 1,
+     "S6.coverings": 3,
+     "S7.rigid": 0
+    },
+    "seconds": 0.6,
+    "ok": true
+   }
+  },
+  {
+   "step": "pipeline S8.materials",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "ran": [
+     "S8.materials"
+    ],
+    "stopped_at": null,
+    "problems": [],
+    "n_records": {
+     "S8.materials": 7
+    },
+    "seconds": 54.1,
+    "ok": true
+   }
+  },
+  {
+   "step": "pipeline S8a.animations without registered soft-contact regions: stops on A1.self_intersection (skin folds at limb roots of the test body)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "stopped_at": "S8a.animations",
+    "self_intersection_measured": [
+     {
+      "rest_pairs": 0,
+      "frames": {
+       "1": 6,
+       "7": 0,
+       "13": 0,
+       "19": 3
+      },
+      "frames_with_more": {
+       "1": 6,
+       "19": 3
+      },
+      "soft_contact_groups": [],
+      "soft_contact_pairs": {}
+     }
+    ],
+    "other_failures": [],
+    "ok": true
+   }
+  },
+  {
+   "step": "pipeline S8a.animations with axilla/groin registered as soft-contact regions (generate, bake, A1 checks; soft-contact pairs reported)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "stopped_at": null,
+    "records": [
+     [
+      "locomotion",
+      null
+     ],
+     [
+      "bake_to_def",
+      true
+     ],
+     [
+      "use_baked",
+      null
+     ],
+     [
+      "A1.loop_closure",
+      "通过"
+     ],
+     [
+      "A1.foot_slide",
+      "通过"
+     ],
+     [
+      "A1.foot_height",
+      "通过"
+     ],
+     [
+      "A1.phase",
+      "通过"
+     ],
+     [
+      "A1.duty",
+      "通过"
+     ],
+     [
+      "A1.speed",
+      "通过"
+     ],
+     [
+      "A1.joint_limits",
+      "通过"
+     ],
+     [
+      "A1.flips",
+      "通过"
+     ],
+     [
+      "A1.self_intersection",
+      "通过"
+     ],
+     [
+      "A1.review_items",
+      null
+     ],
+     [
+      "key_poses",
+      null
+     ],
+     [
+      "bake_to_def",
+      true
+     ],
+     [
+      "use_baked",
+      null
+     ],
+     [
+      "A1.joint_limits",
+      "通过"
+     ],
+     [
+      "A1.flips",
+      "通过"
+     ],
+     [
+      "A1.self_intersection",
+      "通过"
+     ],
+     [
+      "A1.review_items",
+      null
+     ]
+    ],
+    "self_intersection": [
+     {
+      "rest_pairs": 0,
+      "frames": {
+       "1": 0,
+       "7": 0,
+       "13": 0,
+       "19": 0
+      },
+      "frames_with_more": {},
+      "soft_contact_groups": [
+       "reg_axilla",
+       "reg_groin"
+      ],
+      "soft_contact_pairs": {
+       "1": 6,
+       "7": 0,
+       "13": 0,
+       "19": 3
+      }
+     },
+     {
+      "rest_pairs": 0,
+      "frames": {
+       "1": 0,
+       "7": 0,
+       "13": 0,
+       "18": 0
+      },
+      "frames_with_more": {},
+      "soft_contact_groups": [
+       "reg_axilla",
+       "reg_groin"
+      ],
+      "soft_contact_pairs": {
+       "1": 0,
+       "7": 0,
+       "13": 0,
+       "18": 0
+      }
+     }
+    ],
+    "problems": [],
+    "ok": true
+   }
+  },
+  {
+   "step": "pipeline SX.export (L0, L1, L2 + manifest + delivery checks)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "files": [
+     "test_quad_L0.glb",
+     "test_quad_L1_engine.fbx",
+     "test_quad_L1_engine.glb",
+     "test_quad_L2.glb"
+    ],
+    "exports_ok": [
+     true,
+     true,
+     true
+    ],
+    "textures_resized": {
+     "L0": [],
+     "L1": [],
+     "L2": [
+      [
+       [
+        2048,
+        2048
+       ],
+       1024
+      ],
+      [
+       [
+        2048,
+        2048
+       ],
+       1024
+      ]
+     ]
+    },
+    "level_specs": "通过",
+    "violations": [],
+    "levels": {
+     "L0": {
+      "tri_body": 8912,
+      "tri_cards": 832,
+      "joints": 20,
+      "texture_sizes": [
+       [
+        2048,
+        2048
+       ],
+       [
+        2048,
+        2048
+       ]
+      ],
+      "animations": [
+       "walk",
+       "look_l"
+      ]
+     },
+     "L1": {
+      "tri_body": 8912,
+      "tri_cards": 832,
+      "joints": 20,
+      "texture_sizes": [
+       [
+        2048,
+        2048
+       ],
+       [
+        2048,
+        2048
+       ]
+      ],
+      "animations": [
+       "walk",
+       "look_l"
+      ]
+     },
+     "L2": {
+      "tri_body": 4000,
+      "tri_cards": 400,
+      "joints": 20,
+      "texture_sizes": [
+       [
+        1024,
+        1024
+       ],
+       [
+        1024,
+        1024
+       ]
+      ],
+      "animations": [
+       "walk",
+       "look_l"
+      ]
+     }
+    },
+    "files_present": [
+     "不通过",
+     {
+      "missing": [
+       "test_quad.blend",
+       "test_quad_preview.html",
+       "test_quad_report.md",
+       "test_quad_spec.json",
+       "test_quad_contract/"
+      ],
+      "unexpected_names": []
+     }
+    ],
+    "clip_names": "通过",
+    "problems": [
+     [
+      "SX.export",
+      {
+       "checker_id": "DELIVERY.files_present",
+       "status": "不通过",
+       "note": ""
+      }
+     ]
+    ],
+    "ok": true
+   }
+  },
+  {
+   "step": "ledger chain verifies and holds every step",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "records": 84,
+    "chain_problems": [],
+    "tags": [
+     "s2_armature",
+     "s2_blockout",
+     "s4_sculpt",
+     "s4f_fuse",
+     "s4f_retopo",
+     "s5_topology",
+     "s5b_bind",
+     "s5c_controls",
+     "s6_coverings",
+     "s6_regions",
+     "s8_materials",
+     "s8a_animations",
+     "sx_export"
+    ],
+    "ok": true
+   }
+  },
+  {
+   "step": "pipeline rejects unknown step",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "msg": "INPUT_ERROR: 未知步骤 ['S99.nope']（可用：S2.armature、S2.blockout、S3",
+    "ok": true
+   }
+  }
+ ]
+}

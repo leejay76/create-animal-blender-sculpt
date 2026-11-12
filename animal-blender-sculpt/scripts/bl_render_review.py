@@ -8,6 +8,7 @@
   - setup_lighting：LA 中性柔光、LB 掠射硬光、LC 逆光、LD 白模、LF 参考匹配光（参数由比较光照求解给出）
   - render_view：渲染并返回带稳定图 ID 的记录；非验收预览必须带“非验收预览”标注，不得作为验收证据
   - render_panorama_set：按审查点渲染图像集
+  - render_parity_set：预览器一致性的对照渲染（导入导出的 .glb，对照参数与预览器共用）
 适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9。属性按版本差异先检测再使用。
 用法：blender --background file.blend --python bl_render_review.py -- --out DIR --review-point rp02 --L 体长 [--pivot x,y,z] [--lights LA,LB,LC,LD] [--preview 1]
 """
@@ -284,6 +285,72 @@ def render_panorama_set(scene, pivot, L, out_dir, review_point, round_no=1, ligh
             out.append(render_view(scene, c["object"], out_dir, "%s_%s_%s_r%d" % (review_point, c["id"], lk.lower(), round_no), rec))
     set_clay_override(bpy.context.view_layer, False)
     return {"settings": rec, "images": out}
+
+
+def render_parity_set(glb_path, parity, out_dir):
+    """预览器一致性的 Blender 侧对照渲染（references/previewer.md §5）：在一个临时场景里导入导出的 .glb（静止姿势），
+    按对照参数 parity（scripts/preview_parity.py spec 的输出）设置一盏平行光、均匀白色环境光、曝光与机位，
+    每个机位渲染一张带透明通道的图与一张材质序号图。验收采样与 Standard 显示变换；分辨率取 parity 的 width、height。
+    结束后删除临时场景与导入的数据，当前场景不变。返回 {"images": [{"view", "file", "index_file", "device"}…]}。"""
+    if not HAVE_BPY:
+        raise RuntimeError("本函数须在 Blender 内运行")
+    import bl_light
+    os.makedirs(out_dir, exist_ok=True)
+    win = bpy.context.window
+    prev_scene = win.scene if win else bpy.context.scene
+    before = {k: set(getattr(bpy.data, k)) for k in ("objects", "meshes", "materials", "images", "armatures", "actions", "cameras", "lights", "worlds", "collections", "textures")}
+    sc = bpy.data.scenes.new("HELPER_parity")
+    out = []
+    try:
+        if win:
+            win.scene = sc
+        with bpy.context.temp_override(scene=sc, collection=sc.collection, view_layer=sc.view_layers[0]):
+            bpy.ops.import_scene.gltf(filepath=glb_path)
+            for o in sc.objects:
+                if o.type == "ARMATURE":
+                    o.data.pose_position = "REST"
+            rec = apply_review_settings(sc, True)
+            sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = int(parity["width"]), int(parity["height"]), 100
+            sc.render.film_transparent = True
+            sc.view_settings.exposure = math.log2(float(parity.get("exposure", 1.0)))
+            world = bpy.data.worlds.new("HELPER_parity_world")
+            world.use_nodes = True
+            bg = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
+            bg.inputs[0].default_value = (1.0, 1.0, 1.0, 1.0)
+            bg.inputs[1].default_value = float(parity["ambient"])
+            sc.world = world
+            pivot, d = parity["pivot"], float(parity["distance"])
+            sun = parity["sun"]
+            ld = bpy.data.lights.new("LIGHT_parity_sun", "SUN")
+            ld.energy = float(sun["strength"])
+            ld.angle = math.radians(0.5)
+            lo = bpy.data.objects.new("LIGHT_parity_sun", ld)
+            sc.collection.objects.link(lo)
+            _orient(lo, *cr.camera_frame(float(sun["az"]), float(sun["el"]), pivot, 4.0 * d))
+            fov = math.radians(float(parity["fov_v_deg"]))
+            for v in parity["views"]:
+                cd = bpy.data.cameras.new("CAM_" + v["id"])
+                cd.sensor_fit = "VERTICAL"; cd.sensor_height = 24.0; cd.lens = 12.0 / math.tan(fov / 2.0)
+                cd.clip_start, cd.clip_end = d / 100.0, d * 100.0
+                co = bpy.data.objects.new("CAM_" + v["id"], cd)
+                sc.collection.objects.link(co)
+                _orient(co, *cr.camera_frame(float(v["az"]), float(v["el"]), pivot, d))
+                bpy.context.view_layer.update()
+                r = render_view(sc, co.name, out_dir, v["id"] + "_blender", rec)
+                ix = bl_light.render_index_map(co.name, out_dir, v["id"])
+                out.append({"view": v["id"], "file": r["file"], "index_file": ix["file"], "device": r["device"], "samples": r["samples"]})
+    finally:
+        if win:
+            win.scene = prev_scene
+        bpy.data.scenes.remove(sc)
+        for k, old in before.items():
+            coll = getattr(bpy.data, k)
+            for x in [x for x in coll if x not in old]:
+                try:
+                    coll.remove(x)
+                except (RuntimeError, ReferenceError):
+                    pass
+    return {"op": "render", "step": "parity_set", "glb": glb_path, "images": out}
 
 
 def main(argv):

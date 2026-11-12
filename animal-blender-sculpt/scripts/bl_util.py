@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """bl_util.py —— Blender 侧生成脚本的公共读写函数（依赖 bpy；被 bl_blockout、bl_fusion、bl_sculpt、bl_coverings、bl_rig、bl_anim、
-bl_materials、bl_lod 导入，不单独运行）。
+bl_materials、bl_lod、bl_rig_checks、bl_pipeline 等导入，不单独运行）。
 
 适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9。只使用网格数据块的批量读写接口与对象、集合的基本接口。
+define_regions 按规格文件的 regions 建体区顶点组。
 约定：全部生成脚本的参数来自资产规格文件；每个生成函数返回一条操作记录（dict），由调用方写入生产台账（scripts/ledger.py）。
 """
 import numpy as np
@@ -134,6 +135,55 @@ def set_group_weights(o, group_name, w, threshold=0.0):
         if x > threshold:
             vg.add([i], float(x), "REPLACE")
     return vg
+
+
+def define_regions(regions):
+    """按规则建立体区顶点组（覆盖层铺设范围、雕刻掩膜、权重白名单、减面保护等都用它）。regions（规格文件 regions）：
+    [{"name": 顶点组名, "object": 对象名, "all_of": [规则…], "any_of": [规则…], "none_of": [规则…]}]，三组规则分别按“全部满足”“满足其一”“都不满足”组合，
+    至少给出 all_of 或 any_of 之一。规则（世界坐标）：
+      {"box": [[xmin, ymin, zmin], [xmax, ymax, zmax]]}、{"sphere": {"center": […], "radius": r}}、
+      {"halfspace": {"point": […], "normal": […]}}（位于 normal 一侧）、{"bones": [骨名…], "min_weight": 0.5}（这些骨的权重和不小于给定值；对象须已绑定）、
+      {"group": 已有顶点组名}。
+    返回每个体区的顶点数；顶点数为 0 的体区使 ok 为假（规则写错或坐标系不对）。"""
+    need_bpy()
+
+    def test(o, V, rule):
+        if "box" in rule:
+            lo, hi = np.asarray(rule["box"][0], dtype=float), np.asarray(rule["box"][1], dtype=float)
+            return ((V >= lo) & (V <= hi)).all(axis=1)
+        if "sphere" in rule:
+            return np.linalg.norm(V - np.asarray(rule["sphere"]["center"], dtype=float), axis=1) <= float(rule["sphere"]["radius"])
+        if "halfspace" in rule:
+            return (V - np.asarray(rule["halfspace"]["point"], dtype=float)) @ np.asarray(rule["halfspace"]["normal"], dtype=float) >= 0.0
+        if "bones" in rule:
+            w = np.zeros(len(V))
+            for b in rule["bones"]:
+                w += group_weights(o, b)
+            return w >= float(rule.get("min_weight", 0.5))
+        if "group" in rule:
+            return group_weights(o, rule["group"]) > 0.5
+        raise ValueError("INPUT_ERROR: 未知的体区规则 %r" % sorted(rule))
+
+    out, ok = [], True
+    for r in regions:
+        o = obj(r["object"])
+        V = get_vertices(o, world=True)
+        if not r.get("all_of") and not r.get("any_of"):
+            raise ValueError("INPUT_ERROR: 体区 %r 须给出 all_of 或 any_of" % r.get("name"))
+        m = np.ones(len(V), dtype=bool)
+        for rule in r.get("all_of", []):
+            m &= test(o, V, rule)
+        if r.get("any_of"):
+            a = np.zeros(len(V), dtype=bool)
+            for rule in r["any_of"]:
+                a |= test(o, V, rule)
+            m &= a
+        for rule in r.get("none_of", []):
+            m &= ~test(o, V, rule)
+        set_group_weights(o, r["name"], m.astype(float))
+        out.append({"name": r["name"], "object": o.name, "vertices": int(m.sum()), "fraction": float(m.mean())})
+        ok = ok and bool(m.any())
+    return {"op": "build", "step": "define_regions", "regions": out, "ok": ok}
 
 
 def polygon_health(o, evaluated=False):

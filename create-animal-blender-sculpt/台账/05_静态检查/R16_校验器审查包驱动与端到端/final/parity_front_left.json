@@ -1,0 +1,50 @@
+{
+ "records": [
+  {
+   "checker_id": "PARITY.registration",
+   "status": "通过",
+   "measured": 0.9930076335877862,
+   "target": ">= 0.97（剪影交并比）",
+   "evidence": [],
+   "fail_code": null,
+   "hint": "",
+   "note": "不通过时核对两侧是否同一个 .glb、同一份对照参数、静止姿势",
+   "time": "2026-11-12T11:46:21Z"
+  },
+  {
+   "checker_id": "PARITY.delta_e_mean",
+   "status": "通过",
+   "measured": 2.2211778011073555,
+   "target": "<= 6",
+   "evidence": [],
+   "fail_code": null,
+   "hint": "",
+   "note": "",
+   "time": "2026-11-12T11:46:21Z"
+  },
+  {
+   "checker_id": "PARITY.delta_e_unit",
+   "status": "通过",
+   "measured": {
+    "0": 0.7431621437213214
+   },
+   "target": "各材质 <= 10",
+   "evidence": [],
+   "fail_code": null,
+   "hint": "",
+   "note": "",
+   "time": "2026-11-12T11:46:21Z"
+  },
+  {
+   "checker_id": "PARITY.dark_pixels",
+   "status": "通过",
+   "measured": 0.010319183005373092,
+   "target": "<= 0.05",
+   "evidence": [],
+   "fail_code": null,
+   "hint": "",
+   "note": "不达标时按 08 §6 排查环境、遮蔽与色调映射，不通过修改底色来凑一致",
+   "time": "2026-11-12T11:46:21Z"
+  }
+ ]
+}

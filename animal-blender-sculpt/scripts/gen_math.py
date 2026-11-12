@@ -271,7 +271,8 @@ def card_strip(root, direction, normal, length, width, segments=4, lift_deg=20.0
 # ---------------- 骨架 ----------------
 
 def hinge_axis(head, tail, bend_vec):
-    """铰链转轴 = 归一化（bend_vec × 骨轴）（07 §5.3 第 2 条）。bend_vec 与骨轴近乎平行时报错，不用相邻骨叉积代替。"""
+    """铰链转轴 = 归一化（bend_vec × 骨轴）（07 §5.3 第 2 条）。bend_vec 与骨轴近乎平行时报错，不用相邻骨叉积代替。
+    正负号约定：骨的局部 X 对齐此转轴，绕局部 X 的正向旋转使远端骨背离 bend_vec，屈曲（朝 bend_vec）为负向旋转；限位的换算见 limits_to_local。"""
     axis = np.asarray(tail, dtype=np.float64) - np.asarray(head, dtype=np.float64)
     L = np.linalg.norm(axis)
     if L < 1e-12:
@@ -284,6 +285,21 @@ def hinge_axis(head, tail, bend_vec):
     b /= np.linalg.norm(b)
     h = np.cross(b, axis)
     return h / np.linalg.norm(h), b
+
+
+def limits_to_local(limits):
+    """把规格里的限位换算成骨的局部欧拉角区间（度）。铰链骨可用 "flex": [min, max]（屈曲为正：远端骨朝 bend_vec 摆动）填写；
+    转轴 = bend_vec × 骨轴（07 §5.3）时，按右手定则屈曲是绕局部 X 的负向旋转，所以 flex [a, b] 换算为 x [−b, −a]。
+    已直接给出 x、y、z 的项原样保留；同时给出 flex 与 x 时报错。"""
+    out = {k: [float(v[0]), float(v[1])] for k, v in (limits or {}).items() if k in ("x", "y", "z")}
+    if limits and "flex" in limits:
+        if "x" in limits:
+            raise ValueError("INPUT_ERROR: 限位不能同时给出 flex 与 x")
+        a, b = float(limits["flex"][0]), float(limits["flex"][1])
+        if a > b:
+            raise ValueError("INPUT_ERROR: flex 区间须为 [min, max]")
+        out["x"] = [-b, -a]
+    return out
 
 
 def roll_from_bend(head, tail, bend_vec):
@@ -375,15 +391,16 @@ def quat_rotate(q, v):
 # ---------------- 步态 ----------------
 
 def gait_phase(t, period, phase_offset):
-    """归一化周期相位，范围 [0, 1)。"""
+    """某足在时刻 t 的归一化周期相位，范围 [0, 1)；相位 0 为该足触地时刻。phase_offset 为步态表中该足的落足相位（周期 = 1，
+    即该足在 t = phase_offset × period 时触地；07 §8.2）。"""
     if period <= 0:
         raise ValueError("INPUT_ERROR: period 须为正")
-    return ((t / period) + phase_offset) % 1.0
+    return ((t / period) - phase_offset) % 1.0
 
 
 def foot_trajectory(phase, duty, stride, lift, forward=(0.0, -1.0, 0.0), up=(0.0, 0.0, 1.0)):
-    """足端相对其中立触地点的位移。支撑相（phase < duty）：足相对身体匀速后移，高度为 0；
-    摆动相：前移并按正弦平方抬起，起止处竖直速度为 0。forward 为前进方向（缺省 −Y，与资产坐标约定一致）。
+    """足端相对其中立触地点的位移。stride 为步幅（一个周期内身体前进的距离 = 速度 × 周期）；
+    支撑相（phase < duty）：足相对身体匀速后移 duty × stride，高度为 0；摆动相：前移同样的距离并按正弦平方抬起，起止处竖直速度为 0。forward 为前进方向（缺省 −Y，与资产坐标约定一致）。
     根运动片段中身体前移由根骨承担，足在世界中的支撑相位置由调用方加上根位移后保持不动。"""
     if not (0.0 < duty < 1.0):
         raise ValueError("INPUT_ERROR: 占空比须在 (0, 1) 内")
@@ -392,15 +409,15 @@ def foot_trajectory(phase, duty, stride, lift, forward=(0.0, -1.0, 0.0), up=(0.0
     phase = float(phase) % 1.0
     if phase < duty:
         s = phase / duty
-        return (0.5 - s) * stride * f
+        return (0.5 - s) * duty * stride * f
     s = (phase - duty) / (1.0 - duty)
     smooth = s * s * (3.0 - 2.0 * s)
-    return (-0.5 + smooth) * stride * f + lift * math.sin(math.pi * s) ** 2 * u
+    return (-0.5 + smooth) * duty * stride * f + lift * math.sin(math.pi * s) ** 2 * u
 
 
 def stance_speed(stride, duty, period):
-    """支撑相足相对身体的速度 = 身体前进速度（07 §8.3A）：stride ÷ (duty × period)。"""
-    return stride / (duty * period)
+    """支撑相足相对身体的速度 = 身体前进速度（07 §8.3A）= 步幅 ÷ 周期（支撑相内足后移 duty × stride，历时 duty × period）。"""
+    return stride / period
 
 
 # ---------------- 交付级派生 ----------------
@@ -602,7 +619,7 @@ def station_graph(parts, joints=None, spacing_factor=1.5, mirror_axis=0, trim_fa
 
 def face_chart_labels(faces, W, chart_of_column, min_faces=8, smooth_iterations=2):
     """把每个面归到一个分片：面内各顶点的权重按分片求和后取最大者。faces：每个面的顶点索引列表；W：(N, B) 顶点权重；
-    chart_of_column：长度 B 的分片编号。随后做多数滤波去掉锯齿，并把面数少于 min_faces 的连通小块并入相邻面最多的分片。返回每个面的分片编号。"""
+    chart_of_column：长度 B 的分片编号。随后做多数滤波去掉锯齿，并把面数少于 min_faces 的连通小块、以及同一分片里除最大一块以外的其余连通块并入相邻面最多的分片（每个分片是一块连通的面）。返回每个面的分片编号。"""
     W = np.asarray(W, dtype=np.float64); cc = np.asarray(chart_of_column, dtype=np.int64)
     nc = int(cc.max()) + 1
     Wc = np.zeros((W.shape[0], nc))
@@ -627,7 +644,7 @@ def face_chart_labels(faces, W, chart_of_column, min_faces=8, smooth_iterations=
                 if k != lab[fi] and cnt[k] * 2 > len(ns) and cnt[lab[fi]] <= 1:
                     new[fi] = k
         lab = new
-    for _ in range(4):                                  # 小连通块并入邻居
+    for _ in range(6):                                  # 小连通块并入邻居；每个分片只留面数最多的一块
         seen = np.full(len(faces), -1, dtype=np.int64); comps = []
         for f0 in range(len(faces)):
             if seen[f0] >= 0:
@@ -641,8 +658,12 @@ def face_chart_labels(faces, W, chart_of_column, min_faces=8, smooth_iterations=
                         seen[y] = len(comps); stack.append(y)
             comps.append(comp)
         changed = False
+        biggest = {}
         for comp in comps:
-            if len(comp) < min_faces:
+            k = int(lab[comp[0]])
+            biggest[k] = max(biggest.get(k, 0), len(comp))
+        for comp in comps:
+            if len(comp) < min_faces or len(comp) < biggest[int(lab[comp[0]])]:
                 around = [lab[y] for x in comp for y in nb[x] if seen[y] != seen[comp[0]]]
                 if around:
                     lab[comp] = int(np.argmax(np.bincount(around, minlength=nc))); changed = True
@@ -800,6 +821,11 @@ def selfcheck():
     res["card_shape"] = bool(cv.shape == (10, 3) and len(cq) == 4 and abs(np.linalg.norm(cv[1] - cv[0]) - 0.02) < 1e-9 and cv[-1][2] > 0)
     hx, b, err = roll_from_bend([0, 0, 1], [0, 0, 0], [0, -1, 0.2])
     hx_m, _, _ = roll_from_bend([0, 0, 1], [0, 0, 0], [0, -1, 0.2])
+    hz, bz = hinge_axis([0, 0, 1], [0, 0, 0], [0, -1, 0])
+    ang = math.radians(-30.0)                                         # 屈曲 30° = 绕转轴 −30°
+    v = np.array([0.0, 0.0, -1.0])
+    vr = v * math.cos(ang) + np.cross(hz, v) * math.sin(ang) + hz * float(np.dot(hz, v)) * (1 - math.cos(ang))
+    res["flexion_is_negative_about_hinge_axis"] = bool(float(np.dot(vr, bz)) > 0.4 and limits_to_local({"flex": [-10, 140], "y": [-5, 5]}) == {"y": [-5.0, 5.0], "x": [-140.0, 10.0]})
     res["hinge_axis"] = bool(err < 1e-6 and abs(np.dot(hx, [0, 0, -1])) < 1e-9 and np.allclose(hx, hx_m))
     mid, end, cl = two_bone_ik([0, 0, 1], [0, -0.3, 0.2], 0.5, 0.5, [0, -1, 0])
     res["ik_lengths"] = bool(not cl and abs(np.linalg.norm(mid - [0, 0, 1]) - 0.5) < 1e-9 and abs(np.linalg.norm(end - mid) - 0.5) < 1e-9)
@@ -809,6 +835,8 @@ def selfcheck():
     res["gait_loop_continuous"] = bool(np.linalg.norm(a0 - a1) < 1e-4)
     zs = [foot_trajectory(p, 0.6, 0.4, 0.1)[2] for p in np.linspace(0, 0.6, 20, endpoint=False)]
     res["gait_stance_on_ground"] = bool(max(abs(z) for z in zs) < 1e-12 and abs(foot_trajectory(0.8, 0.6, 0.4, 0.1)[2] - 0.1) < 1e-9)
+    res["gait_phase_is_touchdown_time"] = bool(abs(gait_phase(6.0, 24.0, 0.25)) < 1e-12 and abs(gait_phase(0.0, 24.0, 0.25) - 0.75) < 1e-12)
+    res["gait_stance_travel_is_duty_times_stride"] = bool(abs(abs(a0[1] - foot_trajectory(0.6 - 1e-9, 0.6, 0.4, 0.1)[1]) - 0.6 * 0.4) < 1e-6 and abs(stance_speed(0.4, 0.6, 0.8) - 0.5) < 1e-12)
     ys = [foot_trajectory(p, 0.6, 0.4, 0.1)[1] for p in np.linspace(0, 0.6, 7, endpoint=False)]
     res["gait_stance_uniform"] = bool(np.allclose(np.diff(ys), np.diff(ys)[0]))
     W = np.array([[0.5, 0.3, 0.2], [0.0, 0.0, 1.0]])
@@ -834,6 +862,10 @@ def selfcheck():
     hp = hidden_side_path(cv, ce, m1, [[0, 0.55, 0], [0, 1.1, 0]], [0, 0, -1], boundary_vertices=sorted({v for e in be for v in e}))
     res["seam_charts_and_path"] = bool(len(be) == ns and set(fl.tolist()) == {0, 1} and len(hp["path"]) >= 5 and hp["mean_deviation"] < 0.1
                                        and cv[hp["path"][0]][1] < 0.62 and cv[hp["path"][-1]][1] > 1.05 and all(cv[v][2] < -0.09 for v in hp["path"]))
+    # 同一分片被别的分片隔成两块时，只留面数最多的一块：管子沿 Y 的权重为 片0 | 片1 | 片0（后一段较短），后一段应并入片 1
+    cw3 = np.stack([((cv[:, 1] < 0.45) | (cv[:, 1] > 0.85)).astype(float), ((cv[:, 1] >= 0.45) & (cv[:, 1] <= 0.85)).astype(float)], axis=1)
+    fl3 = face_chart_labels(cf, cw3, [0, 1], min_faces=2)
+    res["seam_chart_is_one_piece"] = bool(set(fl3.tolist()) == {0, 1} and len(chart_boundary_edges(cf, fl3)) == ns)
     tp, rp = polyline_project([[0.3, 0.5, 0.0]], [[0, 0, 0], [0, 1, 0]])
     res["polyline_project"] = bool(abs(tp[0] - 0.5) < 1e-12 and np.allclose(rp[0], [0.3, 0, 0]))
     lab = vertex_components(7, [[0, 1], [1, 2], [3, 4], [5, 6], [6, 5]])

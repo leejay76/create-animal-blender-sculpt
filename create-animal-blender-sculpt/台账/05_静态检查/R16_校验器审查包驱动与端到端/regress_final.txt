@@ -1,0 +1,18 @@
+2026-11-12T11:33:08Z
+skill 目录整体哈希（回归后）: 4bc078c234148adc0564bbf40eb21d922be033098f889e8ed2da10e27c1f9897
+t1_geometry.py exit=0 SUMMARY steps=26 pass=26 error=0 not_ok=0
+t2_rig_cover.py exit=0 SUMMARY steps=31 pass=31 error=0 not_ok=0
+t3_material_anim_export.py exit=0 SUMMARY steps=34 pass=34 error=0 not_ok=0
+t4_remaining.py exit=0 SUMMARY steps=16 pass=16 error=0 not_ok=0
+t5_fbx_import.py exit=0 SUMMARY steps=4 pass=4 error=0 not_ok=0
+t6_flow_retopo_seams.py exit=0 SUMMARY steps=15 pass=15 error=0 not_ok=0
+t7_rig_anim_checks.py exit=0 SUMMARY steps=11 pass=11 error=0 not_ok=0
+t8_parity_report_review.py exit=0 SUMMARY steps=4 pass=4 error=0 not_ok=0
+t9_pipeline_e2e.py exit=0 SUMMARY steps=12 pass=12 error=0 not_ok=0
+test_preview_real.js:
+{"errors":[],"title":"test_quad","msg":"已显示交付级 L1（内嵌 L1）","state":{"level":"L1","tris":7088,"meshes":3,"bones":28,"clips":2,"parts":2},"partCount":"2 个部件","clips":["walk（0.83 s）","look_l（0.80 s）"],"labels":["主体皮肤","尾羽"],"playing":true,"stateAfter":{"level":"L1","tris":7088,"meshes":3,"bones":28,"clips":2,"parts":2}}
+
+parity_capture.js:
+{"files":["<暂存目录>/bt/parity/parity_front_left_viewer.png","<暂存目录>/bt/parity/parity_back_right_viewer.png"],"errors":[],"state":{"level":"L1","tris":7088,"meshes":3,"bones":28,"clips":2,"parts":2}}
+
+ALLDONE

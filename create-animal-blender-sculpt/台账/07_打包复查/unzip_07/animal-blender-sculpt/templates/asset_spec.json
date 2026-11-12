@@ -1,0 +1,248 @@
+{
+ "_说明": [
+  "资产规格文件模板：每个资产复制一份并填写；该资产的一切具体数值只写在这里，不写进 skill 的任何文件。",
+  "值为 null、空数组或空对象的项由资产填写；以“_”开头的键是填写说明，脚本忽略。",
+  "scripts/contract.py init 读取 asset、reference_views、threshold_overrides、reliability_tiers、free_choices；scripts/bl_checks.py 读取 body_object 及其后的检查输入；生成类脚本读取 blockout、parts、topology、fusion、sculpt_ops、coverings、rig、animations、material_units、lighting、lod。",
+  "门限覆盖只许收紧（09 §4.3）；config/defaults.json 中 ov 为 false 的项不得覆盖。",
+  "metrology 与 reliability_tiers 两段即 09 §10.5 规定须由资产填写的项。"
+ ],
+ "asset": null,
+ "_asset": "资产名：小写字母、数字、下划线；同时是交付文件名前缀",
+ "target": {
+  "usage": null,
+  "_usage": "资产在游戏中的用途（主要角色、坐骑、环境生物、群体成员等）",
+  "platforms": [],
+  "engines": [],
+  "view_distance_note": null,
+  "budget_overrides": {},
+  "_budget_overrides": "覆盖 config/defaults.json 的 delivery 段中 ov 为 true 的预算项，并写明理由",
+  "levels": [],
+  "_levels": "要交付的交付级，如 [\"L0\",\"L1\",\"L2\",\"L3\"]；留空为四级全做",
+  "fbx_levels": [],
+  "_fbx_levels": "另需导出 fbx 的交付级；留空为 [\"L1\"]"
+ },
+ "diagnosis": {
+  "taxon_group": null,
+  "species": null,
+  "near_species_distinctions": [],
+  "_near_species_distinctions": "不少于 3 条区分近缘种的特征（01 §1.2），每条可量化或可数",
+  "age_sex_season": null,
+  "neutral_pose": null,
+  "reference_pose": null,
+  "transient_state": null,
+  "style_tier": null,
+  "rig_template": null,
+  "_rig_template": "templates/rig_templates.json 中的模板 ID；合成怪兽写来源体制列表与挂接骨"
+ },
+ "reference_views": [
+  {
+   "id": null,
+   "file": null,
+   "role": null,
+   "source": "用户提供",
+   "generated": false,
+   "holdout_rule": "",
+   "_role": "建造 / 留出 / 仅局部 / 待裁定（09 §3.1）",
+   "reliability": null,
+   "_reliability": "A / B / C（03 §5）",
+   "prior_az_el": null,
+   "prior_confidence": null
+  }
+ ],
+ "metrology": {
+  "feature_size_L": {
+   "value": null,
+   "basis": null
+  },
+  "_feature_size_L": "特征尺寸 L 及推定依据（09 §1.1）；与体长 L 的关系写明",
+  "body_length_L": {
+   "value": null,
+   "basis": null
+  },
+  "mask_source": null,
+  "foreground_definition": null,
+  "front_back_features": [],
+  "pose_insensitive_trunk_region": null,
+  "symmetry": {
+   "axis": null,
+   "mode": null,
+   "basis": null
+  },
+  "holdout_selection_rule": null
+ },
+ "reliability_tiers": {},
+ "_reliability_tiers": "参考可靠度分级、精度等级与对应门限（建造前登记，09 §4.2）",
+ "threshold_overrides": {},
+ "free_choices": {},
+ "_free_choices": "每项写 {value, reason}（09 §4.1）",
+ "global_control": {
+  "base_module": null,
+  "proportions": [],
+  "landmarks": [],
+  "body_regions": [],
+  "asymmetry_list": [],
+  "silhouette_anchors": []
+ },
+ "parts_tree": [],
+ "_parts_tree": "部件层级树条目：{id, name_zh, level（层级 L0–L5 或 S）, parent, attach_rule, deform_class, implementation, material_group, visibility（可见 / 部分可见（推断）/ 推断）, evidence_level（直接测量 / 同图类比 / 规律推断 / 先验缺省）, evidence_view}",
+ "inference_list": [],
+ "reference_error_fixes": [],
+ "deviation_list": [],
+ "decision_log_file": null,
+ "material_units": [],
+ "_material_units": "材质单元清单：每项为细则 08 §5.9 的机器可读材质规格（unit_id、role、color.final_hex、material.* 等），由 scripts/bl_materials.py 的 build_material 读取；MSS 全文按 03 §6.1；带花纹的单元另含 pattern 段（base 与 layers，格式见 scripts/pattern_synth.py 文件头；占比 coverage 与尺度 feature_size 为参考图实测值）与可选的 view_color_shift（结构色的各视角颜色）；一个对象上分区赋材质时写 face_groups：{对象名: 体区顶点组名}，只把该顶点组内的面赋为本单元",
+ "color_roles": {},
+ "_color_roles": "每个颜色的角色与先验（08 §3），线性 RGB",
+ "body_object": null,
+ "regions": [],
+ "_regions": "体区顶点组（scripts/bl_util.py 的 define_regions）：[{\"name\": 顶点组名, \"object\": 对象名, \"all_of\": [规则…], \"any_of\": [规则…], \"none_of\": [规则…]}]；规则（世界坐标）取 {\"box\": [[最小角], [最大角]]}、{\"sphere\": {\"center\": […], \"radius\": r}}、{\"halfspace\": {\"point\": […], \"normal\": […]}}（位于法向一侧）、{\"bones\": [骨名…], \"min_weight\": 权重下限}、{\"group\": 已有顶点组名}。供覆盖层铺设范围、材质分区、权重白名单、软组织接触区使用",
+ "uv": {
+  "split_at": [],
+  "_split_at": "按骨架标 UV 缝线时另开分片的骨：[DEF 骨名…]（封闭末端纹素密度偏低时填，如头骨、颈骨；scripts/bl_materials.py 的 seams_from_rig）"
+ },
+ "registered_opening_loops": 0,
+ "_registered_opening_loops": "登记的自然开口边界环数（口、鼻、泄殖孔等确需开口处）",
+ "blockout": [],
+ "_blockout": "scripts/bl_blockout.py 的输入：[{\"id\": 部件 ID, \"stations\": [{\"center\": [x,y,z], \"half_width\", \"half_height\", \"eps\", \"offset\": [侧向, 背腹向]}], \"segments\", \"mirror\", \"up_hint\"}]；站位取自比例测量与基准模数，每个部件不少于 3 个站位",
+ "parts": [],
+ "_parts": "scripts/bl_parts.py 的输入：专用部件 [{\"id\", \"kind\": \"eye|eyelids|leaf|membrane|feather_fan|teeth|cavity\", \"frame\": {\"origin\", \"y\", \"z\"}, …}]；各类部件的参数与 scripts/gen_parts.py 对应函数的参数同名（眼：radius、iris_radius、cornea_radius、pupil_w、pupil_h、pupil_eps；眼睑：thickness、half_width_deg、open_upper_deg、open_lower_deg、outer_deg；叶状薄壳：length、width_profile、thickness_root、thickness_tip、cup、curl；薄膜：edge_a、edge_b、sag、slack；羽扇：feather、roots、dir_first、dir_last、normal；齿列：arch_width、arch_depth、formula、upper；开口：skin、stations）",
+ "topology": {
+  "joints": [],
+  "pole_zones": [],
+  "joint_loop_offsets": {}
+ },
+ "_topology": "scripts/bl_parts.py 的拓扑输入：joints [{\"name\", \"center\", \"axis\", \"half_width\", \"radius\"}]（radius 为该关节处肢体的包围半径，只统计与补加此半径内的环线，避免波及相邻肢体）；pole_zones [{\"name\", \"center\", \"radius\"}]（关节、口角、眼周等主变形区）；joint_loop_offsets {关节名: [沿骨轴的偏移…]}（需要补加环线处）",
+ "fusion": {
+  "parts": [],
+  "voxel_size": null,
+  "band_centers": [],
+  "band_radius": null,
+  "band_iterations": null,
+  "retopo_target_faces": null,
+  "multires_levels": null
+ },
+ "_fusion": "scripts/bl_fusion.py 的输入：参与融合的 BODY_ 制作单元、体素尺寸（由最小特征尺寸决定）、交界带、重拓扑目标面数（由面数预算决定；retopo_from_stations 另读 blockout 与 topology.joints，blockout 第一项须为躯干）、多级细分级别（由最小细节尺寸决定，写入后不得下调）",
+ "sculpt_ops": [],
+ "_sculpt_ops": "scripts/bl_sculpt.py 的输入：[{\"id\", \"target\": 对象名, \"type\": \"landmark|polyline|noise|smooth\", \"mask_group\", …}]，各类型的参数见该脚本；按执行顺序排列，可重放",
+ "coverings": {
+  "direction_guides": {},
+  "layers": [],
+  "cards_textures": []
+ },
+ "_coverings": "scripts/bl_coverings.py 的输入：direction_guides {宿主对象名: [{\"point\", \"dir\"}]}（每个宿主不少于 3 个导向）；layers [{\"id\", \"host\", \"region_group\", \"max_root_dist\"（权重转移时单元根点到宿主表面的最大允许距离，缺省按配置）, \"kind\": \"units|cards\", \"template\", \"spacing\", \"scale\", \"scale_gradient\", \"lift_deg\", \"embed\", \"jitter_deg\", \"seed\", \"length\", \"width\", \"segments\", \"droop\", \"taper\"}]；kind 为 \"strands\" 的层由 scripts/bl_groom.py 生成离线版毛发曲线（另有 length、gravity_weight、clump_size、clump_strength、curl_amp、curl_turns、noise、length_jitter）；cards_textures [{\"id\", \"width\", \"height\", \"strand_count\", \"root_width_px\", \"tip_width_px\", \"band_hex\", \"band_stops\", \"seed\"}] 为毛发卡片贴图的合成参数",
+ "lod": {
+  "protect_group": null,
+  "remove_bones": {
+   "L2": [],
+   "L3": []
+  }
+ },
+ "_lod": "scripts/bl_lod.py 的输入：减面保护顶点组（关节环线、眼口环线、剪影关键边）；各低交付级删减的末端骨与次级骨链",
+ "intersection_pairs": [],
+ "_intersection_pairs": "[{\"a\": [对象名, 顶点组名或 null], \"b\": [对象名, 顶点组名或 null], \"exclude_a\": [登记的根部焊接区顶点索引], \"exclude_b\": [...]}]；只列不应相交的区域对，有意嵌入的根部焊接区用 exclude 剔除（02 §7.5）",
+ "anchors": [],
+ "_anchors": "[{\"id\": 锚点 ID, \"host\": 宿主对象名, \"point\": [x, y, z], \"kind\": 锚点类型（02 §4.4）}]：角、爪、牙、喙鞘、膜、覆盖层根部等附件根部的基准点（世界坐标）",
+ "anchor_delta_max": {},
+ "material_groups": {},
+ "_material_groups": "{材质组名（等于材质名）: [使用它的对象名]}，用于材质组隔离检查",
+ "metal_materials": [],
+ "data_images": [],
+ "_data_images": "须为 Non-Color 的数据贴图名",
+ "texture_lineage": {},
+ "_texture_lineage": "{图像名: {\"chain\": \"procedural\"（程序化生成）/ \"script\"（按测得的统计值由脚本生成）/ \"self_bake\"（模型自身烘焙）, \"inputs\": [输入文件路径]}}；任何输入不得是参考图或其派生图",
+ "rig": {
+  "needed": null,
+  "reason": null,
+  "bind_pose": null,
+  "segment_counts": {},
+  "joint_centers": {},
+  "bend_vectors": {},
+  "limits": {},
+  "_limits": "{关节: {min, max, source}}；source 为实测、文献（含出处）或“推断”",
+  "root_motion": null,
+  "driven_properties": [],
+  "weight_whitelist": {},
+  "rigid_objects": [],
+  "_rigid_objects": "刚性件绑单骨：[{\"object\": 对象名, \"bone\": DEF 骨名}]（scripts/bl_rig.py 的 bind_rigid）",
+  "tip_bones": [],
+  "_tip_bones": "R1 骨在体内校验中免检骨尾的末端骨（骨尾落在体表或体外属正常的骨，如趾端、尾端、耳尖的骨）",
+  "centered_joints": [],
+  "_centered_joints": "R1 关节居中校验的关节：[骨名…]（以骨头位置为关节点）；四肢长骨的关节填入，偏心的关节（如肩胛、髋）不填并在决策日志写明",
+  "limb_ratios": [],
+  "_limb_ratios": "R1 骨长比校验：[{\"name\", \"a\": [骨…], \"b\": [骨…], \"measured\": 图测比值（a 链长 ÷ b 链长）}]",
+  "soft_contact_regions": [],
+  "_soft_contact_regions": "登记的软组织接触区（07 §6.9 的名单）：[体区顶点组名…]，由 regions 定义；只登记运动中皮褶正常相贴的部位（如腋下、腹股沟、颈褶），每项在决策日志写明依据。A1 自穿插校验不计这些区内的重叠，但逐帧列入报告项并须看图确认没有穿入",
+  "secondary_motion": {
+   "method": null,
+   "_method": "engine_spring_bones / baked_simulation（07 §6.7）",
+   "items": [],
+   "engine_config_note": null,
+   "_items": "[{\"chain\": [骨名，由根到梢], \"stiffness\", \"damping\", \"gravity_scale\", \"substeps\", \"limit_deg\", \"collision\": []}]（scripts/bl_secondary.py、scripts/spring_sim.py）"
+  },
+  "def_bones_per_level": {
+   "L0": null,
+   "L1": null,
+   "L2": null,
+   "L3": null
+  },
+  "calibration": null,
+  "_calibration": "参考视频标定来源；没有则写“未标定”（07 §5.7）",
+  "bones": [],
+  "_bones": "scripts/bl_rig.py 的输入：[{\"name\"（带 DEF-、CTRL-、MCH- 前缀）, \"head\", \"tail\", \"parent\", \"deform\", \"connect\", \"joint\": \"hinge|ball|chain|rigid\", \"bend_vec\"（铰链骨必填：屈曲时远端骨的摆动方向）, \"limits\": {\"flex\": [min, max]（铰链骨，屈曲为正）或 \"x\": [min, max], \"y\", \"z\"}（度；局部 X 为转轴 bend_vec × 骨轴，屈曲是绕局部 X 的负向旋转）}]",
+  "stress_poses": [],
+  "_stress_poses": "压力姿势集（07 §6.9）：[{\"name\", \"pose\": {骨名: [rx, ry, rz]}}]，由 bl_rig.key_stress_poses 逐帧施加",
+  "legs": [],
+  "_legs": "三段腿（scripts/bl_rig_ext.py）：[{\"thigh\", \"shin\", \"distal\", \"bend_dir\", \"root_bone\"}]",
+  "twist": [],
+  "_twist": "扭转骨：[{\"bone\", \"segments\", \"source_bone\"}]",
+  "correctives": [],
+  "_correctives": "修正形态键：[{\"object\", \"key\", \"displacement\": {\"center\", \"radius\", \"amount\", \"mask_group\"}, \"bone\", \"axis\", \"angle_deg\"}]",
+  "fans": [],
+  "_fans": "扇形骨：[{\"parent_bone\", \"roots\", \"tips\", \"name_stem\", \"side_suffix\"}]"
+ },
+ "animations": [
+  {
+   "clip": null,
+   "_clip": "命名规则见 references/deliverables.md",
+   "action_type": null,
+   "fps": null,
+   "cycle_frames": null,
+   "speed": null,
+   "loop": null,
+   "root_motion": null,
+   "gait": null,
+   "phase_table": null,
+   "duty_factor": null,
+   "foot_lift_height": null,
+   "reference_video": null,
+   "levels": [],
+   "locomotion": null,
+   "_locomotion": "移动循环（scripts/bl_anim.py）：{\"stride\"（步幅 = 速度 × 周期，即一个周期内身体前进的距离；支撑相内足相对身体后移 duty × stride）, \"lift\", \"duty\", \"feet\": [{\"ik_bone\", \"def_bone\"（足端 DEF 骨，骨尾为足端；A1 校验器读取）, \"rest_height\"（足端骨尾在支撑相离地的高度，缺省 0）, \"phase\"}], \"forward\", \"root_bone\", \"body_bob\": {\"bone\", \"amplitude\", \"cycles_per_stride\"}}",
+   "poses": null,
+   "_poses": "非移动动作的关键姿势：[{\"frame\", \"pose\": {骨名: [rx, ry, rz]}}]",
+   "ground_z": null,
+   "head_bone": null,
+   "chest_bone": null,
+   "_ground_z": "A1 校验用：ground_z 为地面高度（缺省 0）；head_bone 与 chest_bone 为头部稳定报告项所用的两根 DEF 骨（不填则不报告）"
+  }
+ ],
+ "plugins": [],
+ "_plugins": "[{name, version, source, license, purpose}]",
+ "environment": {
+  "blender_version": null,
+  "render_devices": null,
+  "target_engine_versions": {}
+ },
+ "preview": {
+  "parts_table_file": null,
+  "params_table_file": null,
+  "env_file": null
+ },
+ "_anchor_delta_max": "{锚点 ID: δ_max}：由根部半径与深植量给出（02 §9.1、02 附录 A）",
+ "_metal_materials": "金属度为 1 的材质名（只限穿戴物金属件与设定为金属质的非生物部件）",
+ "_body_object": "融合后的主体皮肤对象名（以 BODY_ 为前缀）",
+ "lighting": {
+  "per_view": {}
+ },
+ "_lighting": "比较光照求解结果（scripts/bl_light.py solve_view 的输出，按视图 ID 记录）；相机变动后重新求解"
+}
