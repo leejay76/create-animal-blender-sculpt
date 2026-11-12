@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """bl_fusion.py —— 阶段 S4F 融合与焊接：把有机肌肉体积的制作单元融合为单一皮肤流形，并做四边形重拓扑与细节回贴（依赖 bpy）。
 
-流程（细则 02 §7.6、§15）：fuse 合并副本、体素重网格并清理退化面（clean_mesh）→ smooth_band 在登记的交界带内做不缩体积的平滑 → retopo_quads 四边形重网格（算子未完成、四边面占比不足或不闭合时 ok 为假）
+流程（细则 02 §7.6、§15）：fuse 合并副本、体素重网格并清理退化面（clean_mesh）→ smooth_band 在登记的交界带内做不缩体积的平滑 → retopo_quads 四边形重网格（算子未完成、四边面占比不足或不闭合时 ok 为假；布线不顺肢体走向），
+或 retopo_from_stations 由体块站位生成环线垂直于肢体轴线的全四边形网格（主体皮肤优先用它）
 → shrinkwrap_to 把重拓扑网格贴回融合高模 → add_multires 建立雕刻用的多级细分。每一步返回操作记录；水密性按多边形的边统计（bl_util.polygon_health）。
 体素尺寸、目标面数、细分级别来自规格文件（由最小特征尺寸与面数预算推出），本脚本不设资产数值，也不提供比规格更粗的缺省。
 刚性角质件、薄壳张力膜、簇状与样条构件不参与融合（细则 02 §4.4），不要传入。原制作单元保留不动，融合在其副本上进行。
@@ -10,7 +11,8 @@
   import bl_fusion as bf
   bf.fuse(["BODY_head", "BODY_neck", …], "BODY_skin_high", voxel_size=规格值)
   bf.smooth_band("BODY_skin_high", centers=[…], radius=…, iterations=…)
-  bf.retopo_quads("BODY_skin_high", "BODY_skin", target_faces=规格值)
+  bf.retopo_from_stations(spec["blockout"], "BODY_skin_high", "BODY_skin", target_faces=规格值, joints=spec["topology"]["joints"])
+  bf.retopo_quads("BODY_skin_high", "BODY_skin", target_faces=规格值)      # 没有站位的形体（如独立的硬表面件）
   bf.shrinkwrap_to("BODY_skin", "BODY_skin_high"); bf.add_multires("BODY_skin", levels=规格值)
 """
 import numpy as np
@@ -114,6 +116,110 @@ def retopo_quads(high_name, out_name, target_faces, use_symmetry=True, collectio
     if not ok:
         rec["note"] = "重网格未完成或结果不是封闭四边形网格：输入须为流形且法向一致（先对高模运行 clean_mesh 并确认水密），再重做"
     return rec
+
+
+def _wrap_and_fix(o, hi, rounds=3):
+    """贴到高模表面；若投影把相邻顶点压到同一点（出现退化面或重合顶点），把这些顶点移到其邻点的平均位置后重新贴合。返回最后的健康检查。"""
+    h = None
+    for _ in range(rounds + 1):
+        mod = o.modifiers.new("fit_shrinkwrap", "SHRINKWRAP")
+        mod.target = hi
+        mod.wrap_method = "NEAREST_SURFACEPOINT"
+        bu.apply_modifier(o, mod.name)
+        h = bu.polygon_health(o)
+        if h["degenerate_faces"] == 0 and h["duplicate_vertices"] == 0:
+            break
+        V = bu.get_vertices(o)
+        F = bu.get_triangles(o)
+        area = np.linalg.norm(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]), axis=1)
+        bad = np.unique(F[area < 1e-12 * max(float(area.max()), 1e-30) + 1e-18])
+        if len(bad) == 0:
+            break
+        nb = {}
+        for e in o.data.edges:
+            a, b = e.vertices
+            nb.setdefault(a, []).append(b); nb.setdefault(b, []).append(a)
+        out = V.copy()
+        for v in bad:
+            out[v] = V[nb[int(v)]].mean(axis=0)
+        bu.set_vertices(o, out)
+    return h
+
+
+def retopo_from_stations(blockout, high_name, out_name, target_faces, joints=None, collection="FUSED", mirror_axis=0):
+    """顺肢体走向的重拓扑：由体块站位建“骨架图”（gen_math.station_graph），用 Skin 修改器沿每段中心线生成横截面环，
+    细分成全四边形网格后贴到融合高模上。环线垂直于各部件的中心线（躯干、颈、四肢、尾各自成管），
+    joints（[{"name","center","half_width"}]，同规格文件 topology.joints）处保证有环线。极点集中在肢根、颈根、尾根的分叉处。
+    blockout：规格文件 blockout 段，第一项须为躯干。target_faces：面数上限（面数预算），细分级别取不超过上限的最大值。
+    Skin 修改器对站位间距与半径敏感：本函数依次试几组（间距系数、半径系数），取第一组全程无退化面、无重合顶点、封闭且流形的结果，
+    试过的组合写入记录；全部不成立时 ok 为假。结果仍须经 bl_parts.topology_report 与 RP 审查；眼周、口周的环线不在本函数内。"""
+    bu.need_bpy()
+    if not target_faces or target_faces <= 0:
+        raise ValueError("INPUT_ERROR: 须给出正的 target_faces（由面数预算决定）")
+    hi = bu.obj(high_name)
+    tried, best = [], None
+    for spacing, scale in ((1.25, 0.9), (1.0, 0.9), (1.25, 0.75), (1.0, 0.75), (1.5, 0.9), (1.5, 0.75)):
+        sg = gm.station_graph(blockout, joints, spacing_factor=spacing, mirror_axis=mirror_axis)
+        Vg, Rg, Eg = sg["vertices"], sg["radii"], sg["edges"]
+        old = bpy.data.objects.get(out_name)
+        if old is not None:
+            bpy.data.objects.remove(old, do_unlink=True)
+        me = bpy.data.meshes.new(out_name)
+        me.from_pydata([tuple(v) for v in Vg], [tuple(int(x) for x in e) for e in Eg], [])
+        me.update()
+        o = bpy.data.objects.new(out_name, me)
+        bu.collection(collection).objects.link(o)
+        bu.activate(o)
+        mod = o.modifiers.new("flow_skin", "SKIN")
+        sv = me.skin_vertices[0].data
+        for i, r in enumerate(Rg):
+            sv[i].radius = (float(r) * scale, float(r) * scale)
+            sv[i].use_root = (i == int(sg["root"]))
+        mod.use_x_symmetry = (mirror_axis == 0)
+        mod.use_smooth_shade = True
+        bu.apply_modifier(o, mod.name)
+        clean_mesh(o)
+        h = bu.polygon_health(o)
+        rec = {"spacing_factor": spacing, "radius_scale": scale, "graph_vertices": int(len(Vg)), "base_faces": len(o.data.polygons)}
+        good = h["watertight"] and h["components"] == 1
+        levels = 0
+        while good and len(o.data.polygons) * 4 <= int(target_faces):
+            sub = o.modifiers.new("flow_subdiv", "SUBSURF")
+            sub.levels = 1
+            bu.apply_modifier(o, sub.name)
+            levels += 1
+            h = _wrap_and_fix(o, hi)
+            good = h["watertight"] and h["components"] == 1
+        rec.update({"levels": levels, "faces": len(o.data.polygons), "clean": bool(good)})
+        tried.append(rec)
+        if good and levels >= 1:
+            best = (rec, sg, h)
+            break
+    if best is None:
+        note = ("面数上限不足以细分一级（基础网格细分一级后才是全四边形）：提高面数预算" if any(t["clean"] and t["levels"] == 0 for t in tried)
+                else "各组间距与半径都得不到封闭流形的结果：检查站位（相邻部件端部须相互重叠、半径为正、中心线不自交）后重做")
+        return {"op": "fit", "step": "retopo_from_stations", "object": out_name, "tried": tried, "ok": False, "note": note}
+    rec, sg, h = best
+    o = bu.obj(out_name)
+    me = o.data
+    quads = sum(1 for p in me.polygons if len(p.vertices) == 4)
+    # 贴合误差：高模顶点到低模表面的距离（低模顶点都在高模表面上，反方向才反映没有覆盖到的形体）
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    Vl = bu.get_vertices(o, world=True)
+    tree = BVHTree.FromPolygons([Vector(v) for v in Vl], [tuple(p.vertices) for p in me.polygons])
+    Vh = bu.get_vertices(hi, world=True)
+    step = max(1, len(Vh) // 20000)
+    d = np.array([tree.find_nearest(Vector(v))[3] for v in Vh[::step]])
+    size = float(np.linalg.norm(Vh.max(axis=0) - Vh.min(axis=0)))
+    V2 = Vl.copy(); V2[:, mirror_axis] *= -1.0
+    return {"op": "fit", "step": "retopo_from_stations", "object": o.name, "target": hi.name, "faces": len(me.polygons), "target_faces": int(target_faces),
+            "quad_ratio": quads / max(len(me.polygons), 1), "levels": rec["levels"], "spacing_factor": rec["spacing_factor"], "radius_scale": rec["radius_scale"],
+            "health": h, "fit_error_mean_rel": float(d.mean() / size), "fit_error_p99_rel": float(np.percentile(d, 99) / size), "fit_error_max_rel": float(d.max() / size),
+            "mirror_error_rel": float(mm.mirror_pair_error(Vl, mirror_axis) / size),
+            "joint_vertices": {k: [float(x) for x in sg["vertices"][v]] for k, v in sg["joint_vertices"].items()}, "tried": tried,
+            "note": "fit_error 是高模到低模的距离与包围盒对角线之比：低模面数有限，细小突起（耳、趾等未列入站位的形体）不会被覆盖，须加站位或在多级细分上回贴",
+            "ok": bool(quads == len(me.polygons) and len(me.polygons) <= int(target_faces))}
 
 
 def shrinkwrap_to(low_name, high_name, apply=True):

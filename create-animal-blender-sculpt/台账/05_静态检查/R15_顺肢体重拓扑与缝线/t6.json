@@ -1,0 +1,409 @@
+{
+ "blender": "5.3.0",
+ "steps": 15,
+ "pass": 15,
+ "error": 0,
+ "not_ok": 0,
+ "results": [
+  {
+   "step": "fusion.retopo_from_stations",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "fit",
+    "step": "retopo_from_stations",
+    "object": "BODY_skin_flow",
+    "target": "BODY_skin_high",
+    "faces": 4840,
+    "target_faces": 6000,
+    "quad_ratio": 1.0,
+    "levels": 2,
+    "spacing_factor": 1.25,
+    "radius_scale": 0.9,
+    "health": {
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "inconsistent_edges": 0,
+     "degenerate_faces": 0,
+     "duplicate_vertices": 0,
+     "components": 1,
+     "signed_volume": 0.091647237653098,
+     "watertight": true,
+     "ngons": 0
+    },
+    "fit_error_mean_rel": 0.0012150835549847687,
+    "fit_error_p99_rel": 0.007814878978286798,
+    "fit_error_max_rel": 0.018245568727111805,
+    "mirror_error_rel": 0.015011281519117771,
+    "joint_vertices": {
+     "neck_mid": [
+      0.0,
+      -0.5199999999998978,
+      0.7799999999999149
+     ],
+     "stifle_l": [
+      0.11,
+      0.2600000000000606,
+      0.4000000000002021
+     ],
+     "hock_l": [
+      0.11,
+      0.3599999999999927,
+      0.21999999999995148
+     ],
+     "stifle_r": [
+      -0.11,
+      0.2600000000000606,
+      0.4000000000002021
+     ],
+     "hock_r": [
+      -0.11,
+      0.3599999999999927,
+      0.21999999999995148
+     ],
+     "elbow_l": [
+      0.11,
+      -0.2800000000000416,
+      0.4000000000004157
+     ],
+     "carpus_l": [
+      0.11,
+      -0.3,
+      0.1999999999998356
+     ],
+     "elbow_r": [
+      -0.11,
+      -0.2800000000000416,
+      0.4000000000004157
+     ],
+     "carpus_r": [
+      -0.11,
+      -0.3,
+      0.1999999999998356
+     ]
+    },
+    "tried": [
+     {
+      "spacing_factor": 1.25,
+      "radius_scale": 0.9,
+      "graph_vertices": 76,
+      "base_faces": 305,
+      "levels": 2,
+      "faces": 4840,
+      "clean": true
+     }
+    ],
+    "note": "fit_error 是高模到低模的距离与包围盒对角线之比：低模面数有限，细小突起（耳、趾等未列入站位的形体）不会被覆盖，须加站位或在多级细分上回贴",
+    "ok": true
+   }
+  },
+  {
+   "step": "fusion.retopo_from_stations(budget too small -> must report failure)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "reported_not_ok": true,
+    "note": "面数上限不足以细分一级（基础网格细分一级后才是全四边形）：提高面数预算",
+    "ok": true
+   }
+  },
+  {
+   "step": "checks.watertight(flow retopo)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "checker_id": "SEAM.watertight",
+    "status": "通过",
+    "measured": {
+     "boundary_edges": 0,
+     "nonmanifold_edges": 0,
+     "inconsistent_edges": 0,
+     "degenerate_faces": 0,
+     "duplicate_vertices": 0,
+     "components": 1,
+     "signed_volume": 0.091647237653098,
+     "watertight": true,
+     "ngons": 0
+    },
+    "target": "单一连通分量、无边界边（登记开口除外）、无非流形",
+    "evidence": [],
+    "fail_code": null,
+    "hint": "",
+    "note": "",
+    "time": "2026-11-12T06:02:52Z"
+   }
+  },
+  {
+   "step": "parts.topology_report on flow retopo: every joint band aligned with >= 3 rings",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "rings": {
+     "stifle_l": 6,
+     "hock_l": 7,
+     "elbow_l": 8,
+     "carpus_l": 8,
+     "stifle_r": 6,
+     "hock_r": 7,
+     "elbow_r": 8,
+     "carpus_r": 8,
+     "neck_mid": 8
+    },
+    "alignment": {
+     "stifle_l": 0.891,
+     "hock_l": 0.8,
+     "elbow_l": 1.0,
+     "carpus_l": 1.0,
+     "stifle_r": 0.898,
+     "hock_r": 0.803,
+     "elbow_r": 1.0,
+     "carpus_r": 1.0,
+     "neck_mid": 1.0
+    },
+    "aligned_all": true,
+    "rings_min": 6,
+    "pole_count": 56,
+    "ok": true
+   }
+  },
+  {
+   "step": "reference: same report on QuadriFlow retopo (BODY_skin from t1)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "quadriflow_aligned": {
+     "stifle_l": false,
+     "hock_l": true,
+     "elbow_l": true,
+     "carpus_l": true,
+     "stifle_r": false,
+     "hock_r": true,
+     "elbow_r": true,
+     "carpus_r": true,
+     "neck_mid": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "step": "volume low vs high",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "signed_volume": 0.091647237653098,
+    "high_volume": 0.09455727765039292,
+    "ok": true
+   }
+  },
+  {
+   "step": "rig.bind_auto_weights(flow)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "build",
+    "step": "auto_weights",
+    "meshes": [
+     "BODY_skin_flow"
+    ],
+    "operator_result": [
+     "FINISHED"
+    ],
+    "meshes_without_groups": [],
+    "ok": true,
+    "note": "热扩散失败（网格不封闭或有内部面）时该网格没有权重组：先修网格健康再重做"
+   }
+  },
+  {
+   "step": "rig.cleanup_weights(flow)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "repair",
+    "step": "cleanup_weights",
+    "object": "BODY_skin_flow",
+    "bones": 20,
+    "crosstalk_entries_zeroed": 0,
+    "unweighted_vertices": 0,
+    "ok": true
+   }
+  },
+  {
+   "step": "materials auto charts from rig",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "charts": {
+     "DEF-root": [
+      "DEF-root",
+      "DEF-tail_01",
+      "DEF-tail_02",
+      "DEF-tail_03"
+     ],
+     "DEF-spine_01": [
+      "DEF-spine_01",
+      "DEF-spine_02",
+      "DEF-neck",
+      "DEF-head"
+     ],
+     "DEF-thigh.L": [
+      "DEF-thigh.L",
+      "DEF-shin.L",
+      "DEF-metatarsus.L"
+     ],
+     "DEF-thigh.R": [
+      "DEF-thigh.R",
+      "DEF-shin.R",
+      "DEF-metatarsus.R"
+     ],
+     "DEF-upperarm.L": [
+      "DEF-upperarm.L",
+      "DEF-forearm.L",
+      "DEF-metacarpus.L"
+     ],
+     "DEF-upperarm.R": [
+      "DEF-upperarm.R",
+      "DEF-forearm.R",
+      "DEF-metacarpus.R"
+     ]
+    },
+    "ok": true
+   }
+  },
+  {
+   "step": "materials.seams_from_rig",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "build",
+    "step": "seams_from_rig",
+    "object": "BODY_skin_flow",
+    "charts": [
+     {
+      "chart": "DEF-root",
+      "faces": 585,
+      "side": "hidden_dir",
+      "path_edges": 37,
+      "path_length": 0.42394099904968585,
+      "mean_deviation": 0.14794315986032092
+     },
+     {
+      "chart": "DEF-spine_01",
+      "faces": 768,
+      "side": "hidden_dir",
+      "path_edges": 48,
+      "path_length": 1.2418247051599454,
+      "mean_deviation": 0.08762676982256395
+     },
+     {
+      "chart": "DEF-thigh.L",
+      "faces": 843,
+      "side": "inner",
+      "path_edges": 54,
+      "path_length": 0.6385859935584217,
+      "mean_deviation": 0.009005553409427526
+     },
+     {
+      "chart": "DEF-thigh.R",
+      "faces": 844,
+      "side": "inner",
+      "path_edges": 54,
+      "path_length": 0.6379121121002275,
+      "mean_deviation": 0.008975612869565136
+     },
+     {
+      "chart": "DEF-upperarm.L",
+      "faces": 900,
+      "side": "inner",
+      "path_edges": 57,
+      "path_length": 0.604860895255696,
+      "mean_deviation": 0.038053243499959005
+     },
+     {
+      "chart": "DEF-upperarm.R",
+      "faces": 900,
+      "side": "inner",
+      "path_edges": 58,
+      "path_length": 0.628632436820077,
+      "mean_deviation": 0.03755851392199406
+     }
+    ],
+    "chart_count": 6,
+    "seam_edges": 410,
+    "ok": true
+   }
+  },
+  {
+   "step": "materials.unwrap_and_check(seams from rig)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "build",
+    "step": "unwrap",
+    "object": "BODY_skin_flow",
+    "level": "L3",
+    "method": "seams",
+    "texture_px": 512,
+    "seam_edges": 410,
+    "texel_density_median": 274.5668825542675,
+    "texel_rel_spread": 0.9654651523275983,
+    "texel_rel_spread_area": 0.7316860657718659,
+    "zero_uv_faces": 0,
+    "uv_out_of_unit_square": false,
+    "ignored_params": [],
+    "uniformity_tol": 0.1,
+    "note": "rel_spread 是全对象按面数统计的 P5–P95 相对跨度，rel_spread_area 是按三维面积加权的同一跨度（末端的小面不会主导）；同类部件之间的偏差按 uniformity_tol 判定，头、眼周、足的密度不低于身体平均的 2 倍（04 §3.2）。zero_uv_faces 大于 0 表示有面在展开中缩成近零面积：把缝线延伸到该处所在的肢体或末端后重新展开",
+    "ok": true
+   }
+  },
+  {
+   "step": "materials.seams_from_rig(split_at head, neck) + unwrap",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "charts": 8,
+    "seams_ok": true,
+    "spread_faces": 0.9632648246380805,
+    "spread_area": 0.6343104579748512,
+    "zero": 0,
+    "before_area": 0.7316860657718659,
+    "ok": true
+   }
+  },
+  {
+   "step": "seam placement: share of seam length on limb outer side or on the back",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "seam_length": 9.892869242662162,
+    "on_limb_outer_or_back": 0.0,
+    "frac": 0.0,
+    "ok": true
+   }
+  },
+  {
+   "step": "posed deformation on flow retopo (40 deg knee and elbow, neck turn)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "moved": 0.2697728063350943,
+    "edge_stretch_p99": 0.19189750308352477,
+    "edge_stretch_max": 0.7398713137958233,
+    "volume_ratio": 1.0037528004690734,
+    "ok": true
+   }
+  },
+  {
+   "step": "render wireframe views + UV layout image",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "files": [
+     "pano_left_flow6__preview_not_for_acceptance.png",
+     "pano_bottom_flow6__preview_not_for_acceptance.png",
+     "pano_front_left_flow6__preview_not_for_acceptance.png"
+    ],
+    "ok": true
+   }
+  }
+ ]
+}

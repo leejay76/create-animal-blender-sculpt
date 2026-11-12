@@ -111,7 +111,7 @@
   "retopo_target_faces": null,
   "multires_levels": null
  },
- "_fusion": "scripts/bl_fusion.py 的输入：参与融合的 BODY_ 制作单元、体素尺寸（由最小特征尺寸决定）、交界带、重拓扑目标面数（由面数预算决定）、多级细分级别（由最小细节尺寸决定，写入后不得下调）",
+ "_fusion": "scripts/bl_fusion.py 的输入：参与融合的 BODY_ 制作单元、体素尺寸（由最小特征尺寸决定）、交界带、重拓扑目标面数（由面数预算决定；retopo_from_stations 另读 blockout 与 topology.joints，blockout 第一项须为躯干）、多级细分级别（由最小细节尺寸决定，写入后不得下调）",
  "sculpt_ops": [],
  "_sculpt_ops": "scripts/bl_sculpt.py 的输入：[{\"id\", \"target\": 对象名, \"type\": \"landmark|polyline|noise|smooth\", \"mask_group\", …}]，各类型的参数见该脚本；按执行顺序排列，可重放",
  "coverings": {

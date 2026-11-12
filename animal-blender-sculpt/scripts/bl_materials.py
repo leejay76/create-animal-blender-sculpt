@@ -4,6 +4,7 @@
   build_material(mss)        由材质规格（细则 08 §5.9 的 JSON；规格文件 material_units 的每一项）建一个 Principled 材质，材质名等于材质单元 ID。
                              底色先过颜色角色先验投影（color_tools.project_to_prior），十六进制色值只做一次 sRGB→线性转换；金属度只取 0 或 1。
   assign_material            把材质赋给对象的指定材质槽（材质组隔离：每个材质单元独立材质）。
+  seams_from_rig             按骨架给已绑定的主体皮肤标记缝线：按骨链分片，并在每个分片的隐蔽侧（肢内侧、腹侧）切一条纵向切线。
   unwrap_and_check           按缝线展开（或对硬表面件按法线夹角自动分岛）、排布，并计算纹素密度及均匀性（门限取配置）；有面缩成近零面积时 ok 为假。
   build_color_ruler / build_ruler_cameras / read_color_ruler   色彩标尺场景（三个朝向各一排朗伯卡）、两台读数相机与渲染读数（08 §5.5），
                              读数交 color_tools.evaluate_ruler 判定。
@@ -118,6 +119,128 @@ def assign_material(obj_name, material_name, slot_index=None, face_group=None):
     return {"op": "build", "step": "assign_material", "object": o.name, "material": m.name, "slot": slot_index, "faces": n, "ok": n > 0}
 
 
+def _auto_charts(arm, split_at=()):
+    """由骨架自动分片：沿骨链走，子骨与父骨方向大致一致（夹角余弦 > 0.5）且是同父子骨中最一致的那个时并入父骨的分片，
+    骨头落在父骨线段内部的子骨（扭转段）也并入；其余子骨各开一个新分片；split_at 列出的骨即使与父骨同向也另开分片（如头骨，使头部单独成片）。只考虑变形骨。返回 {分片名: [骨名…]}（分片名取该片的首骨名）。"""
+    bones = [b for b in arm.data.bones if b.use_deform]
+    names = {b.name for b in bones}
+    chart = {}
+
+    def dirv(b):
+        d = np.array(b.tail_local) - np.array(b.head_local)
+        return d / max(np.linalg.norm(d), 1e-12)
+
+    def deform_parent(b):
+        p = b.parent
+        while p is not None and p.name not in names:
+            p = p.parent
+        return p
+
+    kids = {}
+    for b in bones:
+        p = deform_parent(b)
+        kids.setdefault(p.name if p else None, []).append(b)
+    order = []
+    stack = list(kids.get(None, []))
+    while stack:
+        b = stack.pop(0); order.append(b); stack += kids.get(b.name, [])
+    for b in order:
+        p = deform_parent(b)
+        if p is None:
+            chart[b.name] = b.name
+            continue
+        sib = kids[p.name]
+        dots = {c.name: float(dirv(c) @ dirv(p)) for c in sib}
+        pl = np.array(p.tail_local) - np.array(p.head_local)
+        u = float((np.array(b.head_local) - np.array(p.head_local)) @ pl) / max(float(pl @ pl), 1e-12)
+        off = float(np.linalg.norm(np.array(b.head_local) - (np.array(p.head_local) + u * pl)))
+        inside = 0.02 < u < 0.98 and off < 0.05 * float(np.linalg.norm(pl)) and dots[b.name] > 0.9
+        best = max(dots, key=dots.get)
+        chart[b.name] = chart[p.name] if (b.name not in split_at and (inside or (b.name == best and dots[best] > 0.5))) else b.name
+    out = {}
+    for b in order:
+        out.setdefault(chart[b.name], []).append(b.name)
+    return out
+
+
+def seams_from_rig(obj_name, arm_name, charts=None, hidden_dir=(0.0, 0.0, -1.0), side_axis=0, min_faces=8, split_at=()):
+    """按骨架给已绑定的主体皮肤标记 UV 缝线（04 §3.2：缝线放在腹中线、肢内侧等隐蔽处）：
+    1) 分片：每个面按顶点权重归到一条骨链（charts：{分片名: [骨名…]}；缺省由骨架自动分片，见 _auto_charts），分片之间的边界标为缝线；
+    2) 纵向切线：每个分片沿隐蔽侧从近端边界切到远端——偏离身体正中面的分片（肢体）取朝向正中面的一侧（内侧），
+       正中面上的分片（躯干、颈、头、尾）取 hidden_dir（缺省 −Z，腹侧）。
+    只标缝线，不展开；随后调用 unwrap_and_check(method="seams")。封闭的末端（鼻端、足端、尾端）在保角展开里纹素密度偏低：
+    展开记录的 texel_rel_spread_area 偏大时，用 split_at 把末端骨另开分片（如头骨）后重做。返回分片与切线的记录；任一分片没有切出纵向切线时 ok 为假。
+    眼周、口周等需要更高纹素密度或特殊走向的局部缝线不在本函数内，按规格另行标记。"""
+    bu.need_bpy()
+    o, arm = bu.obj(obj_name), bu.obj(arm_name)
+    me = o.data
+    charts = charts or _auto_charts(arm, split_at)
+    cnames = list(charts)
+    bone_chart = {b: i for i, n in enumerate(cnames) for b in charts[n]}
+    cols = [vg.name for vg in o.vertex_groups if vg.name in bone_chart]
+    if not cols:
+        raise ValueError("INPUT_ERROR: 对象 %r 没有分片所列骨的顶点组；先绑定并清理权重" % obj_name)
+    W = np.stack([bu.group_weights(o, c) for c in cols], axis=1)
+    faces = [list(p.vertices) for p in me.polygons]
+    lab = gm.face_chart_labels(faces, W, [bone_chart[c] for c in cols], min_faces=int(min_faces))
+    V = bu.get_vertices(o, world=True)
+    E = np.empty(len(me.edges) * 2, dtype=np.int64); me.edges.foreach_get("vertices", E); E = E.reshape(-1, 2)
+    ekey = {(min(a, b), max(a, b)): i for i, (a, b) in enumerate(E.tolist())}
+    seam = set(gm.chart_boundary_edges(faces, lab))
+    bverts = {}
+    em = {}
+    for fi, f in enumerate(faces):
+        for a, b in zip(f, f[1:] + f[:1]):
+            em.setdefault((min(a, b), max(a, b)), []).append(fi)
+    for k in seam:
+        for fi in em[k]:
+            bverts.setdefault(int(lab[fi]), set()).update(k)
+    M = np.array(arm.matrix_world)
+    mid = 0.5 * (V[:, side_axis].min() + V[:, side_axis].max())
+    width = max(float(V[:, side_axis].max() - V[:, side_axis].min()), 1e-12)
+    recs, ok = [], True
+    for ci, cn in enumerate(cnames):
+        fsel = np.where(lab == ci)[0]
+        if len(fsel) == 0:
+            recs.append({"chart": cn, "faces": 0, "note": "没有面归入该分片（已并入相邻分片）"})
+            continue
+        mask = np.zeros(len(V), dtype=bool)
+        mask[np.unique(np.concatenate([faces[f] for f in fsel]))] = True
+        pts = []
+        for bn in charts[cn]:
+            b = arm.data.bones[bn]
+            for q in (b.head_local, b.tail_local):
+                w = M[:3, :3] @ np.array(q) + M[:3, 3]
+                if not pts or np.linalg.norm(pts[-1] - w) > 1e-9:
+                    pts.append(w)
+        if len(pts) < 2:
+            ok = False
+            recs.append({"chart": cn, "faces": int(len(fsel)), "error": "骨链长度为零"}); continue
+        cen = float(V[mask][:, side_axis].mean())
+        if abs(cen - mid) > 0.05 * width:
+            h = np.zeros(3); h[side_axis] = -1.0 if cen > mid else 1.0
+            side = "inner"
+        else:
+            h = np.asarray(hidden_dir, dtype=float); side = "hidden_dir"
+        r = gm.hidden_side_path(V, E, mask, np.array(pts), h, boundary_vertices=sorted(bverts.get(ci, ())))
+        if not r["path"]:
+            ok = False
+        seam.update(r["edges"])
+        recs.append({"chart": cn, "faces": int(len(fsel)), "side": side, "path_edges": len(r["edges"]), "path_length": r["length"], "mean_deviation": r["mean_deviation"]})
+    for e in me.edges:
+        e.use_seam = False
+    missing = 0
+    for k in seam:
+        i = ekey.get(k)
+        if i is None:
+            missing += 1
+        else:
+            me.edges[i].use_seam = True
+    me.update()
+    return {"op": "build", "step": "seams_from_rig", "object": o.name, "charts": recs, "chart_count": int(len(set(lab.tolist()))), "seam_edges": len(seam) - missing,
+            "ok": bool(ok and missing == 0)}
+
+
 def unwrap_and_check(obj_name, level, seam_edges=None, margin=None, method="seams", angle_limit_deg=66.0):
     """展开、排布并计算纹素密度。贴图边长取该交付级的固定规格，均匀性门限取配置 delivery.uv_texel_uniformity_tol。
     method="seams"：按缝线展开。seam_edges 为缝线的边索引列表（放在腹中线、肢内侧等隐蔽处，04 §3.2）；不给则使用网格上已标记的缝线。
@@ -154,6 +277,8 @@ def unwrap_and_check(obj_name, level, seam_edges=None, margin=None, method="seam
             bpy.ops.mesh.mark_seam(clear=True)
             bpy.ops.uv.select_all(action="SELECT")
             bpy.ops.uv.seams_from_islands(mark_seams=True, mark_sharp=False)
+        bpy.ops.uv.select_all(action="SELECT")
+        bpy.ops.uv.average_islands_scale()          # 各岛按三维面积统一缩放，使岛与岛之间的纹素密度一致
         kw2, ign2 = bu.supported_kwargs(bpy.ops.uv.pack_islands, dict(margin=margin, rotate=True))
         bpy.ops.uv.pack_islands(**kw2)
     finally:
@@ -168,9 +293,9 @@ def unwrap_and_check(obj_name, level, seam_edges=None, margin=None, method="seam
     out_of_unit = bool((uv.min() < -1e-6) or (uv.max() > 1 + 1e-6))
     return {"op": "build", "step": "unwrap", "object": o.name, "level": level, "method": method, "texture_px": size,
             "seam_edges": int(sum(1 for e in me.edges if e.use_seam)), "texel_density_median": td["median"],
-            "texel_rel_spread": td["rel_spread"], "zero_uv_faces": td["zero_uv_faces"], "uv_out_of_unit_square": out_of_unit,
+            "texel_rel_spread": td["rel_spread"], "texel_rel_spread_area": td["rel_spread_area"], "zero_uv_faces": td["zero_uv_faces"], "uv_out_of_unit_square": out_of_unit,
             "ignored_params": ign1 + ign2, "uniformity_tol": tol,
-            "note": "rel_spread 是全对象的 P5–P95 相对跨度；同类部件之间的偏差按 uniformity_tol 判定，头、眼周、足的密度不低于身体平均的 2 倍（04 §3.2）。"
+            "note": "rel_spread 是全对象按面数统计的 P5–P95 相对跨度，rel_spread_area 是按三维面积加权的同一跨度（末端的小面不会主导）；同类部件之间的偏差按 uniformity_tol 判定，头、眼周、足的密度不低于身体平均的 2 倍（04 §3.2）。"
                     "zero_uv_faces 大于 0 表示有面在展开中缩成近零面积：把缝线延伸到该处所在的肢体或末端后重新展开",
             "ok": td["zero_uv_faces"] == 0 and not out_of_unit}
 

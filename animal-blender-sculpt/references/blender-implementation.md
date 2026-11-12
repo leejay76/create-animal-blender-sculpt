@@ -28,7 +28,7 @@
 | 距离场融合（阶段 S4F，02 §7.6） | 路线一：各制作单元合并后体素重网格（Remesh 修改器 `mode = 'VOXEL'`，或 `bpy.ops.object.voxel_remesh()`，体素尺寸由规格的最小特征尺寸决定）；路线二：几何节点 Mesh to Volume → Volume to Mesh；路线三：几何节点的 SDF 栅格节点做带过渡半径的平滑并集 | 核对：SDF 栅格节点（Mesh to SDF Grid、SDF Grid Boolean、Grid to Mesh 等）是否在所用版本提供且非实验特性 |
 | 过渡半径控制 | 融合前在交界处按 02 §7.6 的过渡半径放置过渡体；融合后用 `bl_measure.section_area` 沿交界采样截面积，检查单调与曲率连续 | — |
 | 布尔 | Boolean 修改器，`solver = 'EXACT'`；只用于刚性件开槽、口腔与鼻孔开口等确需布尔处 | 核对：求解器枚举值（各版本增减过选项） |
-| 融合后重拓扑 | 四边形重网格 `bpy.ops.object.quadriflow_remesh(...)` 作初稿，再按 02 §6、07 §4.4 的环线要求手工脚本修正（关节边环、眼口环线、极点位置）；细节通过多级细分或法线贴图找回 | 核对：算子参数名 |
+| 融合后重拓扑 | 主体皮肤：把体块站位连成骨架图，用 Skin 修改器沿各段中心线生成横截面环，Subdivision Surface 细分为全四边形后用 Shrinkwrap 贴到融合高模（`bl_fusion.retopo_from_stations`），环线垂直于肢体轴线、关节处有环线。没有站位的形体：四边形重网格 `bpy.ops.object.quadriflow_remesh(...)` 作初稿。两者之后都按 02 §6、07 §4.4 用脚本修正局部（眼口环线、极点位置）；细节通过多级细分或法线贴图找回 | 核对：算子参数名；Skin 修改器的 `skin_vertices` 数据层与 `use_root` |
 | 贴合 | Shrinkwrap 修改器把重拓扑网格贴回高模 | — |
 
 ## 3 雕刻细化

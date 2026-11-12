@@ -476,11 +476,269 @@ def unit_root_weights(labels, root_dist, sample_weights, max_influences):
     return Wu[labels], roots
 
 
+# ---------------- 沿站位的骨架图（顺肢体走向的重拓扑） ----------------
+
+def _polyline_param(C):
+    seg = np.linalg.norm(np.diff(C, axis=0), axis=1)
+    return np.concatenate([[0.0], np.cumsum(seg)])
+
+
+def _polyline_at(C, R, T, t):
+    t = float(np.clip(t, 0.0, T[-1]))
+    i = int(min(np.searchsorted(T, t, side="right") - 1, len(C) - 2))
+    u = 0.0 if T[i + 1] == T[i] else (t - T[i]) / (T[i + 1] - T[i])
+    return C[i] + u * (C[i + 1] - C[i]), R[i] + u * (R[i + 1] - R[i])
+
+
+def station_graph(parts, joints=None, spacing_factor=1.5, mirror_axis=0, trim_factor=0.8):
+    """把体块站位转成“骨架图”：顶点（截面中心）、等效半径、边、根顶点。每条边对应重拓扑网格上的一段管，环线垂直于管轴。
+    parts：规格文件 blockout 段（[{"id","stations":[{"center","half_width","half_height"}…],"mirror"}]）；第一项为根部件（躯干）。
+    沿每个部件的中心线按“间距 ≈ spacing_factor × 当地等效半径”重采样，使细分后的四边面接近正方形；
+    joints：[{"name","center","half_width"}]，在离关节中心最近的部件中心线上于关节处及其两侧 half_width 处各放一个顶点（关节带内至少 3 圈环线）。
+    其余部件按“端点离已放置图的距离从近到远”依次接入：端点连到最近的已放置顶点；接入端落在该顶点截面球（trim_factor × 半径）内的顶点先裁掉。
+    返回 {"vertices","radii","edges","root","part_of"（每个顶点所属部件名）,"joint_vertices"（关节名 → 顶点索引）}。"""
+    exp = []
+    for p in parts:
+        st = p["stations"]
+        if len(st) < 2:
+            raise ValueError("INPUT_ERROR: 部件 %r 的站位少于 2 个" % p.get("id"))
+        C = np.array([s["center"] for s in st], dtype=np.float64)
+        R = np.array([math.sqrt(float(s["half_width"]) * float(s["half_height"])) for s in st], dtype=np.float64)
+        if (R <= 0).any():
+            raise ValueError("INPUT_ERROR: 部件 %r 的站位半径须为正" % p.get("id"))
+        if p.get("mirror"):
+            Cm = C.copy(); Cm[:, mirror_axis] *= -1.0
+            exp.append((p["id"] + "_l", C, R)); exp.append((p["id"] + "_r", Cm, R))
+        else:
+            exp.append((p["id"], C, R))
+    # 关节归属：离关节中心最近的中心线
+    jt = {i: [] for i in range(len(exp))}
+    for j in (joints or []):
+        c = np.asarray(j["center"], dtype=np.float64)
+        best = None
+        for i, (_n, C, R) in enumerate(exp):
+            T = _polyline_param(C)
+            for k in range(len(C) - 1):
+                d = C[k + 1] - C[k]
+                u = float(np.clip(np.dot(c - C[k], d) / max(np.dot(d, d), 1e-30), 0.0, 1.0))
+                dist = float(np.linalg.norm(C[k] + u * d - c))
+                if best is None or dist < best[0]:
+                    best = (dist, i, T[k] + u * (T[k + 1] - T[k]))
+        jt[best[1]].append((j["name"], best[2], float(j["half_width"])))
+    polys = []
+    for i, (name, C, R) in enumerate(exp):
+        T = _polyline_param(C)
+        ts, t = [0.0], 0.0
+        while True:
+            _c, r = _polyline_at(C, R, T, t)
+            t += spacing_factor * r
+            if t >= T[-1] - 0.5 * spacing_factor * r:
+                break
+            ts.append(t)
+        ts.append(float(T[-1]))
+        marks = {}
+        for jn, tj, hw in jt[i]:
+            band = [float(np.clip(tj + k * hw, 0.0, T[-1])) for k in (-1, 0, 1)]
+            ts = [x for x in ts if not (band[0] - 0.5 * hw < x < band[2] + 0.5 * hw) or x in (0.0, float(T[-1]))]
+            ts += band
+            marks[jn] = band[1]
+        ts = sorted(set(round(x, 12) for x in ts))
+        # 去掉过近的相邻点（保留端点与关节点）
+        keep = [ts[0]]
+        for x in ts[1:]:
+            _c, r = _polyline_at(C, R, T, x)
+            is_mark = any(abs(x - m) < 1e-9 or abs(abs(x - m) - hw) < 1e-9 for (jn, m, hw) in [(a, b, c2) for (a, b, c2) in jt[i]])
+            if x - keep[-1] < 0.25 * r and not is_mark and x != ts[-1]:
+                continue
+            if x - keep[-1] < 1e-9:
+                continue
+            keep.append(x)
+        P = np.array([_polyline_at(C, R, T, x)[0] for x in keep]); Rr = np.array([_polyline_at(C, R, T, x)[1] for x in keep])
+        polys.append((name, P, Rr, {jn: int(np.argmin(np.abs(np.array(keep) - m))) for jn, m in marks.items()}))
+    V, Rad, E, part_of, jv = [], [], [], [], {}
+
+    def place(idx, attach=None):
+        name, P, Rr, marks = polys[idx]
+        if attach is not None:
+            # 接入端落在目标顶点的截面球内的那些顶点会与目标的管壁重叠：从接入端起裁掉（至少保留 1 个），再把剩余的首个顶点连到目标
+            end, target = attach
+            order = list(range(len(P))) if end == 0 else list(range(len(P) - 1, -1, -1))
+            tc, tr = np.array(V[target]), Rad[target]
+            while len(order) > 1 and np.linalg.norm(P[order[0]] - tc) < trim_factor * tr:
+                order.pop(0)
+            sel = sorted(order)
+            remap = {old: new for new, old in enumerate(sel)}
+            marks = {jn: remap[k] for jn, k in marks.items() if k in remap}
+            P, Rr = P[sel], Rr[sel]
+        base = len(V)
+        for k in range(len(P)):
+            V.append(P[k]); Rad.append(float(Rr[k])); part_of.append(name)
+            if k:
+                E.append((base + k - 1, base + k))
+        for jn, k in marks.items():
+            jv[jn] = base + k
+        if attach is not None:
+            end, target = attach
+            E.append((base + (0 if end == 0 else len(P) - 1), target))
+
+    place(0)
+    todo = list(range(1, len(polys)))
+    while todo:
+        best = None
+        A = np.array(V)
+        for idx in todo:
+            _n, P, _r, _m = polys[idx]
+            for end in (0, 1):
+                d = np.linalg.norm(A - P[0 if end == 0 else -1], axis=1)
+                k = int(np.argmin(d))
+                if best is None or d[k] < best[0]:
+                    best = (float(d[k]), idx, end, k)
+        place(best[1], (best[2], best[3]))
+        todo.remove(best[1])
+    return {"vertices": np.array(V), "radii": np.array(Rad), "edges": np.array(E, dtype=np.int64), "root": 0, "part_of": part_of, "joint_vertices": jv}
+
+
+# ---------------- UV 缝线：按骨链分片与沿隐蔽侧的纵向切线 ----------------
+
+def face_chart_labels(faces, W, chart_of_column, min_faces=8, smooth_iterations=2):
+    """把每个面归到一个分片：面内各顶点的权重按分片求和后取最大者。faces：每个面的顶点索引列表；W：(N, B) 顶点权重；
+    chart_of_column：长度 B 的分片编号。随后做多数滤波去掉锯齿，并把面数少于 min_faces 的连通小块并入相邻面最多的分片。返回每个面的分片编号。"""
+    W = np.asarray(W, dtype=np.float64); cc = np.asarray(chart_of_column, dtype=np.int64)
+    nc = int(cc.max()) + 1
+    Wc = np.zeros((W.shape[0], nc))
+    for j in range(W.shape[1]):
+        Wc[:, cc[j]] += W[:, j]
+    lab = np.array([int(np.argmax(Wc[list(f)].sum(axis=0))) for f in faces], dtype=np.int64)
+    em = {}
+    for fi, f in enumerate(faces):
+        f = list(f)
+        for a, b in zip(f, f[1:] + f[:1]):
+            em.setdefault((min(a, b), max(a, b)), []).append(fi)
+    nb = [[] for _ in faces]
+    for fl in em.values():
+        if len(fl) == 2:
+            nb[fl[0]].append(fl[1]); nb[fl[1]].append(fl[0])
+    for _ in range(int(smooth_iterations)):
+        new = lab.copy()
+        for fi, ns in enumerate(nb):
+            if len(ns) >= 3:
+                cnt = np.bincount(lab[ns], minlength=nc)
+                k = int(np.argmax(cnt))
+                if k != lab[fi] and cnt[k] * 2 > len(ns) and cnt[lab[fi]] <= 1:
+                    new[fi] = k
+        lab = new
+    for _ in range(4):                                  # 小连通块并入邻居
+        seen = np.full(len(faces), -1, dtype=np.int64); comps = []
+        for f0 in range(len(faces)):
+            if seen[f0] >= 0:
+                continue
+            stack, comp = [f0], []
+            seen[f0] = len(comps)
+            while stack:
+                x = stack.pop(); comp.append(x)
+                for y in nb[x]:
+                    if seen[y] < 0 and lab[y] == lab[x]:
+                        seen[y] = len(comps); stack.append(y)
+            comps.append(comp)
+        changed = False
+        for comp in comps:
+            if len(comp) < min_faces:
+                around = [lab[y] for x in comp for y in nb[x] if seen[y] != seen[comp[0]]]
+                if around:
+                    lab[comp] = int(np.argmax(np.bincount(around, minlength=nc))); changed = True
+        if not changed:
+            break
+    return lab
+
+
+def chart_boundary_edges(faces, labels):
+    """分片之间的边界边（两侧面的分片不同）。返回 [(a, b)…]，a < b。"""
+    em = {}
+    for fi, f in enumerate(faces):
+        f = list(f)
+        for a, b in zip(f, f[1:] + f[:1]):
+            em.setdefault((min(a, b), max(a, b)), []).append(fi)
+    return sorted(k for k, fl in em.items() if len(fl) == 2 and labels[fl[0]] != labels[fl[1]])
+
+
+def polyline_project(P, C):
+    """点集 P 到折线 C 的最近点：返回 (沿折线的弧长参数 t, 由最近点指向 P 的径向向量)。"""
+    P = np.asarray(P, dtype=np.float64); C = np.asarray(C, dtype=np.float64)
+    T = _polyline_param(C)
+    best_d = np.full(len(P), np.inf); best_t = np.zeros(len(P)); best_r = np.zeros((len(P), 3))
+    for k in range(len(C) - 1):
+        d = C[k + 1] - C[k]
+        u = np.clip(((P - C[k]) @ d) / max(float(d @ d), 1e-30), 0.0, 1.0)
+        q = C[k] + u[:, None] * d
+        dist = np.linalg.norm(P - q, axis=1)
+        m = dist < best_d
+        best_d[m] = dist[m]; best_t[m] = T[k] + u[m] * (T[k + 1] - T[k]); best_r[m] = (P - q)[m]
+    return best_t, best_r
+
+
+def hidden_side_path(V, edges, vertex_mask, axis_polyline, hidden_dir, boundary_vertices=None, side_weight=4.0):
+    """沿隐蔽侧的纵向切线：在 vertex_mask 标出的分片顶点内，用带权最短路从分片近端走到远端。
+    边的代价 = 长度 × (1 + side_weight × 偏离隐蔽方向的程度)，偏离程度 = 1 − cos(径向, hidden_dir)。
+    起点：boundary_vertices（与相邻分片的边界上的顶点）中靠近端的那些；没有边界时取近端隐蔽侧的顶点。终点：远端隐蔽侧的顶点。
+    返回 {"path": 顶点序列, "edges": [(a, b)…], "length", "mean_deviation"}；走不通时 path 为空。"""
+    import heapq
+    V = np.asarray(V, dtype=np.float64); mask = np.asarray(vertex_mask, dtype=bool)
+    idx = np.where(mask)[0]
+    if len(idx) < 2:
+        return {"path": [], "edges": [], "length": 0.0, "mean_deviation": None}
+    h = np.asarray(hidden_dir, dtype=np.float64); h = h / np.linalg.norm(h)
+    t, r = polyline_project(V[idx], axis_polyline)
+    rn = np.linalg.norm(r, axis=1)
+    dev = np.ones(len(V)); dev[idx] = 1.0 - (r @ h) / np.maximum(rn, 1e-12)
+    tt = np.zeros(len(V)); tt[idx] = t
+    span = max(float(t.max() - t.min()), 1e-12)
+    far = idx[np.argmin(dev[idx] - 2.0 * (t - t.min()) / span)]            # 远端且在隐蔽侧
+    if boundary_vertices is not None and len(boundary_vertices):
+        bv = np.array([b for b in boundary_vertices if mask[b]], dtype=np.int64)
+        near = bv[tt[bv] <= t.min() + 0.35 * span] if len(bv) else bv
+        if len(near) == 0:
+            near = bv
+    else:
+        near = np.array([idx[np.argmin(dev[idx] + 2.0 * (t - t.min()) / span)]])
+    if len(near) == 0:
+        return {"path": [], "edges": [], "length": 0.0, "mean_deviation": None}
+    adj = {}
+    for a, b in np.asarray(edges, dtype=np.int64).reshape(-1, 2):
+        if mask[a] and mask[b]:
+            w = float(np.linalg.norm(V[a] - V[b])) * (1.0 + side_weight * 0.5 * (dev[a] + dev[b]))
+            adj.setdefault(int(a), []).append((int(b), w)); adj.setdefault(int(b), []).append((int(a), w))
+    mean_e = float(np.mean([w for l in adj.values() for _b, w in l])) if adj else 0.0
+    dist = {int(s): side_weight * float(dev[s]) * mean_e for s in near}
+    prev = {}
+    heap = [(d, s) for s, d in dist.items()]
+    heapq.heapify(heap)
+    done = set()
+    while heap:
+        d, x = heapq.heappop(heap)
+        if x in done:
+            continue
+        done.add(x)
+        if x == int(far):
+            break
+        for y, w in adj.get(x, ()):
+            nd = d + w
+            if nd < dist.get(y, np.inf):
+                dist[y] = nd; prev[y] = x; heapq.heappush(heap, (nd, y))
+    if int(far) not in done:
+        return {"path": [], "edges": [], "length": 0.0, "mean_deviation": None}
+    path = [int(far)]
+    while path[-1] in prev:
+        path.append(prev[path[-1]])
+    path.reverse()
+    es = [(min(a, b), max(a, b)) for a, b in zip(path, path[1:])]
+    return {"path": path, "edges": es, "length": float(sum(np.linalg.norm(V[a] - V[b]) for a, b in es)), "mean_deviation": float(np.mean(dev[path]))}
+
+
 # ---------------- UV 与贴图 ----------------
 
 def texel_density(V, F, UV_per_corner, texture_px):
     """逐三角面纹素密度（纹素 ÷ 世界长度）= sqrt(UV 面积 ÷ 世界面积) × 贴图边长。UV_per_corner：(三角面数, 3, 2)。
-    返回 {"per_face", "median", "rel_spread"（(P95 − P5) ÷ 中位数）, "zero_uv_faces"}。"""
+    返回 {"per_face", "median", "rel_spread"（(P95 − P5) ÷ 中位数，按面数）, "rel_spread_area"（同一跨度，按三维面积加权）, "zero_uv_faces"}。"""
     V = np.asarray(V, dtype=np.float64); F = np.asarray(F, dtype=np.int64); UV = np.asarray(UV_per_corner, dtype=np.float64)
     a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
     aw = 0.5 * np.linalg.norm(np.cross(b - a, c - a), axis=1)
@@ -492,8 +750,11 @@ def texel_density(V, F, UV_per_corner, texture_px):
     if not ok.any():
         raise ValueError("INPUT_ERROR: 没有有效的 UV 面积")
     med = float(np.median(d[ok]))
+    order = np.argsort(d[ok])
+    cw = np.cumsum(aw[ok][order]) / aw[ok].sum()                       # 按三维面积加权的分位数
+    q = lambda x: float(d[ok][order][min(int(np.searchsorted(cw, x)), len(order) - 1)])
     return {"per_face": d, "median": med, "rel_spread": float((np.percentile(d[ok], 95) - np.percentile(d[ok], 5)) / med),
-            "zero_uv_faces": int((~ok).sum())}
+            "rel_spread_area": float((q(0.95) - q(0.05)) / q(0.5)), "zero_uv_faces": int((~ok).sum())}
 
 
 def pack_orm(occlusion, roughness, metallic):
@@ -553,6 +814,28 @@ def selfcheck():
     W = np.array([[0.5, 0.3, 0.2], [0.0, 0.0, 1.0]])
     W2, keep = merge_bone_weights(W, ["a", "b", "c"], {"a": None, "b": "a", "c": "b"}, ["c"])
     res["merge_weights"] = bool(keep == ["a", "b"] and np.allclose(W2, [[0.5, 0.5], [0.0, 1.0]]))
+    sg = station_graph([{"id": "trunk", "stations": [{"center": [0, 0.5, 1], "half_width": 0.2, "half_height": 0.2}, {"center": [0, -0.5, 1], "half_width": 0.2, "half_height": 0.2}]},
+                        {"id": "leg", "mirror": True, "stations": [{"center": [0.15, -0.4, 0.9], "half_width": 0.05, "half_height": 0.05}, {"center": [0.15, -0.4, 0.0], "half_width": 0.05, "half_height": 0.05}]}],
+                       joints=[{"name": "knee_l", "center": [0.15, -0.4, 0.45], "half_width": 0.04}])
+    gv, ge = sg["vertices"], sg["edges"]
+    kj = sg["joint_vertices"]["knee_l"]
+    res["station_graph"] = bool(len(vertex_components(len(gv), ge)) == len(gv) and vertex_components(len(gv), ge).max() == 0 and len(ge) == len(gv) - 1
+                                and np.allclose(gv[kj], [0.15, -0.4, 0.45]) and np.allclose(gv[kj - 1], [0.15, -0.4, 0.49]) and np.allclose(gv[kj + 1], [0.15, -0.4, 0.41])
+                                and sg["part_of"].count("leg_l") == sg["part_of"].count("leg_r") + 2 and np.diff(gv[[i for i, n in enumerate(sg["part_of"]) if n == "trunk"], 1]).max() < 0)
+    # 缝线：一根沿 Y 的圆管（两个骨段各占一半），分两片；隐蔽方向取 −Z，切线应贴着管底从分片边界走到远端
+    nr, ns = 12, 9
+    cv = np.array([[0.1 * math.cos(2 * math.pi * k / ns), y, 0.1 * math.sin(2 * math.pi * k / ns)] for y in np.linspace(0, 1.1, nr) for k in range(ns)])
+    cf = [[i * ns + k, i * ns + (k + 1) % ns, (i + 1) * ns + (k + 1) % ns, (i + 1) * ns + k] for i in range(nr - 1) for k in range(ns)]
+    cw = np.stack([(cv[:, 1] < 0.55).astype(float), (cv[:, 1] >= 0.55).astype(float)], axis=1)
+    fl = face_chart_labels(cf, cw, [0, 1], min_faces=2)
+    be = chart_boundary_edges(cf, fl)
+    ce = sorted({(min(a, b), max(a, b)) for f in cf for a, b in zip(f, f[1:] + f[:1])})
+    m1 = np.zeros(len(cv), dtype=bool); m1[[v for f, l in zip(cf, fl) if l == 1 for v in f]] = True
+    hp = hidden_side_path(cv, ce, m1, [[0, 0.55, 0], [0, 1.1, 0]], [0, 0, -1], boundary_vertices=sorted({v for e in be for v in e}))
+    res["seam_charts_and_path"] = bool(len(be) == ns and set(fl.tolist()) == {0, 1} and len(hp["path"]) >= 5 and hp["mean_deviation"] < 0.1
+                                       and cv[hp["path"][0]][1] < 0.62 and cv[hp["path"][-1]][1] > 1.05 and all(cv[v][2] < -0.09 for v in hp["path"]))
+    tp, rp = polyline_project([[0.3, 0.5, 0.0]], [[0, 0, 0], [0, 1, 0]])
+    res["polyline_project"] = bool(abs(tp[0] - 0.5) < 1e-12 and np.allclose(rp[0], [0.3, 0, 0]))
     lab = vertex_components(7, [[0, 1], [1, 2], [3, 4], [5, 6], [6, 5]])
     res["vertex_components"] = bool(lab.tolist() == [0, 0, 0, 1, 1, 2, 2])
     Wt, rt = unit_root_weights(lab, [0.3, 0.1, 0.2, 0.05, 0.4, 0.5, 0.0],

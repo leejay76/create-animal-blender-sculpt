@@ -1,0 +1,512 @@
+{
+ "blender": "5.3.0",
+ "steps": 16,
+ "pass": 16,
+ "error": 0,
+ "not_ok": 0,
+ "results": [
+  {
+   "step": "gpu.detect",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "version": [
+     5,
+     3,
+     0
+    ],
+    "keys": [
+     "backends",
+     "blender_version",
+     "blender_version_string",
+     "notes",
+     "system_gpu_backend"
+    ],
+    "ok": true
+   }
+  },
+  {
+   "step": "gpu.configure + confirm_before (no GPU -> CPU fallback recorded)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "configure": {
+     "time": "2026-11-12T05:53:26Z",
+     "detect": {
+      "blender_version": [
+       5,
+       3,
+       0
+      ],
+      "blender_version_string": "5.3.0",
+      "backends": {},
+      "notes": [],
+      "system_gpu_backend": "VULKAN"
+     },
+     "backend": null,
+     "devices": [],
+     "scene_device": "CPU",
+     "fallback": {
+      "to": "CPU",
+      "reason": "未检测到可用 GPU 后端或全部初始化失败",
+      "tried": [],
+      "quality_parameters_changed": false
+     },
+     "denoise": {
+      "denoiser": "OPENIMAGEDENOISE",
+      "denoising_use_gpu": false,
+      "denoising_input_passes": "RGB_ALBEDO_NORMAL",
+      "denoising_prefilter": "ACCURATE"
+     },
+     "vendor": null
+    },
+    "confirm": {
+     "purpose": "实跑测试",
+     "engine": "CYCLES",
+     "scene_device": "CPU",
+     "compute_device_type": "NONE",
+     "enabled_devices": [],
+     "samples": 512,
+     "resolution": [
+      512,
+      512,
+      100
+     ],
+     "is_gpu": false,
+     "warning": "本次 实跑测试 实际使用 CPU。报告中写明回退原因与耗时变化，不得写成使用了 GPU。"
+    },
+    "ok": true
+   }
+  },
+  {
+   "step": "gpu.reduce_memory_without_quality_loss",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "changes": {
+     "use_auto_tile": true,
+     "tile_size": 1024,
+     "use_persistent_data": false,
+     "manual_steps": [
+      "把烘焙拆成多个 pass，或按对象、按 UV 区块分批烘焙后合并",
+      "释放不需要的数据：清除未使用的数据块，关闭与本次渲染无关的集合",
+      "重复件改用实例化（共享网格数据）",
+      "关闭视口中不必要的高负载功能（材质预览、视口降噪、过高的视口细分级别不影响最终输出）"
+     ]
+    },
+    "ok": true
+   }
+  },
+  {
+   "step": "gpu.timed_render",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "confirm": {
+     "purpose": "实跑测试",
+     "engine": "CYCLES",
+     "scene_device": "CPU",
+     "compute_device_type": "NONE",
+     "enabled_devices": [],
+     "samples": 32,
+     "resolution": [
+      24,
+      18,
+      100
+     ],
+     "is_gpu": false,
+     "warning": "本次 实跑测试 实际使用 CPU。报告中写明回退原因与耗时变化，不得写成使用了 GPU。"
+    },
+    "seconds": 0.24703359603881836,
+    "output": "/tmp/claude-0/-home-user-create-animal-blender-sculpt/b471846b-df2e-5ca5-b8f4-842fd00277ec/scratchpad/bt/gpu/timed.png",
+    "exists": true,
+    "ok": true
+   }
+  },
+  {
+   "step": "gpu.compare_gpu_cpu (no GPU)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "purpose": "设备耗时对比",
+    "gpu": {
+     "confirm": {
+      "purpose": "设备耗时对比（GPU）",
+      "engine": "CYCLES",
+      "scene_device": "GPU",
+      "compute_device_type": "NONE",
+      "enabled_devices": [],
+      "samples": 32,
+      "resolution": [
+       24,
+       18,
+       100
+      ],
+      "is_gpu": false,
+      "warning": "本次 设备耗时对比（GPU） 实际使用 CPU。报告中写明回退原因与耗时变化，不得写成使用了 GPU。"
+     },
+     "seconds": 0.16434454917907715,
+     "output": "/tmp/claude-0/-home-user-create-animal-blender-sculpt/b471846b-df2e-5ca5-b8f4-842fd00277ec/scratchpad/bt/gpu/cmp_gpu.png",
+     "exists": true
+    },
+    "gpu_sample_after": {
+     "cmd": null,
+     "note": "未找到 未知厂商 的系统监控命令；改用耗时对比与渲染日志作为证据"
+    },
+    "cpu": {
+     "confirm": {
+      "purpose": "设备耗时对比（CPU）",
+      "engine": "CYCLES",
+      "scene_device": "CPU",
+      "compute_device_type": "NONE",
+      "enabled_devices": [],
+      "samples": 32,
+      "resolution": [
+       24,
+       18,
+       100
+      ],
+      "is_gpu": false,
+      "warning": "本次 设备耗时对比（CPU） 实际使用 CPU。报告中写明回退原因与耗时变化，不得写成使用了 GPU。"
+     },
+     "seconds": 0.16126585006713867,
+     "output": "/tmp/claude-0/-home-user-create-animal-blender-sculpt/b471846b-df2e-5ca5-b8f4-842fd00277ec/scratchpad/bt/gpu/cmp_cpu.png",
+     "exists": true
+    },
+    "speedup": 0.9812668011971374,
+    "ok": true
+   }
+  },
+  {
+   "step": "measure: arrays/bbox/region/section/centerline/raycast/inside/geodesic/min_distance/roundtrip_diff",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "V": 2411,
+    "F": 4818,
+    "bbox_size": [
+     0.3525296300649643,
+     1.625047206878662,
+     0.938495896756649
+    ],
+    "head_n": 242,
+    "section_centroid": [
+     4.406553523548187e-05,
+     9.092861135728303e-20,
+     0.6301950734185553
+    ],
+    "centerline_pts": 7,
+    "ray_dist": 1.1806802677528534,
+    "inside": true,
+    "outside": false,
+    "geodesic": 1.8429181664487393,
+    "min_dist": 0.3089061441156286,
+    "roundtrip_diff": {
+     "same_names": true,
+     "missing": [],
+     "extra": [],
+     "max_err_L": 0.0009999999999998899
+    },
+    "ok": true
+   }
+  },
+  {
+   "step": "measure.region_vertex_indices(missing group -> REGION_NOT_FOUND)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "msg": "REGION_NOT_FOUND: 对象 'BODY_skin' 没有顶点组 'no_such_group'",
+    "ok": true
+   }
+  },
+  {
+   "step": "checks: naming/intersection/limb spacing/ground/transforms/topology/symmetry/inside_cavity (with negative cases)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "naming": {
+     "status": "通过",
+     "m": "[]"
+    },
+    "intersect_none": {
+     "status": "通过",
+     "m": "{}"
+    },
+    "limb_root_spacing": {
+     "status": "通过",
+     "m": "0.22"
+    },
+    "limb_root_spacing_bad": {
+     "status": "不通过",
+     "m": "0.1"
+    },
+    "ground": {
+     "status": "通过",
+     "m": "0.0"
+    },
+    "ground_bad": {
+     "status": "不通过",
+     "m": "0.2"
+    },
+    "transforms": {
+     "status": "通过",
+     "m": "[]"
+    },
+    "topology": {
+     "status": "通过",
+     "m": "{'quad_ratio': 0.9832845800250731, 'pole_count': 97}"
+    },
+    "symmetry": {
+     "status": "不通过",
+     "m": "0.0371239838136524"
+    },
+    "inside_cavity": {
+     "status": "通过",
+     "m": "{'outside_vertices': 0}"
+    },
+    "inside_cavity_bad": {
+     "status": "不通过",
+     "m": "{'outside_vertices': 42}"
+    },
+    "ok": true,
+    "expected": {
+     "limb_root_spacing": "通过",
+     "limb_root_spacing_bad": "不通过",
+     "ground": "通过",
+     "ground_bad": "不通过",
+     "transforms": "通过",
+     "inside_cavity": "通过",
+     "inside_cavity_bad": "不通过",
+     "intersect_none": "通过",
+     "naming": "通过"
+    }
+   }
+  },
+  {
+   "step": "checks.main (contract + spec -> records file)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "rc": 1,
+    "records": [
+     [
+      "HARD.texture_lineage",
+      "不通过"
+     ],
+     [
+      "HARD.image_usage_inventory",
+      "通过"
+     ],
+     [
+      "V10.material_isolation",
+      "通过"
+     ],
+     [
+      "HARD.metallic_binary",
+      "通过"
+     ],
+     [
+      "HARD.colorspace",
+      "不通过"
+     ],
+     [
+      "R0.object_naming",
+      "通过"
+     ],
+     [
+      "SEAM.watertight",
+      "通过"
+     ],
+     [
+      "SEAM.intersection",
+      "通过"
+     ],
+     [
+      "SEAM.root_anchor",
+      "通过"
+     ]
+    ],
+    "watertight_with_particle_modifier": "通过",
+    "ok": true
+   }
+  },
+  {
+   "step": "blockout.build_part + mirror_stations + fusion.clean_mesh",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "l": {
+     "watertight": true,
+     "volume": null,
+     "ok": null
+    },
+    "r_center_x": -2,
+    "r_ok": null,
+    "clean": {
+     "faces_before": 96,
+     "faces_after": 96,
+     "merge_dist": 4.472135901687577e-07
+    },
+    "ok": true
+   }
+  },
+  {
+   "step": "parts.frame_matrix + tooth_rotation",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "orth_err": 2.220446049250313e-16,
+    "det": 0.9999999999999997,
+    "origin": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "tooth_det": 1.0,
+    "tooth_y": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "tooth_z": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "tooth_z_ok": true,
+    "ok": true
+   }
+  },
+  {
+   "step": "sculpt: op_landmark/op_polyline/op_smooth/op_noise each, effect inside range, none outside mask",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "max_move": [
+     0.009211897850036621,
+     0.004921972751617432,
+     0.007233858108520508,
+     0.0013113021850585938
+    ],
+    "outside_smooth": 0.0,
+    "outside_noise": 0.0,
+    "recs": {
+     "landmark": "{'op': 'sculpt', 'type': 'landmark', 'object': 'BODY_sculptcopy', 'id': None, 'affected_vertices': 24, 'max_move': 0.009261227232762473, 'outside_unchanged': Tr",
+     "polyline": "{'op': 'sculpt', 'type': 'polyline', 'object': 'BODY_sculptcopy', 'id': None, 'affected_vertices': 44, 'max_move': 0.0049510189769802005, 'outside_unchanged': T",
+     "smooth": "{'op': 'sculpt', 'type': 'smooth', 'object': 'BODY_sculptcopy', 'id': None, 'affected_vertices': 335, 'max_move': 0.007249495385966395, 'outside_unchanged': Tru",
+     "noise": "{'op': 'sculpt', 'type': 'noise', 'object': 'BODY_sculptcopy', 'id': None, 'affected_vertices': 335, 'max_move': 0.0014154571491125922, 'outside_unchanged': Tru"
+    },
+    "ok": true
+   }
+  },
+  {
+   "step": "rig.add_ik + apply_pose (IK reaches moved target)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "build": "{'op': 'build', 'step': 'armature', 'object': 'RIG_t4', 'bones': 4, 'def_bones': 2, 'hinge_axis_error_deg': {}, 'worst_a",
+    "ik": {
+     "op": "build",
+     "step": "ik",
+     "end": "DEF-b",
+     "target": "CTRL-ik",
+     "pole": "CTRL-pole"
+    },
+    "pose": "{'op': 'build', 'step': 'pose', 'bones': 1, 'frame': 1}",
+    "reach_err": 5.3768915677210316e-05,
+    "ok": true
+   }
+  },
+  {
+   "step": "coverings.read_direction_field / groom.write_card_textures / materials.pack_orm_png / bake.texture_size / export.deliverable_name + pre_export_checks",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "dir_field": [
+     2411,
+     3
+    ],
+    "card_files": [
+     "basecolor_alpha",
+     "root_tip",
+     "strand_id"
+    ],
+    "card_exists": true,
+    "card_cov": null,
+    "orm_px_right": [
+     1.0,
+     0.502,
+     0.0
+    ],
+    "names": [
+     "test_quad_L0.glb",
+     "test_quad_L1_engine.glb",
+     "test_quad_L1_engine.fbx",
+     "test_quad_L2.glb",
+     "test_quad_L3.glb"
+    ],
+    "unsafe_rejected": true,
+    "pre_export_problems": [],
+    "tex": [
+     2048,
+     2048,
+     1024,
+     512
+    ],
+    "ok": true
+   }
+  },
+  {
+   "step": "render_review.render_panorama_set(10 cams x LA, LD) + enable_aux_passes + set_clay_override",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "n": 20,
+    "all_exist": true,
+    "first": "rp02_pano_front_la_r1__preview_not_for_acceptance.png",
+    "aux": {
+     "use_pass_normal": true,
+     "use_pass_z": true,
+     "use_pass_object_index": true,
+     "use_pass_material_index": true,
+     "use_pass_ambient_occlusion": true,
+     "use_pass_diffuse_color": true
+    },
+    "clay": "HELPER_clay",
+    "clay_set": true,
+    "clay_cleared": true,
+    "cam_keys": [
+     "az",
+     "distance",
+     "el",
+     "id",
+     "object"
+    ],
+    "labelled_preview": true,
+    "ok": true
+   }
+  },
+  {
+   "step": "light.load_normal_map + load_index_map (read back t3 renders)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "normal_shape": [
+     288,
+     384,
+     3
+    ],
+    "fg_frac": 0.0940212673611111,
+    "norm_len_p5_p95": [
+     0.7114873708555637,
+     0.9999822524794394
+    ],
+    "index_values": [
+     -1,
+     0
+    ],
+    "ok": "True"
+   }
+  }
+ ]
+}
