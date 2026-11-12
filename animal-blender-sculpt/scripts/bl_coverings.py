@@ -8,7 +8,7 @@
   layers：[{"id","host","region_group","kind":"units|cards","template":模板对象名,"spacing","scale","scale_gradient":{"group":顶点组,"min","max"},
             "lift_deg","embed","jitter_deg","seed","length","width","segments","droop","taper"}]
 间距、长度、外翘角、嵌入深度来自参考图实测与细则门限，不写在本脚本里。铺设结果是一个 COVER_ 前缀的网格对象（实例已实化，便于导出与权重转移）。
-适用版本：Blender 3.0 及以上。未在 Blender 中运行验证；方向场、点阵与实例矩阵的计算在 gen_math.py（已在无 Blender 环境自检）。
+适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9；方向场、点阵与实例矩阵的计算在 gen_math.py（已在无 Blender 环境自检）。
 """
 import numpy as np
 

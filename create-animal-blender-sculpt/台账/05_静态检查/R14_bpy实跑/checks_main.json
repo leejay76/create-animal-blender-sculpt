@@ -1,0 +1,269 @@
+{
+ "selfproof": {
+  "SEAM.intersection": {
+   "ok": true,
+   "good": "通过",
+   "bad": "不通过",
+   "error": null
+  },
+  "SEAM.root_anchor": {
+   "ok": true,
+   "good": "通过",
+   "bad": "不通过",
+   "error": null
+  },
+  "SEAM.inside_cavity": {
+   "ok": true,
+   "good": "通过",
+   "bad": "不通过",
+   "error": null
+  },
+  "SEAM.eyelid_concentric": {
+   "ok": true,
+   "good": "通过",
+   "bad": "不通过",
+   "error": null
+  },
+  "SEAM.limb_root_spacing": {
+   "ok": true,
+   "good": "通过",
+   "bad": "不通过",
+   "error": null
+  },
+  "SEAM.ground_contact": {
+   "ok": true,
+   "good": "通过",
+   "bad": "不通过",
+   "error": null
+  },
+  "R0.topology": {
+   "ok": true,
+   "good": "通过",
+   "bad": "不通过",
+   "error": null
+  },
+  "R0.symmetry": {
+   "ok": true,
+   "good": "通过",
+   "bad": "不通过",
+   "error": null
+  },
+  "FREEZE.unchanged": {
+   "ok": true,
+   "good": "通过",
+   "bad": "不通过",
+   "error": null
+  },
+  "R0.transforms_applied": {
+   "ok": true,
+   "good": "通过",
+   "bad": "不通过",
+   "error": null
+  },
+  "R0.object_naming": {
+   "ok": true,
+   "good": "通过",
+   "bad": "不通过",
+   "error": null
+  },
+  "HARD.metallic_binary": {
+   "ok": true,
+   "good": "通过",
+   "bad": "不通过",
+   "error": null
+  },
+  "V10.material_isolation": {
+   "ok": true,
+   "good": "通过",
+   "bad": "不通过",
+   "error": null
+  },
+  "HARD.colorspace": {
+   "ok": true,
+   "good": "通过",
+   "bad": "不通过",
+   "error": null
+  },
+  "HARD.texture_lineage": {
+   "ok": true,
+   "good": "通过",
+   "bad": "不通过",
+   "error": null
+  },
+  "R2.weights": {
+   "ok": true,
+   "good": "通过",
+   "bad": "不通过",
+   "error": null
+  },
+  "SEAM.watertight": {
+   "ok": true,
+   "good": "通过",
+   "bad": "不通过",
+   "error": null
+  }
+ },
+ "records": [
+  {
+   "checker_id": "HARD.texture_lineage",
+   "status": "不通过",
+   "measured": {
+    "violations": [],
+    "unregistered": [
+     "test_quad_coat_body_basecolor_l3",
+     "test_quad_coat_body_basecolor_l3.001",
+     "test_quad_coat_body_roughness_l3",
+     "test_quad_coat_body_roughness_l3.001"
+    ]
+   },
+   "target": "全部贴图已登记生成链且不含参考图",
+   "evidence": [],
+   "fail_code": "BELOW_THRESHOLD",
+   "hint": "实测未达门限。下一步：按 09 §5.4 归因矩阵定位后修复，不得改门限。",
+   "note": "同时运行 metrics_image.bandpass_ncc 对 albedo 与参考同区域做带通互相关（V18）",
+   "time": "2026-11-12T05:19:20Z"
+  },
+  {
+   "checker_id": "HARD.image_usage_inventory",
+   "status": "通过",
+   "measured": {
+    "material_images": [
+     [
+      "COAT-BODY",
+      "test_quad_coat_body_basecolor_l3"
+     ],
+     [
+      "COAT-BODY",
+      "test_quad_coat_body_roughness_l3"
+     ],
+     [
+      "COAT-BODY.001",
+      "test_quad_coat_body_basecolor_l3.001"
+     ],
+     [
+      "COAT-BODY.001",
+      "test_quad_coat_body_roughness_l3.001"
+     ]
+    ],
+    "brush_image_textures": []
+   },
+   "target": "清单交 check_texture_lineage 逐项核对；笔刷图像纹理须为空或为程序化产物",
+   "evidence": [],
+   "fail_code": null,
+   "hint": "",
+   "note": "本项只列清单，判定由谱系检查完成",
+   "time": "2026-11-12T05:19:20Z"
+  },
+  {
+   "checker_id": "V10.material_isolation",
+   "status": "通过",
+   "measured": {
+    "missing_groups": [],
+    "materials_in_use": [
+     "COAT-BODY",
+     "RULER_mat_gray_0",
+     "RULER_mat_gray_1",
+     "RULER_mat_gray_2",
+     "RULER_mat_palette_3",
+     "RULER_mat_palette_4"
+    ]
+   },
+   "target": "材质槽与登记清单一致，各材质组独立",
+   "evidence": [],
+   "fail_code": null,
+   "hint": "",
+   "note": "",
+   "time": "2026-11-12T05:19:20Z"
+  },
+  {
+   "checker_id": "HARD.metallic_binary",
+   "status": "通过",
+   "measured": [],
+   "target": "动物材质 0；登记的金属件 1",
+   "evidence": [],
+   "fail_code": null,
+   "hint": "",
+   "note": "",
+   "time": "2026-11-12T05:19:20Z"
+  },
+  {
+   "checker_id": "HARD.colorspace",
+   "status": "不通过",
+   "measured": [
+    [
+     "test_quad_coat_body_roughness_l3",
+     "Non-Color",
+     "颜色贴图应为 sRGB"
+    ],
+    [
+     "test_quad_coat_body_roughness_l3.001",
+     "Non-Color",
+     "颜色贴图应为 sRGB"
+    ]
+   ],
+   "target": "颜色 sRGB，数据 Non-Color，显示变换 Standard",
+   "evidence": [],
+   "fail_code": "BELOW_THRESHOLD",
+   "hint": "实测未达门限。下一步：按 09 §5.4 归因矩阵定位后修复，不得改门限。",
+   "note": "",
+   "time": "2026-11-12T05:19:20Z"
+  },
+  {
+   "checker_id": "R0.object_naming",
+   "status": "通过",
+   "measured": [],
+   "target": "网格对象以 BODY_、RIGID_、EYE_、TEETH_、TONGUE_、MEMB_、COVER_、PROP_ 之一为前缀",
+   "evidence": [],
+   "fail_code": null,
+   "hint": "",
+   "note": "",
+   "time": "2026-11-12T05:19:20Z"
+  },
+  {
+   "checker_id": "SEAM.watertight",
+   "status": "通过",
+   "measured": {
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "inconsistent_edges": 0,
+    "degenerate_faces": 0,
+    "duplicate_vertices": 0,
+    "components": 1,
+    "signed_volume": 0.09303889479121756,
+    "watertight": true,
+    "ngons": 18
+   },
+   "target": "单一连通分量、无边界边（登记开口除外）、无非流形",
+   "evidence": [],
+   "fail_code": null,
+   "hint": "",
+   "note": "",
+   "time": "2026-11-12T05:19:21Z"
+  },
+  {
+   "checker_id": "SEAM.intersection",
+   "status": "通过",
+   "measured": {},
+   "target": "重叠三角对数 = 0",
+   "evidence": [],
+   "fail_code": null,
+   "hint": "",
+   "note": "",
+   "time": "2026-11-12T05:19:21Z"
+  },
+  {
+   "checker_id": "SEAM.root_anchor",
+   "status": "通过",
+   "measured": {
+    "phi": {},
+    "violations": []
+   },
+   "target": "−δ_max ≤ Φ_host ≤ 0",
+   "evidence": [],
+   "fail_code": null,
+   "hint": "",
+   "note": "不满足者沿宿主表面最近点法线逆向吸附后复检",
+   "time": "2026-11-12T05:19:21Z"
+  }
+ ]
+}

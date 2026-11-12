@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """bl_fusion.py —— 阶段 S4F 融合与焊接：把有机肌肉体积的制作单元融合为单一皮肤流形，并做四边形重拓扑与细节回贴（依赖 bpy）。
 
-流程（细则 02 §7.6、§15）：fuse 合并副本并体素重网格 → smooth_band 在登记的交界带内做不缩体积的平滑 → retopo_quads 四边形重网格
-→ shrinkwrap_to 把重拓扑网格贴回融合高模 → add_multires 建立雕刻用的多级细分。每一步返回操作记录；融合前后的水密性由 metrics_mesh.mesh_health 给出。
+流程（细则 02 §7.6、§15）：fuse 合并副本、体素重网格并清理退化面（clean_mesh）→ smooth_band 在登记的交界带内做不缩体积的平滑 → retopo_quads 四边形重网格（算子未完成、四边面占比不足或不闭合时 ok 为假）
+→ shrinkwrap_to 把重拓扑网格贴回融合高模 → add_multires 建立雕刻用的多级细分。每一步返回操作记录；水密性按多边形的边统计（bl_util.polygon_health）。
 体素尺寸、目标面数、细分级别来自规格文件（由最小特征尺寸与面数预算推出），本脚本不设资产数值，也不提供比规格更粗的缺省。
 刚性角质件、薄壳张力膜、簇状与样条构件不参与融合（细则 02 §4.4），不要传入。原制作单元保留不动，融合在其副本上进行。
-适用版本：Blender 3.0 及以上。未在 Blender 中运行验证。算子参数按所用版本检测，被忽略的参数写入记录。
+适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9。算子参数按所用版本检测，被忽略的参数写入记录。
 用法（Blender 内）：
   import bl_fusion as bf
   bf.fuse(["BODY_head", "BODY_neck", …], "BODY_skin_high", voxel_size=规格值)
@@ -23,8 +23,25 @@ bpy = bu.bpy
 
 
 def _health(o):
-    V = bu.get_vertices(o, world=True)
-    return mm.mesh_health(V, bu.get_triangles(o))
+    return bu.polygon_health(o)
+
+
+def clean_mesh(o, merge_dist=None):
+    """清理退化面与重合顶点（体素重网格与布尔之后常见），使网格满足水密与四边形重网格的前提。merge_dist 缺省取包围盒对角线的百万分之一。"""
+    import bmesh
+    V = bu.get_vertices(o)
+    d = float(np.linalg.norm(V.max(axis=0) - V.min(axis=0))) * 1e-6 if merge_dist is None else float(merge_dist)
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    n0 = len(bm.faces)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=d)
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges[:], dist=d)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.to_mesh(o.data)
+    n1 = len(bm.faces)
+    bm.free()
+    o.data.update()
+    return {"faces_before": n0, "faces_after": n1, "merge_dist": d}
 
 
 def fuse(part_names, out_name, voxel_size, collection="FUSED"):
@@ -49,8 +66,9 @@ def fuse(part_names, out_name, voxel_size, collection="FUSED"):
     if hasattr(mod, "use_smooth_shade"):
         mod.use_smooth_shade = True
     bu.apply_modifier(o, mod.name)
+    cleaned = clean_mesh(o)
     h = _health(o)
-    return {"op": "fit", "step": "fuse", "object": o.name, "parts": list(part_names), "voxel_size": float(voxel_size),
+    return {"op": "fit", "step": "fuse", "object": o.name, "parts": list(part_names), "voxel_size": float(voxel_size), "cleanup": cleaned,
             "triangles": int(len(bu.get_triangles(o))), "health": h,
             "ok": bool(h["watertight"] and h["components"] == 1)}
 
@@ -88,8 +106,14 @@ def retopo_quads(high_name, out_name, target_faces, use_symmetry=True, collectio
     result = bpy.ops.object.quadriflow_remesh(**kw)
     me = o.data
     quads = sum(1 for p in me.polygons if len(p.vertices) == 4)
-    return {"op": "fit", "step": "retopo_quads", "object": o.name, "operator_result": sorted(result), "ignored_params": ignored,
-            "faces": len(me.polygons), "quad_ratio": quads / max(len(me.polygons), 1), "health": _health(o)}
+    ratio = quads / max(len(me.polygons), 1)
+    h = _health(o)
+    ok = bool("FINISHED" in result and ratio > 0.9 and h["boundary_edges"] == 0 and h["nonmanifold_edges"] == 0 and h["components"] == 1)
+    rec = {"op": "fit", "step": "retopo_quads", "object": o.name, "operator_result": sorted(result), "ignored_params": ignored,
+           "faces": len(me.polygons), "target_faces": int(target_faces), "quad_ratio": ratio, "health": h, "ok": ok}
+    if not ok:
+        rec["note"] = "重网格未完成或结果不是封闭四边形网格：输入须为流形且法向一致（先对高模运行 clean_mesh 并确认水密），再重做"
+    return rec
 
 
 def shrinkwrap_to(low_name, high_name, apply=True):

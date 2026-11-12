@@ -7,7 +7,7 @@
    +Y 为视线、长轴或齿弓前方，+Z 为上方或外表面法向）, …该类部件的参数（与 gen_parts 对应函数的参数同名）}
 对象命名按变形性质加前缀（references/deliverables.md §2）：眼 EYE_，齿 TEETH_，叶状薄壳与羽 RIGID_ 或 COVER_，薄膜 MEMB_。
 开口（口腔、鼻孔、耳道）用布尔差集在皮肤上切出，并保留内衬网格；布尔之后必须重跑水密与非预期相交检查（bl_checks）。
-适用版本：Blender 3.0 及以上。未在 Blender 中运行验证。
+适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9。
 """
 import numpy as np
 
@@ -145,25 +145,28 @@ def cut_cavity(skin_name, part, collection="PARTS"):
     skin = bu.obj(skin_name)
     V, Q, T = gm.sweep_mesh(part["stations"], int(part.get("segments", 16)), part.get("up_hint", (0.0, 0.0, 1.0)))
     cutter = bu.new_mesh_object("HELPER_cavity_" + part["id"], V, [tuple(q) for q in Q] + [tuple(t) for t in T], collection)
-    before = mm.mesh_health(bu.get_vertices(skin, world=True), bu.get_triangles(skin))
+    before = bu.polygon_health(skin)
     mod = skin.modifiers.new("cavity_" + part["id"], "BOOLEAN")
     mod.operation = "DIFFERENCE"
     mod.object = cutter
     solvers = [i.identifier for i in mod.bl_rna.properties["solver"].enum_items]
     mod.solver = "EXACT" if "EXACT" in solvers else solvers[0]
     bu.apply_modifier(skin, mod.name)
+    import bl_fusion
+    bl_fusion.clean_mesh(skin)
     cutter.hide_render = True
-    after = mm.mesh_health(bu.get_vertices(skin, world=True), bu.get_triangles(skin))
+    after = bu.polygon_health(skin)
     ok = bool(after["watertight"] and after["components"] == 1 and after["signed_volume"] < before["signed_volume"])
     return {"op": "sculpt", "step": "cut_cavity", "part": part["id"], "skin": skin.name, "cutter": cutter.name, "solver": "EXACT" if "EXACT" in solvers else solvers[0],
             "before": before, "after": after, "ok": ok,
-            "note": "ok 为假时：切割体没有与皮肤相交、或布尔产生了非流形；调整站位后在皮肤的冻结存档上重做"}
+            "note": "ok 为假时：切割体没有与皮肤相交、或布尔产生了非流形；调整站位后在皮肤的冻结存档上重做。开口周围会出现三角面与多边面（after.ngons），"
+                    "须在开口处重新布成环绕开口的四边环线后再进入 S5"}
 
 
 def add_joint_loops(obj_name, center, axis, offsets, radius):
     """重拓扑后在关节处补加横向环线：在 center 沿 axis 方向偏移 offsets 的各平面上对网格做平面切分（只加边，不移动顶点）。
     offsets：相对 center 的有符号距离列表；radius：只切分面心到 center 距离不超过 radius 的面（避免切到被同一平面穿过的其他肢体或躯干）。返回切分前后带内的环线计数（gen_parts.ring_stations）与四边面占比；
-    切分把不垂直于骨轴的面切成三角或多边时四边面占比会下降——此时改为调整重拓扑的走向，不强行保留。"""
+    只适用于布线已垂直于骨轴的关节（before.aligned 为真）；不满足时 ok=False 并说明须重新布线。"""
     bu.need_bpy()
     import bmesh
     from mathutils import Vector
@@ -176,7 +179,7 @@ def add_joint_loops(obj_name, center, axis, offsets, radius):
 
     def report():
         V = bu.get_vertices(o, world=True)
-        return gp.ring_stations(V, [tuple(p.vertices) for p in o.data.polygons], center, a, half)
+        return gp.ring_stations(V, [tuple(p.vertices) for p in o.data.polygons], center, a, half, radius)
     before = report()
     bm = bmesh.new()
     bm.from_mesh(o.data)
@@ -195,12 +198,17 @@ def add_joint_loops(obj_name, center, axis, offsets, radius):
     bm.free()
     o.data.update()
     after = report()
-    return {"op": "repair", "step": "joint_loops", "object": o.name, "before": before, "after": after, "added": after["rings"] - before["rings"],
-            "ok": after["rings"] > before["rings"] and after["quad_fraction"] >= before["quad_fraction"] - 1e-9}
+    rec = {"op": "repair", "step": "joint_loops", "object": o.name, "before": before, "after": after, "added": after["rings"] - before["rings"],
+           "ok": after["rings"] > before["rings"] and before["aligned"] and after["quad_fraction"] >= before["quad_fraction"] - 1e-9}
+    if not before["aligned"]:
+        rec["note"] = "该关节处的布线不垂直于骨轴（alignment = %.2f）：平面切分会把四边面切成三角与多边面，不能用补环线解决，须按 02 §6 重新布线" % before["alignment"]
+    elif after["quad_fraction"] < before["quad_fraction"] - 1e-9:
+        rec["note"] = "切分使四边面占比下降：回退本步并重新布线"
+    return rec
 
 
 def topology_report(obj_name, joints, zones):
-    """拓扑数据：各关节带内的环线圈数（joints：[{"name","center","axis","half_width"}]）与落在主变形区内的极点（zones：[{"name","center","radius"}]）。
+    """拓扑数据：各关节带内的环线圈数（joints：[{"name","center","axis","half_width","radius"}]）与落在主变形区内的极点（zones：[{"name","center","radius"}]）。
     判定见 02 §6、§15 与 07 §4.4：主要关节 2–3 圈（默认 3 圈），极点不得位于关节、口角、眼周的主变形区。"""
     bu.need_bpy()
     from abs_common import P
@@ -210,8 +218,8 @@ def topology_report(obj_name, joints, zones):
     lo = P("seam", "joint_loops")[0]
     rings = {}
     for j in joints:
-        r = gp.ring_stations(V, faces, j["center"], j["axis"], j["half_width"])
-        rings[j["name"]] = dict(r, ok=r["rings"] >= lo)
+        r = gp.ring_stations(V, faces, j["center"], j["axis"], j["half_width"], j.get("radius"))
+        rings[j["name"]] = dict(r, ok=r["aligned"] and r["rings"] >= lo)
     poles = gp.pole_vertices(len(V), faces, zones, V)
     bad_zones = {k: v for k, v in poles["in_zones"].items() if v}
     return {"op": "gate_eval", "step": "topology_report", "object": o.name, "joint_rings": rings, "pole_count": len(poles["poles"]),

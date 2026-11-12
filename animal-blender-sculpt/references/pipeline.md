@@ -133,7 +133,7 @@
 | S3 | 口腔、鼻孔、耳道开口与内衬；齿列；耳廓等叶状薄壳 | `bl_parts.cut_cavity`、`build_teeth`、`build_leaf` | `parts` |
 | S3、S4、S7 | 一级形、二级形、三级形的加形与局部修复 | `bl_sculpt.apply_ops`；冻结基线 `bl_sculpt.save_baseline` | `sculpt_ops` |
 | S4F | 融合为单一皮肤 | `bl_fusion.fuse`、`smooth_band` | `fusion` |
-| S4F | 重拓扑、回贴、多级细分 | `bl_fusion.retopo_quads`、`shrinkwrap_to`、`add_multires` | `fusion` |
+| S4F | 重拓扑（前先清理退化面）、回贴、多级细分 | `bl_fusion.clean_mesh`、`retopo_quads`、`shrinkwrap_to`、`add_multires` | `fusion` |
 | S4F、S5 | 关节环线补加；环线圈数与极点报告 | `bl_parts.add_joint_loops`、`topology_report` | `topology` |
 | S5b | 初始权重与清理；扭转骨与权重拆分；修正形态键 | `bl_rig.bind_auto_weights`、`cleanup_weights`；`bl_rig_ext.add_twist_bones`、`add_corrective_shape` | `rig.weight_whitelist`、`rig.twist`、`rig.correctives` |
 | S5b、S6、S7 | 压力姿势集 | `bl_rig.key_stress_poses` | `rig.stress_poses` |
@@ -141,20 +141,20 @@
 | S6 | 方向场 | `bl_coverings.build_direction_field` | `coverings.direction_guides` |
 | S6 | 羽、鳞、甲片铺设；毛发卡片；离线毛发曲线 | `bl_coverings.scatter_units`、`build_hair_cards`；`bl_groom.build_strands` | `coverings.layers` |
 | S6 | 薄膜（翼膜、鳍膜、蹼）；逐枚飞羽与尾羽的扇形排布与扇形骨 | `bl_parts.build_membrane`、`build_feather_fan`；`bl_rig_ext.add_fan_bones` | `parts`、`rig.fans` |
-| S7 | 刚性件绑单骨 | `bl_rig.bind_rigid` | `rig.rigid_objects` |
+| S6、S7 | 覆盖层权重转移（每个单元按根点取主体皮肤权重，整片同权重）；刚性件绑单骨 | `bl_rig.transfer_cover_weights`、`bind_rigid` | `coverings.layers`、`rig.rigid_objects` |
 | S8 | 材质基础层；花纹与分带贴图；结构色；毛发卡片贴图 | `bl_materials.build_material`、`assign_material`；`bl_patterns.synth_pattern_maps`、`add_view_color_shift`；`bl_groom.write_card_textures` | `material_units`、`coverings.cards_textures` |
-| S8 | UV 展开与纹素密度 | `bl_materials.unwrap_and_check` | — |
-| S8 | 色彩标尺 | `bl_materials.build_color_ruler`、`read_color_ruler` | `color_roles` |
+| S8 | UV 展开与纹素密度（主体皮肤按缝线展开，缝线须延伸到每条肢体、尾与头部；硬表面件可用按法线夹角自动分岛） | `bl_materials.unwrap_and_check`（`method="seams"` 或 `"smart"`） | — |
+| S8 | 色彩标尺：建卡片、建两台正交相机（一台看朝主光与朝上的两排，一台从背光侧看背阴排）、各渲染一张后读数 | `bl_materials.build_color_ruler`、`build_ruler_cameras`、`read_color_ruler` | `color_roles` |
 | S8、S9 | 比较光照求解与校色轮 | `bl_light.render_normal_map`、`render_index_map`、`measure_view`、`solve_view`、`correction_round` | `lighting`、`material_units` |
 | S8、SX | 烘焙与通道打包 | `bl_bake.bake_map`、`bake_derived`；`bl_materials.pack_orm_png` | `texture_lineage` |
-| S8a | 移动循环、关键姿势动作、烘焙到 DEF 骨、循环闭合 | `bl_anim.make_locomotion`、`key_poses`、`bake_to_def`、`check_loop` | `animations` |
+| S8a | 移动循环、关键姿势动作、烘焙到 DEF 骨（烘焙后在停用 DEF 骨约束的条件下回放核对）、循环闭合 | `bl_anim.make_locomotion`、`key_poses`、`bake_to_def`、`use_baked`、`check_loop` | `animations` |
 | S8a | 次级运动：模拟烘焙或引擎侧配置 | `bl_secondary.bake_chain`、`write_engine_config` | `rig.secondary_motion` |
 | SX | 交付级派生、骨删减、LOD 链、Impostor 渲染与图集拼合 | `bl_lod.derive_level`、`reduce_bones`、`build_lod_chain`、`render_impostor_atlas`；`post_export.py atlas` | `lod`、`target.budget_overrides` |
-| SX | 导出与往返测试、压缩、预览器、引擎导入核对清单 | `bl_export.export_level`、`roundtrip_check`；`post_export.py compress`；`build_preview.py`；`post_export.engine_import_checklist` | — |
+| SX | 导出（烘焙片段经 NLA 轨道逐个写入）、导出文件内容核对、往返测试、压缩、预览器、引擎导入核对清单 | `bl_export.export_level`、`inspect_glb`、`roundtrip_check`；`post_export.py compress`；`build_preview.py`；`post_export.engine_import_checklist` | — |
 
 **脚本覆盖不到、仍须按细则现场处理的部分**（同样逐步记入台账并通过对应闸口；不得因没有现成脚本而省略）：
 
-1. 重拓扑走向的整体调整：`add_joint_loops` 只在已有布线上补加横向环线，`topology_report` 只报告圈数与极点；环线不顺肌肉走向、极点落在主变形区时，须按 02 §6、07 §4.4 重新布线。
+1. 重拓扑走向的整体调整：自动重拓扑的布线一般不与肢体轴线对齐。`topology_report` 报告各关节带的环线圈数、布线是否与骨轴对齐（`aligned`）与极点；`add_joint_loops` 只在已对齐的布线上补加横向环线，未对齐时返回 `ok` 为假。环线不顺肌肉走向、未与骨轴对齐、极点落在主变形区时，须按 02 §6、07 §4.4 重新布线。
 2. 部件标注图的绘制：`ref_mask.py` 给出掩膜、颜色聚类与统计，把聚类结果归并成解剖部件仍须按 01 §3、§7.5 判断并经 RP01 审查。
 3. 面部表情、口唇与眼睑的完整控制（07 §7.6），以及体制模板之外的特殊控制器。
 4. 脚本提供的花纹类型（斑点、环斑、条纹、网纹、斑驳、环带、渐变）之外的花纹，如逐枚羽片上的横斑、鳞片单元级的色差、毛干分带的着色器实现（03 §8）；按 `pattern_synth.py` 的同一思路扩写花纹场。

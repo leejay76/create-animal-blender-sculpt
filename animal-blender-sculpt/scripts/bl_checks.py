@@ -8,7 +8,7 @@
   - R0（07 §4.2、§4.4）：变换已应用、对称、四边面占比、极点
   - R2（07 §6.9）：权重和、影响数、白名单串扰、刚性件单骨
   - 冻结回归（04 §0.3）：编辑区域外顶点位移
-适用版本：Blender 3.0 及以上。未在 Blender 中运行验证；首次使用前在 Blender 内运行 selfproof() 完成本文件检查器的自证。
+适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9；首次使用前在 Blender 内运行 selfproof() 完成本文件检查器的自证。
 每个检查器先过自证（09 §6）：selfproof() 用带单一缺陷的对照几何逐个证明检查器分辨得出好坏，未通过者一律输出“不可判断”。
 门限一律从验收契约读取（contract.threshold），没有契约时不得判定通过。
 用法：blender --background file.blend --python bl_checks.py -- --contract DIR --spec asset_spec.json --out report.json
@@ -181,8 +181,12 @@ def check_watertight(body_name, registered_opening_loops=0):
     g = _guard("SEAM.watertight")
     if g:
         return g
-    V, F = bm.mesh_arrays(body_name)
-    h = mm.mesh_health(V, F)
+    import bl_util
+    obj = bpy.data.objects.get(body_name)
+    if obj is None:
+        return checker_result("SEAM.watertight", UNDECIDABLE, fail_code="REGION_NOT_FOUND", note="对象 %s 不存在" % body_name)
+    # 按多边形的边检查流形性（三角化对角线不是网格边）；带修改器时检查评估后的网格
+    h = bl_util.polygon_health(obj, evaluated=bool(obj.modifiers))
     ok = (h["components"] == 1 and h["nonmanifold_edges"] == 0 and h["degenerate_faces"] == 0 and h["duplicate_vertices"] == 0
           and h["inconsistent_edges"] == 0 and (h["boundary_edges"] == 0 or registered_opening_loops > 0))
     note = "存在登记开口时，边界边须全部属于登记开口并由下层结构封闭，另行逐环核对" if registered_opening_loops else ""

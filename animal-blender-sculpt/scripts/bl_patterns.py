@@ -6,7 +6,7 @@
   add_view_color_shift 结构色与虹彩：按视角在给定的若干颜色之间过渡（Layer Weight → 色带 → 混入底色或接入薄膜插口）；
                        优先用 Principled 的薄膜插口，取不到时用色移近似并在记录中写明（03 §3.3、§8；04 §12）。
 材质单元规格中的 pattern 段见 pattern_synth.py 文件头；花纹层的颜色先经 color_tools.project_to_prior 投影。
-适用版本：Blender 3.0 及以上。未在 Blender 中运行验证。节点类型名按 hasattr(bpy.types, …) 检测；混合节点在不同版本的类型名不同，逐个尝试。
+适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9。节点类型名按 hasattr(bpy.types, …) 检测；混合节点在不同版本的类型名不同，逐个尝试。
 """
 import os
 

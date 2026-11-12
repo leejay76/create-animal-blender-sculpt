@@ -444,6 +444,38 @@ def limit_influences(W, max_influences):
     return W
 
 
+def vertex_components(n_vertices, edges):
+    """顶点连通分量标签（并查集）。edges：(E, 2)。返回长度 n_vertices 的整数标签数组，标签从 0 连续编号。"""
+    parent = np.arange(int(n_vertices), dtype=np.int64)
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for a, b in np.asarray(edges, dtype=np.int64).reshape(-1, 2):
+        ra, rb = find(int(a)), find(int(b))
+        if ra != rb:
+            parent[max(ra, rb)] = min(ra, rb)
+    roots = np.array([find(i) for i in range(int(n_vertices))], dtype=np.int64)
+    _, labels = np.unique(roots, return_inverse=True)
+    return labels
+
+
+def unit_root_weights(labels, root_dist, sample_weights, max_influences):
+    """覆盖层单元（每张卡片、每枚羽、每片鳞为一个连通分量）的整片同权重：每个单元取离宿主表面最近的顶点为根点，
+    用根点处从宿主插值得到的权重（sample_weights 的对应行）作为整个单元的权重，限制影响数后归一（07 §6.6）。
+    返回 (W (N, B), 每个单元的根点顶点索引)。"""
+    labels = np.asarray(labels, dtype=np.int64); d = np.asarray(root_dist, dtype=np.float64)
+    S = np.asarray(sample_weights, dtype=np.float64)
+    order = np.lexsort((d, labels))
+    first = np.r_[True, labels[order][1:] != labels[order][:-1]]
+    roots = order[first]                               # 每个标签中距离最小的顶点
+    Wu = limit_influences(S[roots], max_influences)
+    return Wu[labels], roots
+
+
 # ---------------- UV 与贴图 ----------------
 
 def texel_density(V, F, UV_per_corner, texture_px):
@@ -521,6 +553,12 @@ def selfcheck():
     W = np.array([[0.5, 0.3, 0.2], [0.0, 0.0, 1.0]])
     W2, keep = merge_bone_weights(W, ["a", "b", "c"], {"a": None, "b": "a", "c": "b"}, ["c"])
     res["merge_weights"] = bool(keep == ["a", "b"] and np.allclose(W2, [[0.5, 0.5], [0.0, 1.0]]))
+    lab = vertex_components(7, [[0, 1], [1, 2], [3, 4], [5, 6], [6, 5]])
+    res["vertex_components"] = bool(lab.tolist() == [0, 0, 0, 1, 1, 2, 2])
+    Wt, rt = unit_root_weights(lab, [0.3, 0.1, 0.2, 0.05, 0.4, 0.5, 0.0],
+                               np.array([[1, 0, 0], [0.5, 0.5, 0], [0, 1, 0], [0.2, 0.3, 0.5], [0, 0, 1], [1, 0, 0], [0, 0.25, 0.75]], dtype=float), 2)
+    res["unit_root_weights"] = bool(rt.tolist() == [1, 3, 6] and np.allclose(Wt[0], [0.5, 0.5, 0]) and np.allclose(Wt[2], Wt[0])
+                                    and np.allclose(Wt[4], [0, 0.375, 0.625]) and np.allclose(Wt[5], [0, 0.25, 0.75]) and np.allclose(Wt.sum(1), 1))
     res["limit_influences"] = bool(np.allclose(limit_influences(np.array([[0.4, 0.3, 0.2, 0.1]]), 2), [[4 / 7, 3 / 7, 0, 0]]))
     Vq = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0]], dtype=float)
     td = texel_density(Vq, np.array([[0, 1, 2]]), np.array([[[0, 0], [0.5, 0], [0, 0.5]]]), 1024)

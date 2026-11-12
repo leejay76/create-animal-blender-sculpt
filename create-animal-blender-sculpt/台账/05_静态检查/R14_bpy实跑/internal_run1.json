@@ -1,0 +1,21 @@
+{
+ "problems": [
+  {
+   "type": "purity_evolution",
+   "file": "scripts/bl_materials.py",
+   "line": 94,
+   "text": "点都在组内的面改用该材质；缺省时，若对象此前没有任何有效材质则全部面使用该材质，否则"
+  }
+ ],
+ "stats": {
+  "file_count": 91,
+  "headings": 524,
+  "section_citations_checked": 880,
+  "file_refs_checked": 261,
+  "listed": 90,
+  "actual_non_skill": 90,
+  "description_chars": 387,
+  "scripts_parsed": 41,
+  "function_refs_checked": 199
+ }
+}

@@ -2,7 +2,7 @@
 """bl_util.py —— Blender 侧生成脚本的公共读写函数（依赖 bpy；被 bl_blockout、bl_fusion、bl_sculpt、bl_coverings、bl_rig、bl_anim、
 bl_materials、bl_lod 导入，不单独运行）。
 
-适用版本：Blender 3.0 及以上。未在 Blender 中运行验证。只使用网格数据块的批量读写接口与对象、集合的基本接口。
+适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9。只使用网格数据块的批量读写接口与对象、集合的基本接口。
 约定：全部生成脚本的参数来自资产规格文件；每个生成函数返回一条操作记录（dict），由调用方写入生产台账（scripts/ledger.py）。
 """
 import numpy as np
@@ -134,6 +134,80 @@ def set_group_weights(o, group_name, w, threshold=0.0):
         if x > threshold:
             vg.add([i], float(x), "REPLACE")
     return vg
+
+
+def polygon_health(o, evaluated=False):
+    """多边形网格的健康检查：边的流形性与绕向一致性按多边形的边统计（四边面与多边面的三角化对角线不是网格边，不参与统计），
+    体积、连通分量、退化面与重合顶点按三角化结果统计。返回与 metrics_mesh.mesh_health 同名的字段。
+    evaluated 为真时检查评估后的网格（含修改器与当前姿态），用于带修改器的对象。"""
+    eo = o.evaluated_get(bpy.context.evaluated_depsgraph_get()) if evaluated else None
+    me = eo.to_mesh() if evaluated else o.data
+    try:
+        me.calc_loop_triangles()
+        V = np.empty(len(me.vertices) * 3, dtype=np.float64)
+        me.vertices.foreach_get("co", V)
+        M = np.array(o.matrix_world)
+        V = V.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
+        F = np.empty(len(me.loop_triangles) * 3, dtype=np.int64)
+        me.loop_triangles.foreach_get("vertices", F)
+        h = dict(mm.mesh_health(V, F.reshape(-1, 3)))
+        count, directed = {}, {}
+        ngons = 0
+        for p in me.polygons:
+            vs = list(p.vertices)
+            ngons += 1 if len(vs) > 4 else 0
+            for a, b in zip(vs, vs[1:] + vs[:1]):
+                k = (min(a, b), max(a, b))
+                count[k] = count.get(k, 0) + 1
+                directed[(a, b)] = directed.get((a, b), 0) + 1
+    finally:
+        if evaluated:
+            eo.to_mesh_clear()
+    h["boundary_edges"] = sum(1 for c in count.values() if c == 1)
+    h["nonmanifold_edges"] = sum(1 for c in count.values() if c > 2)
+    h["inconsistent_edges"] = sum(1 for (a, b), c in directed.items() if c > 1 or (count[(min(a, b), max(a, b))] == 2 and (b, a) not in directed))
+    h["ngons"] = ngons
+    h["watertight"] = bool(h["boundary_edges"] == 0 and h["nonmanifold_edges"] == 0 and h["inconsistent_edges"] == 0
+                           and h["degenerate_faces"] == 0 and h["duplicate_vertices"] == 0)
+    return h
+
+
+class def_constraints_muted:
+    """上下文管理器：暂时停用 DEF 骨上的全部约束。播放、检查或导出“已烘焙到 DEF 骨”的动画时必须停用，
+    否则 IK 等约束会覆盖烘焙出的关键帧，DEF 骨仍跟随（静止的）控制骨。"""
+
+    def __init__(self, arm):
+        self.arm, self.prev = arm, []
+
+    def __enter__(self):
+        for pb in self.arm.pose.bones:
+            if self.arm.data.bones[pb.name].use_deform:
+                for c in pb.constraints:
+                    attr = "enabled" if hasattr(c, "enabled") else "mute"
+                    self.prev.append((c, attr, getattr(c, attr)))
+                    setattr(c, attr, False if attr == "enabled" else True)
+        bpy.context.view_layer.update()
+        return self
+
+    def __exit__(self, *exc):
+        for c, attr, v in self.prev:
+            setattr(c, attr, v)
+        bpy.context.view_layer.update()
+        return False
+
+
+def def_bone_positions(arm, frames):
+    """各帧 DEF 骨头部的世界位置：{骨名: (帧数, 3)}。"""
+    scene = bpy.context.scene
+    cur = scene.frame_current
+    names = [b.name for b in arm.data.bones if b.use_deform]
+    out = {n: [] for n in names}
+    for f in frames:
+        scene.frame_set(int(f))
+        for n in names:
+            out[n].append(np.array(arm.matrix_world @ arm.pose.bones[n].head))
+    scene.frame_set(cur)
+    return {k: np.array(v) for k, v in out.items()}
 
 
 def supported_kwargs(op, kwargs):

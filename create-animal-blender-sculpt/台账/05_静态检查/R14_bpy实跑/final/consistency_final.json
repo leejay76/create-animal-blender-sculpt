@@ -1,0 +1,82 @@
+{
+ "checked_values": 317,
+ "problems": [],
+ "skipped_non_reference_sources": [
+  {
+   "key": "metrology.surface_samples_refine",
+   "src": "补充"
+  },
+  {
+   "key": "delivery.texture_px",
+   "src": "references/deliverables.md §1"
+  },
+  {
+   "key": "delivery.tri_budget_body",
+   "src": "补充"
+  },
+  {
+   "key": "delivery.tri_budget_cards",
+   "src": "补充"
+  },
+  {
+   "key": "delivery.lod_chain",
+   "src": "补充"
+  },
+  {
+   "key": "delivery.lod_switch_screen_frac",
+   "src": "补充"
+  },
+  {
+   "key": "delivery.def_bone_budget",
+   "src": "补充"
+  },
+  {
+   "key": "delivery.anim_fps",
+   "src": "补充"
+  },
+  {
+   "key": "delivery.uv_texel_uniformity_tol",
+   "src": "补充"
+  },
+  {
+   "key": "delivery.bake_margin_px",
+   "src": "补充"
+  },
+  {
+   "key": "delivery.preview_embed_level",
+   "src": "references/previewer.md §1"
+  },
+  {
+   "key": "delivery.preview_embed_max_mb",
+   "src": "补充"
+  },
+  {
+   "key": "render.accept_samples",
+   "src": "补充"
+  },
+  {
+   "key": "render.accept_adaptive_threshold",
+   "src": "补充"
+  },
+  {
+   "key": "render.accept_long_edge_px",
+   "src": "补充"
+  },
+  {
+   "key": "render.closeup_long_edge_px",
+   "src": "补充"
+  },
+  {
+   "key": "render.bake_samples_ao",
+   "src": "补充"
+  },
+  {
+   "key": "render.bake_samples_other",
+   "src": "补充"
+  },
+  {
+   "key": "render.preview_label",
+   "src": "补充"
+  }
+ ]
+}

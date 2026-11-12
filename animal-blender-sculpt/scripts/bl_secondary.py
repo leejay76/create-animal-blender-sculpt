@@ -6,7 +6,7 @@
                         循环片段先预热到首尾闭合。必须在主体动画（bl_anim）已烘焙到 DEF 骨之后执行。
   write_engine_config   引擎侧弹簧骨：输出配置数据文件，随交付说明提供。
 规格文件 rig.secondary_motion.items：[{"chain":[骨名，由根到梢], "stiffness","damping","gravity_scale","substeps","limit_deg","collision":[…]}]。
-适用版本：Blender 3.0 及以上。未在 Blender 中运行验证。逐骨设置姿态矩阵后须刷新依赖图再处理子骨；本脚本按链的顺序逐骨刷新，并在结尾回读段方向与模拟方向的夹角。
+适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9。逐骨设置姿态矩阵后须刷新依赖图再处理子骨；本脚本按链的顺序逐骨刷新，并在结尾回读段方向与模拟方向的夹角。
 """
 import json
 import math
@@ -48,10 +48,11 @@ def bake_chain(arm_name, item, frame_start, frame_end, loop=False, unit_scale=1.
     frames = list(range(int(frame_start), int(frame_end) + 1))
     cur = scene.frame_current
     roots = []
-    for f in frames:
-        scene.frame_set(f)
-        M = MW @ np.array(arm.pose.bones[parent.name].matrix)
-        roots.append((M[:3, :3].copy(), M[:3, 3].copy()))
+    with bu.def_constraints_muted(arm):          # 读取已烘焙片段中父骨的运动
+        for f in frames:
+            scene.frame_set(f)
+            M = MW @ np.array(arm.pose.bones[parent.name].matrix)
+            roots.append((M[:3, :3].copy(), M[:3, 3].copy()))
     g = (0.0, 0.0, -GRAVITY / unit_scale * float(item.get("gravity_scale", 1.0)))
     sub = int(item.get("substeps", 4))
     if loop:

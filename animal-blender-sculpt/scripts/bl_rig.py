@@ -5,9 +5,9 @@
   "bend_vec":[…]（铰链关节必填，决定 roll；07 §5.3）,"joint":"hinge|ball|chain|rigid",
   "limits":{"x":[min,max],"y":[…],"z":[…]}（度；来源按 07 §5.5 写在规格文件，不由本脚本给出）}]
 骨名带 DEF-、CTRL-、MCH- 前缀（templates/rig_templates.json 的命名规则）；关节中心由体表标志点按 07 §5.2 推导后写入 head、tail。
-函数：build_armature、add_ik、bind_auto_weights、cleanup_weights、bind_rigid、apply_pose、key_stress_poses。
-多段腿（趾行、蹄行后肢）的 IK 不在本脚本手写：复用经过验证的绑定生成器的肢体模块（07 §7.2）；add_ik 只用于两段链。
-适用版本：Blender 3.0 及以上。未在 Blender 中运行验证；roll 与权重合并的计算在 gen_math.py（已在无 Blender 环境自检）。
+函数：build_armature、add_ik、bind_auto_weights、cleanup_weights、bind_rigid、transfer_cover_weights、apply_pose、key_stress_poses。
+多段腿（趾行、蹄行后肢）的 IK 不在本脚本：用 bl_rig_ext.add_three_segment_leg 或经过验证的绑定生成器的肢体模块（07 §7.2）；add_ik 只用于两段链。
+适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9；roll 与权重合并的计算在 gen_math.py（已在无 Blender 环境自检）。
 """
 import math
 
@@ -163,6 +163,56 @@ def bind_rigid(obj_name, arm_name, bone_name):
     mod = next((m for m in o.modifiers if m.type == "ARMATURE"), None) or o.modifiers.new("Armature", "ARMATURE")
     mod.object = arm
     return {"op": "build", "step": "bind_rigid", "object": o.name, "bone": bone_name}
+
+
+def transfer_cover_weights(cover_name, body_name, arm_name, max_root_dist=None):
+    """覆盖层权重转移（07 §6.6）：毛羽鳞卡片与小片的每个单元（连通分量）取根点，从最近的主体皮肤面插值权重，整片同权重，避免撕裂。
+    根点取单元中离皮肤表面最近的顶点；面内插值按到该面各顶点距离的倒数加权。max_root_dist 给出时，根点离皮肤超过此距离的单元计入
+    far_units 并使 ok 为假（单元悬空或宿主选错）。主体皮肤须已完成权重清理。"""
+    bu.need_bpy()
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    cover, body, arm = bu.obj(cover_name), bu.obj(body_name), bu.obj(arm_name)
+    bones = [vg.name for vg in body.vertex_groups if vg.name in arm.data.bones and arm.data.bones[vg.name].use_deform]
+    if not bones:
+        raise ValueError("INPUT_ERROR: 主体皮肤 %r 没有变形骨的顶点组；先绑定并清理权重" % body_name)
+    Wb = np.stack([bu.group_weights(body, b) for b in bones], axis=1)
+    Vb = bu.get_vertices(body, world=True)
+    polys = [tuple(p.vertices) for p in body.data.polygons]
+    tree = BVHTree.FromPolygons([Vector(v) for v in Vb], polys)
+    Vc = bu.get_vertices(cover, world=True)
+    n = len(Vc)
+    if n == 0:
+        raise ValueError("INPUT_ERROR: 覆盖层 %r 没有顶点" % cover_name)
+    E = np.empty(len(cover.data.edges) * 2, dtype=np.int64)
+    cover.data.edges.foreach_get("vertices", E)
+    labels = gm.vertex_components(n, E.reshape(-1, 2))
+    dist = np.empty(n)
+    S = np.zeros((n, len(bones)))
+    for i, v in enumerate(Vc):
+        loc, _nrm, fi, d = tree.find_nearest(Vector(v))
+        if fi is None:
+            raise ValueError("NUMERIC_ERROR: 覆盖层顶点 %d 找不到最近的皮肤面" % i)
+        dist[i] = d
+        idx = list(polys[fi])
+        w = 1.0 / np.maximum(np.linalg.norm(Vb[idx] - np.array(loc), axis=1), 1e-9)
+        S[i] = (w[:, None] * Wb[idx]).sum(axis=0) / w.sum()
+    max_inf = int(P("delivery", "max_influences"))
+    W, roots = gm.unit_root_weights(labels, dist, S, max_inf)
+    unbound = int((W.sum(axis=1) < 1e-9).sum())
+    for vg in list(cover.vertex_groups):
+        if vg.name in arm.data.bones:
+            cover.vertex_groups.remove(vg)
+    used = [j for j in range(len(bones)) if W[:, j].max() > 0]
+    for j in used:
+        bu.set_group_weights(cover, bones[j], W[:, j])
+    mod = next((m for m in cover.modifiers if m.type == "ARMATURE"), None) or cover.modifiers.new("Armature", "ARMATURE")
+    mod.object = arm
+    root_d = dist[roots]
+    far = int((root_d > max_root_dist).sum()) if max_root_dist is not None else 0
+    return {"op": "build", "step": "transfer_cover_weights", "object": cover.name, "host": body.name, "units": int(len(roots)), "bones_used": len(used),
+            "max_influences": int((W > 0).sum(axis=1).max()), "weight_sum_min": float(W.sum(axis=1).min()), "root_dist_max": float(root_d.max()),
+            "far_units": far, "unbound_vertices": unbound, "ok": unbound == 0 and far == 0}
 
 
 def apply_pose(arm_name, pose, frame=None):

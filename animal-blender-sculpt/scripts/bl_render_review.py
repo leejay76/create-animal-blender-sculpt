@@ -8,7 +8,7 @@
   - setup_lighting：LA 中性柔光、LB 掠射硬光、LC 逆光、LD 白模、LF 参考匹配光（参数由比较光照求解给出）
   - render_view：渲染并返回带稳定图 ID 的记录；非验收预览必须带“非验收预览”标注，不得作为验收证据
   - render_panorama_set：按审查点渲染图像集
-适用版本：Blender 3.0 及以上。未在 Blender 中运行验证。属性按版本差异先检测再使用。
+适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9。属性按版本差异先检测再使用。
 用法：blender --background file.blend --python bl_render_review.py -- --out DIR --review-point rp02 --L 体长 [--pivot x,y,z] [--lights LA,LB,LC,LD] [--preview 1]
 """
 import json
@@ -207,18 +207,20 @@ def setup_lighting(kind, pivot, L, params=None):
         _orient(o, pos, right, fwd, up)
         made.append(o.name)
 
-    area_w = 100.0 * L * L  # 面光源功率随尺度平方缩放，使不同体量的资产曝光一致；最终曝光由色彩标尺确定
+    # 面光源功率随尺度平方缩放，使不同体量的资产曝光一致。各光照的系数由实测标定：朝主光的白色朗伯卡在 Standard 显示变换下
+    # 线性读数约为其反照率的 0.8–0.9 倍（反照率 0.9 的白卡不溢出）。最终曝光仍由色彩标尺确定（08 §5.5）
+    area_w = 100.0 * L * L
     if kind == "LA":
-        light("LIGHT_LA_key", "AREA", params.get("az", -35), params.get("el", 40), 4 * area_w, size=1.5 * L)
-        light("LIGHT_LA_fill", "AREA", params.get("az", -35) + 100, 15, 1.0 * area_w, size=2.0 * L)
+        light("LIGHT_LA_key", "AREA", params.get("az", -35), params.get("el", 40), 0.78 * area_w, size=1.5 * L)
+        light("LIGHT_LA_fill", "AREA", params.get("az", -35) + 100, 15, 0.12 * area_w, size=2.0 * L)
     elif kind == "LB":
         lo, hi = P("render", "grazing_light_el_deg")
-        light("LIGHT_LB_graze", "SUN", params.get("az", -80), params.get("el", (lo + hi) / 2), 3.0, size=math.radians(1.0))
+        light("LIGHT_LB_graze", "SUN", params.get("az", -80), params.get("el", (lo + hi) / 2), 2.5, size=math.radians(1.0))
     elif kind == "LC":
-        light("LIGHT_LC_back", "AREA", params.get("az", 165), params.get("el", 20), 6 * area_w, size=1.0 * L)
+        light("LIGHT_LC_back", "AREA", params.get("az", 165), params.get("el", 20), 0.7 * area_w, size=1.0 * L)
         light("LIGHT_LC_fill", "AREA", 0, 10, 0.3 * area_w, size=2.0 * L)
     elif kind == "LD":
-        light("LIGHT_LD_top", "AREA", 0, 80, 4 * area_w, size=2.5 * L)
+        light("LIGHT_LD_top", "AREA", 0, 80, 0.65 * area_w, size=2.5 * L)
     elif kind == "LF":
         for k in ("az", "el", "key_strength"):
             if k not in params:
@@ -227,7 +229,7 @@ def setup_lighting(kind, pivot, L, params=None):
     else:
         raise ValueError("INPUT_ERROR: 未知光照 %r（可用 LA、LB、LC、LD、LF）" % kind)
     # 环境光强度：各光照的固定缺省；LF 取比较光照求解结果。最终曝光由色彩标尺确定（08 §5.5）
-    env_default = {"LA": 0.3, "LB": 0.02, "LC": 0.05, "LD": 0.5, "LF": 0.0}[kind]
+    env_default = {"LA": 0.05, "LB": 0.02, "LC": 0.05, "LD": 0.25, "LF": 0.0}[kind]
     _set_world(params.get("env_strength", env_default))
     return made
 
@@ -268,7 +270,7 @@ def render_view(scene, cam_obj_name, out_dir, image_id, settings_record, purpose
 
 
 def render_panorama_set(scene, pivot, L, out_dir, review_point, round_no=1, lights=("LA",), acceptance=True, light_params=None):
-    """按审查点渲染 10 个全景机位 × 指定光照，返回图像记录列表。"""
+    """按审查点渲染 10 个全景机位 × 指定光照，返回 {"settings": 渲染设置记录, "images": 图像记录列表}。始终使用完整的验收或预览规格，不接受降低分辨率的参数。"""
     require_safe_name(review_point)
     os.makedirs(out_dir, exist_ok=True)
     rec = apply_review_settings(scene, acceptance)

@@ -101,7 +101,7 @@
   "pole_zones": [],
   "joint_loop_offsets": {}
  },
- "_topology": "scripts/bl_parts.py 的拓扑输入：joints [{\"name\", \"center\", \"axis\", \"half_width\"}]；pole_zones [{\"name\", \"center\", \"radius\"}]（关节、口角、眼周等主变形区）；joint_loop_offsets {关节名: [沿骨轴的偏移…]}（需要补加环线处）",
+ "_topology": "scripts/bl_parts.py 的拓扑输入：joints [{\"name\", \"center\", \"axis\", \"half_width\", \"radius\"}]（radius 为该关节处肢体的包围半径，只统计与补加此半径内的环线，避免波及相邻肢体）；pole_zones [{\"name\", \"center\", \"radius\"}]（关节、口角、眼周等主变形区）；joint_loop_offsets {关节名: [沿骨轴的偏移…]}（需要补加环线处）",
  "fusion": {
   "parts": [],
   "voxel_size": null,

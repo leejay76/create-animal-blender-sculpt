@@ -17,7 +17,7 @@ import numpy as np
 import color_tools as ct
 
 
-def groom_strands(roots, normals, flow, length, segments=8, lift_deg=25.0, droop=0.12, gravity=(0.0, 0.0, -1.0), gravity_weight=0.0,
+def groom_strands(roots, normals, flow, length, segments=8, lift_deg=25.0, droop=0.04, gravity=(0.0, 0.0, -1.0), gravity_weight=0.0,
                   clump_size=0, clump_strength=0.0, curl_amp=0.0, curl_turns=0.0, noise=0.0, length_jitter=0.0, seed=0):
     """roots、normals、flow：(n, 3)，世界坐标；length：标量或 (n,)。返回 (n, segments + 1, 3)。
     droop：每段向表面回落的弧度；gravity_weight：0–1，每段向重力方向偏转的比例（长毛、鬃、尾毛取较大值）；
@@ -61,13 +61,19 @@ def groom_strands(roots, normals, flow, length, segments=8, lift_deg=25.0, droop
             a = 2 * math.pi * curl_turns * t[k] + ph
             out[:, k] += (curl_amp * L * t[k])[:, None] * (np.cos(a)[:, None] * B + np.sin(a)[:, None] * Nn * 0.5)
     if clump_size and clump_strength:
-        order = np.argsort(P @ np.array([0.7548, 0.5698, 0.3247]), kind="stable")   # 空间上相邻的毛归为一簇
-        for c in range(0, n, int(clump_size)):
-            idx = order[c:c + int(clump_size)]
-            lead = idx[len(idx) // 2]
-            for k in range(1, segments + 1):
-                w = clump_strength * (k / segments) ** 1.5
-                out[idx, k] = (1 - w) * out[idx, k] + w * (out[lead, k] + (out[idx, 0] - out[lead, 0]) * (1 - k / segments))
+        m = max(1, int(round(n / float(clump_size))))
+        leads = rng.choice(n, size=m, replace=False)             # 簇心毛；其余每根毛归入根部最近的簇心
+        owner = np.zeros(n, dtype=np.int64)
+        for i in range(0, n, 4096):
+            owner[i:i + 4096] = np.argmin(np.linalg.norm(P[i:i + 4096, None, :] - P[leads][None, :, :], axis=2), axis=1)
+        lead = leads[owner]
+        for k in range(1, segments + 1):
+            w = clump_strength * (k / segments) ** 1.5
+            out[:, k] = (1 - w) * out[:, k] + w * (out[lead, k] + (out[:, 0] - out[lead, 0]) * (1 - k / segments))
+        for k in range(segments):                                # 收拢后恢复每段长度
+            d = out[:, k + 1] - out[:, k]
+            dn = np.maximum(np.linalg.norm(d, axis=1), 1e-12)
+            out[:, k + 1] = out[:, k] + d / dn[:, None] * (L / segments)[:, None]
     h = ((out - P[:, None, :]) * Nn[:, None, :]).sum(axis=2)       # 不穿入根部切平面
     below = h < 0
     if below.any():
@@ -149,10 +155,13 @@ def selfcheck():
     flat = groom_strands(roots, N, Fd, 0.1, lift_deg=5, droop=0.2)
     res["droop_clamped_to_surface"] = bool(strand_stats(flat, N)["min_height"] >= -1e-12 and strand_stats(flat, N)["tip_height_mean"] < st["tip_height_mean"])
     C = groom_strands(roots, N, Fd, 0.1, lift_deg=30, droop=0.1, clump_size=8, clump_strength=0.8)
-    idx = np.argsort(roots @ np.array([0.7548, 0.5698, 0.3247]), kind="stable")[:8]
-    spread_root = np.linalg.norm(C[idx, 0] - C[idx, 0].mean(axis=0), axis=1).mean()
-    spread_tip = np.linalg.norm(C[idx, -1] - C[idx, -1].mean(axis=0), axis=1).mean()
-    res["clump_converges_tips"] = bool(spread_tip < 0.5 * spread_root and np.array_equal(C[:, 0], roots))
+    def nn(T):   # 梢端到最近邻梢端的平均距离：成簇后应明显变小
+        d = np.linalg.norm(T[:, None, :] - T[None, :, :], axis=2) + np.eye(len(T)) * 9.0
+        return float(d.min(axis=1).mean())
+    res["clump_converges_tips"] = bool(nn(C[:, -1]) < 0.7 * nn(S[:, -1]) and np.array_equal(C[:, 0], roots))
+    cs = strand_stats(C, N)
+    res["clump_keeps_length_and_locality"] = bool(abs(cs["length_mean"] - 0.1) < 1e-9 and cs["min_height"] >= -1e-12
+                                                  and np.linalg.norm(C[:, -1, :2] - C[:, 0, :2], axis=1).max() < 0.2)
     G = groom_strands(roots, N, Fd, 0.3, lift_deg=60, droop=0.0, gravity_weight=0.9)
     res["gravity_pulls_down"] = bool(strand_stats(G, N)["tip_height_mean"] < strand_stats(groom_strands(roots, N, Fd, 0.3, lift_deg=60, droop=0.0), N)["tip_height_mean"])
     K = groom_strands(roots, N, Fd, 0.1, curl_amp=0.1, curl_turns=2, seed=3)

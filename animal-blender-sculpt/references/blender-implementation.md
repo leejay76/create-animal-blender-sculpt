@@ -101,7 +101,7 @@
 | 减面 | Decimate 修改器（`COLLAPSE`，保护 UV 缝与对称）作初稿；关节环线、眼口环线、剪影关键边用顶点组保护；减面后重跑 R2 压力姿势与剪影指标 | — |
 | LOD | 交付级 L2 内含 LOD 链，面数比与切换阈值取自配置；各 LOD 共用骨名 | — |
 | Impostor（交付级 L3） | 固定机位图集渲染（反照率、法线、深度或遮蔽分通道）；烘焙光照只进独立遮蔽通道，不进 BaseColor | — |
-| 导出 | `scripts/bl_export.py`：`export_level` 只传入所用版本算子实际支持的参数并记录被忽略的参数；`roundtrip_check` 做往返测试 | 核对：记录中 `ignored_params` 非空时，按该版本文档找到等效设置后重新导出 |
+| 导出 | `scripts/bl_export.py`：`export_level` 只传入所用版本算子实际支持的参数并记录被忽略的参数，导出后用 `inspect_glb` 读回文件中的节点、蒙皮与动画名；`roundtrip_check` 做往返测试 | 核对：记录中 `ignored_params` 非空时，按该版本文档找到等效设置后重新导出 |
 | glTF 材质扩展 | 透射、体积、绒光、清漆、各向异性、虹彩、IOR、高光、自发光强度等扩展由导出器按 Principled 插口映射 | 核对：所用版本导出器支持的扩展清单；目标引擎导入器支持的扩展清单 |
 | 压缩 | Draco 网格压缩由导出器选项开启；meshopt 与 KTX2/Basis 纹理压缩用 glTF 官方工具链在导出后处理 | 核对：目标引擎导入器是否支持；不支持时同时交付未压缩版本 |
 | 预览器 | `scripts/build_preview.py`，见 `references/previewer.md` | — |
@@ -118,4 +118,4 @@
 6. 渲染引擎枚举：`bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items.keys()`（实时预览引擎的标识在不同版本间变化）。
 7. 查不到或与本文件不一致时，以该版本官方文档为准，按文档写法实现，并把差异记入决策日志；不得凭记忆猜测后直接使用。
 
-本 skill 的全部 Blender 侧脚本（`gpu_setup.py` 与文件名以 `bl_` 开头的脚本）首次在某一 Blender 版本上使用时，先在一个由基本体构成的测试场景上各运行一次，确认无报错且输出合理，再用于资产；`bl_checks.py` 的自证（`selfproof`）必须通过，否则对应检查器输出“不可判断”（09 §6.5）。
+运行验证范围：Blender 侧脚本只在 Blender 5.3 的无界面模式、CPU 设备、基本体测试场景上运行过；GPU 各后端、其他版本、真实资产规模均未运行验证。因此：本 skill 的全部 Blender 侧脚本（`gpu_setup.py` 与文件名以 `bl_` 开头的脚本）首次在某一 Blender 版本或某一 GPU 后端上使用时，先在一个由基本体构成的测试场景上各运行一次，确认无报错且输出合理，再用于资产；`bl_checks.py` 的自证（`selfproof`）必须通过，否则对应检查器输出“不可判断”（09 §6.5）。

@@ -1,0 +1,777 @@
+{
+ "blender": "5.3.0",
+ "steps": 32,
+ "pass": 32,
+ "error": 0,
+ "not_ok": 0,
+ "results": [
+  {
+   "step": "materials.build_material",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "build",
+    "step": "material",
+    "material": "COAT-BODY",
+    "role": "fur_melanin",
+    "final_hex": "#8C6A44",
+    "prior_clamped": false,
+    "sockets_written": {
+     "base_color": "Base Color",
+     "metallic": "Metallic",
+     "roughness": "Roughness",
+     "anisotropy": "Anisotropic"
+    },
+    "sockets_missing": []
+   }
+  },
+  {
+   "step": "materials.assign_material",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "build",
+    "step": "assign_material",
+    "object": "BODY_skin",
+    "material": "COAT-BODY",
+    "slot": 0,
+    "faces": 2393,
+    "ok": true
+   }
+  },
+  {
+   "step": "materials.unwrap_and_check(midline only -> must report failure)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "reported_not_ok": true,
+    "zero_uv_faces": 88,
+    "ok": true
+   }
+  },
+  {
+   "step": "materials.unwrap_and_check(smart)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "build",
+    "step": "unwrap",
+    "object": "BODY_skin",
+    "level": "L3",
+    "method": "smart",
+    "texture_px": 512,
+    "seam_edges": 988,
+    "texel_density_median": 259.14513395762197,
+    "texel_rel_spread": 0.21558843057663907,
+    "zero_uv_faces": 0,
+    "uv_out_of_unit_square": false,
+    "ignored_params": [],
+    "uniformity_tol": 0.1,
+    "note": "rel_spread 是全对象的 P5–P95 相对跨度；同类部件之间的偏差按 uniformity_tol 判定，头、眼周、足的密度不低于身体平均的 2 倍（04 §3.2）。zero_uv_faces 大于 0 表示有面在展开中缩成近零面积：把缝线延伸到该处所在的肢体或末端后重新展开",
+    "ok": true
+   }
+  },
+  {
+   "step": "patterns.synth_pattern_maps",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "bake",
+    "step": "pattern_maps",
+    "object": "BODY_skin",
+    "material": "COAT-BODY",
+    "level": "L3",
+    "size": 512,
+    "raster": {
+     "overlap_texels": 14,
+     "covered_fraction": 0.428131103515625,
+     "filled_fraction": 0.5896949768066406
+    },
+    "layers": [
+     {
+      "id": "spots",
+      "type": "spots",
+      "target_coverage": 0.2,
+      "actual_coverage": 0.20000534606885736,
+      "threshold": 0.628328902005628,
+      "mirror_correlation": 0.05417469971396307
+     }
+    ],
+    "mirrored_layers": [],
+    "files": {
+     "basecolor": "/tmp/claude-0/-home-user-create-animal-blender-sculpt/b471846b-df2e-5ca5-b8f4-842fd00277ec/scratchpad/bt/tex/test_quad_coat_body_basecolor_l3.png",
+     "roughness": "/tmp/claude-0/-home-user-create-animal-blender-sculpt/b471846b-df2e-5ca5-b8f4-842fd00277ec/scratchpad/bt/tex/test_quad_coat_body_roughness_l3.png"
+    },
+    "lineage": {
+     "test_quad_coat_body_basecolor_l3": {
+      "chain": "script",
+      "inputs": []
+     },
+     "test_quad_coat_body_roughness_l3": {
+      "chain": "script",
+      "inputs": []
+     }
+    },
+    "data_images": [
+     "test_quad_coat_body_roughness_l3"
+    ],
+    "ok": "True",
+    "note": "把 lineage 并入规格文件的 texture_lineage、把 data_images 并入 data_images；花纹占比与尺度随后按 03 §9.1 与 05 §10.2 在渲染图上复测"
+   }
+  },
+  {
+   "step": "patterns.add_view_color_shift",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "build",
+    "step": "view_color_shift",
+    "material": "SHELL-IRID",
+    "method": "layer_weight_ramp",
+    "colors": [
+     "#204060",
+     "#208040",
+     "#806020"
+    ],
+    "note": "色移近似不随 glTF 导出：导出时按 03 §7.13 降级为视角相关的色移贴图或渐变，并在报告中写明"
+   }
+  },
+  {
+   "step": "patterns.add_view_color_shift(thin film)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "build",
+    "step": "view_color_shift",
+    "material": "SHELL-IRID",
+    "method": "thin_film",
+    "thickness_nm": 400.0
+   }
+  },
+  {
+   "step": "checks.hard rules on built scene",
+   "ran": true,
+   "ok": true,
+   "result": [
+    {
+     "id": "HARD.metallic_binary",
+     "status": "通过",
+     "m": "[]"
+    },
+    {
+     "id": "V10.material_isolation",
+     "status": "通过",
+     "m": "{'missing_groups': [], 'materials_in_use': ['COAT-BODY']}"
+    },
+    {
+     "id": "HARD.image_usage_inventory",
+     "status": "通过",
+     "m": "{'material_images': [('COAT-BODY', 'test_quad_coat_body_basecolor_l3'), ('COAT-BODY', 'test_quad_coat_body_roughness_l3'"
+    },
+    {
+     "id": "HARD.texture_lineage",
+     "status": "通过",
+     "m": "{'violations': [], 'unregistered': []}"
+    },
+    {
+     "id": "HARD.colorspace",
+     "status": "不通过",
+     "m": "[('scene.view_settings.view_transform', 'AgX', '应为 Standard')]"
+    }
+   ]
+  },
+  {
+   "step": "render_review: settings+panorama+lighting+render",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "cams": 10,
+    "file_exists": true,
+    "device": "CPU",
+    "samples": 512,
+    "res": [
+     96,
+     72
+    ]
+   }
+  },
+  {
+   "step": "render_review.camera_from_registration + adapter_autofix",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "found": true,
+    "tried": [
+     [
+      [
+       -1.0,
+       1.0
+      ],
+      "H",
+      0.0,
+      true
+     ]
+    ],
+    "ok": true
+   }
+  },
+  {
+   "step": "render_review ortho camera adapter",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "found": true,
+    "tried": [
+     [
+      [
+       -1.0,
+       1.0
+      ],
+      "H",
+      0.0
+     ]
+    ],
+    "ok": true
+   }
+  },
+  {
+   "step": "light: normal map + index map + measure + solve + round",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "normal": {
+     "normal_length_median": 0.9939633755767838,
+     "facing_camera_fraction": 0.9982688978649741,
+     "ok": true
+    },
+    "measure": {
+     "COAT-BODY": {
+      "pixels": 9470,
+      "ratios": {
+       "azimuth": 0.5164117149639534,
+       "height": 3.2932139018245583,
+       "shadow": null
+      },
+      "lit_median_srgb": [
+       0.4078355078319905,
+       0.4070572977154073,
+       0.4061264980867923
+      ]
+     }
+    },
+    "ok": true,
+    "solve_world": {
+     "az": -11.756811932985867,
+     "el": 54.11703183297112
+    },
+    "solve_ok": true,
+    "round": 1
+   }
+  },
+  {
+   "step": "materials.build_color_ruler + read_color_ruler",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "cards": 15,
+    "checks": 21,
+    "cameras": [
+     "CAM_ruler_A",
+     "CAM_ruler_B"
+    ],
+    "failed": [],
+    "ok": true
+   }
+  },
+  {
+   "step": "bake: AO + NORMAL + CURVATURE with saved-value readback",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "types": [
+     "COMBINED",
+     "AO",
+     "SHADOW",
+     "POSITION",
+     "NORMAL",
+     "UV",
+     "ROUGHNESS",
+     "EMIT",
+     "ENVIRONMENT",
+     "DIFFUSE",
+     "GLOSSY",
+     "TRANSMISSION"
+    ],
+    "ao": {
+     "size": 512,
+     "samples": 256,
+     "margin_px": 4,
+     "saved_check": {
+      "checked": true,
+      "max_abs_diff": 7.62939453125e-06,
+      "ok": true
+     },
+     "is_data": true
+    },
+    "normal_saved": {
+     "checked": true,
+     "max_abs_diff": 7.659196853637695e-06,
+     "ok": true
+    },
+    "curv_saved": {
+     "checked": true,
+     "max_abs_diff": 7.659196853637695e-06,
+     "ok": true
+    },
+    "ok": true
+   }
+  },
+  {
+   "step": "anim.make_locomotion",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "build",
+    "step": "locomotion",
+    "clip": "walk",
+    "frames": 25,
+    "fps": 30,
+    "body_speed": 0.5769230769230769,
+    "feet": [
+     "CTRL-metatarsus.L_ik",
+     "CTRL-metacarpus.L_ik",
+     "CTRL-metatarsus.R_ik",
+     "CTRL-metacarpus.R_ik"
+    ],
+    "root_motion": false,
+    "note": "支撑相足速 = 身体速度；生成后用 bl_measure.footfall_events 复测占空比、触地相位与足滑"
+   }
+  },
+  {
+   "step": "measure.footfall_events on generated walk",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "DEF-metatarsus.L": {
+     "duty": 0.625,
+     "touchdown": [
+      0.0
+     ],
+     "max_slide": 0.0019107103596441787
+    },
+    "DEF-metacarpus.L": {
+     "duty": 0.208,
+     "touchdown": [
+      0.083
+     ],
+     "max_slide": 0.0030242208346044222
+    }
+   }
+  },
+  {
+   "step": "anim.bake_to_def",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "build",
+    "step": "bake_to_def",
+    "clip": "walk",
+    "def_bones": 28,
+    "operator_result": [
+     "FINISHED"
+    ],
+    "ignored_params": [],
+    "ok": true,
+    "baked_action": "walk",
+    "control_action": "walk_ctrl",
+    "bake_max_err_L": 2.682209014892578e-07,
+    "tol_L": 0.001,
+    "note": "烘焙片段只在停用 DEF 骨约束时才按关键帧播放：检查、次级运动烘焙与导出都在 bl_util.def_constraints_muted 之内进行"
+   }
+  },
+  {
+   "step": "anim.use_baked",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "build",
+    "step": "use_baked",
+    "clip": "walk"
+   }
+  },
+  {
+   "step": "anim.check_loop",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "gate_eval",
+    "step": "loop_closure",
+    "max_err_L": 1.4901161193847656e-08,
+    "motion_L": 0.2963207960128784,
+    "tol_L": 0.001,
+    "ok": true
+   }
+  },
+  {
+   "step": "secondary.bake_chain(tail, loop)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "build",
+    "step": "secondary_bake",
+    "chain": [
+     "DEF-tail_01",
+     "DEF-tail_02",
+     "DEF-tail_03"
+    ],
+    "frames": [
+     1,
+     25
+    ],
+    "loop": true,
+    "sim": {
+     "cycles": 2,
+     "closure_error": 1.1102230246251565e-16,
+     "converged": true
+    },
+    "max_direction_error_deg": 0.0,
+    "ok": true,
+    "note": "方向偏差偏大说明限位约束或其他约束在覆盖烘焙结果；未收敛时加大阻尼或刚度后重做。烘焙后重跑 A1 校验与压力姿势穿插检查"
+   }
+  },
+  {
+   "step": "anim.check_loop after secondary",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "gate_eval",
+    "step": "loop_closure",
+    "max_err_L": 1.4901161193847656e-08,
+    "motion_L": 0.2963207960128784,
+    "tol_L": 0.001,
+    "ok": true
+   }
+  },
+  {
+   "step": "secondary.write_engine_config",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "export",
+    "step": "engine_spring_config",
+    "file": "/tmp/claude-0/-home-user-create-animal-blender-sculpt/b471846b-df2e-5ca5-b8f4-842fd00277ec/scratchpad/bt/spring.json",
+    "chains": 1
+   }
+  },
+  {
+   "step": "anim.key_poses + bake_to_def",
+   "ran": true,
+   "ok": true,
+   "result": [
+    {
+     "op": "build",
+     "step": "key_poses",
+     "clip": "look_l",
+     "poses": 3,
+     "frame_range": [
+      1,
+      24
+     ]
+    },
+    {
+     "op": "build",
+     "step": "bake_to_def",
+     "clip": "look_l",
+     "def_bones": 28,
+     "operator_result": [
+      "FINISHED"
+     ],
+     "ignored_params": [],
+     "ok": true,
+     "baked_action": "look_l",
+     "control_action": "look_l_ctrl",
+     "bake_max_err_L": 1.1920928955078125e-07,
+     "tol_L": 0.001,
+     "note": "烘焙片段只在停用 DEF 骨约束时才按关键帧播放：检查、次级运动烘焙与导出都在 bl_util.def_constraints_muted 之内进行"
+    }
+   ]
+  },
+  {
+   "step": "collect L0 collection",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "objects": [
+     "BODY_skin",
+     "COVER_back_cards",
+     "RIGID_tailfeather_01",
+     "RIG_test"
+    ]
+   }
+  },
+  {
+   "step": "lod.derive_level(L2)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "build",
+    "step": "derive_level",
+    "level": "L2",
+    "collection": "test_quad_L2",
+    "objects": {
+     "BODY_skin_L2": {
+      "before": 4818,
+      "after": 2098,
+      "shape_keys_removed": [
+       "corr_elbow_l"
+      ]
+     },
+     "RIGID_tailfeather_01_L2": {
+      "before": 918,
+      "after": 400,
+      "shape_keys_removed": []
+     },
+     "COVER_back_cards_L2": {
+      "before": 1352,
+      "after": 600,
+      "shape_keys_removed": []
+     }
+    },
+    "ok": true,
+    "body": {
+     "budget": 2500,
+     "before": 5736,
+     "after": 2498
+    },
+    "cards": {
+     "budget": 600,
+     "before": 1352,
+     "after": 600
+    },
+    "note": "派生后重跑：剪影与比例指标、R2 压力姿势、材质与色彩指标、近中远一致性（03 §7.14）、往返测试"
+   }
+  },
+  {
+   "step": "lod.reduce_bones",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "build",
+    "step": "reduce_bones",
+    "collection": "test_quad_L2",
+    "removed": [
+     "DEF-tail_03"
+    ],
+    "def_bones_in_use": 22,
+    "budget": 75,
+    "ok": true,
+    "meshes": [
+     {
+      "op": "repair",
+      "step": "cleanup_weights",
+      "object": "BODY_skin_L2",
+      "bones": 21,
+      "crosstalk_entries_zeroed": 0,
+      "unweighted_vertices": 0,
+      "ok": true
+     },
+     {
+      "op": "repair",
+      "step": "cleanup_weights",
+      "object": "COVER_back_cards_L2",
+      "bones": 10,
+      "crosstalk_entries_zeroed": 0,
+      "unweighted_vertices": 0,
+      "ok": true
+     },
+     {
+      "op": "repair",
+      "step": "cleanup_weights",
+      "object": "RIGID_tailfeather_01_L2",
+      "bones": 1,
+      "crosstalk_entries_zeroed": 0,
+      "unweighted_vertices": 0,
+      "ok": true
+     }
+    ],
+    "note": "删减后把片段重新烘焙到精简骨架，并重跑 R2 压力姿势与 A1 校验（references/deliverables.md §4）"
+   }
+  },
+  {
+   "step": "lod.build_lod_chain",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "op": "build",
+    "step": "lod_chain",
+    "level": "L2",
+    "ratios": [
+     1.0,
+     0.5,
+     0.25
+    ],
+    "objects": {
+     "BODY_skin_L2": {
+      "LOD0": 2098,
+      "LOD1": 1048,
+      "LOD2": 524
+     },
+     "COVER_back_cards_L2": {
+      "LOD0": 600,
+      "LOD1": 300,
+      "LOD2": 150
+     },
+     "RIGID_tailfeather_01_L2": {
+      "LOD0": 400,
+      "LOD1": 200,
+      "LOD2": 100
+     }
+    },
+    "switch_screen_frac": [
+     0.5,
+     0.2,
+     0.08
+    ]
+   }
+  },
+  {
+   "step": "lod.render_impostor_atlas + post_export atlas",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "views": 2,
+    "tile_px": 512,
+    "atlas_rc": 0,
+    "ok": true
+   }
+  },
+  {
+   "step": "export.export_level(L1 glb+fbx)",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "exported": true,
+    "level": "L1",
+    "files": [
+     "/tmp/claude-0/-home-user-create-animal-blender-sculpt/b471846b-df2e-5ca5-b8f4-842fd00277ec/scratchpad/bt/exp/test_quad_L1_engine.glb",
+     "/tmp/claude-0/-home-user-create-animal-blender-sculpt/b471846b-df2e-5ca5-b8f4-842fd00277ec/scratchpad/bt/exp/test_quad_L1_engine.fbx"
+    ],
+    "ignored_params": {
+     "gltf": [],
+     "fbx": []
+    },
+    "nla_tracks": [
+     "walk",
+     "look_l"
+    ],
+    "glb": {
+     "animations": [
+      "walk",
+      "look_l"
+     ],
+     "skins": 1,
+     "joint_names": [
+      "DEF-forearm.L",
+      "DEF-forearm.R",
+      "DEF-head",
+      "DEF-metacarpus.L",
+      "DEF-metacarpus.R",
+      "DEF-metatarsus.L",
+      "DEF-metatarsus.R",
+      "DEF-neck",
+      "DEF-neck_twist_01",
+      "DEF-neck_twist_02",
+      "DEF-neck_twist_03",
+      "DEF-root",
+      "DEF-shin.L",
+      "DEF-shin.R",
+      "DEF-spine_01",
+      "DEF-spine_02",
+      "DEF-tail_01",
+      "DEF-tail_02",
+      "DEF-tail_03",
+      "DEF-tailfeather_01",
+      "DEF-tailfeather_02",
+      "DEF-tailfeather_03",
+      "DEF-tailfeather_04",
+      "DEF-tailfeather_05",
+      "DEF-thigh.L",
+      "DEF-thigh.R",
+      "DEF-upperarm.L",
+      "DEF-upperarm.R"
+     ],
+     "non_def_joints": [],
+     "mesh_nodes": [
+      "COVER_back_cards",
+      "BODY_skin",
+      "RIGID_tailfeather_01"
+     ],
+     "meshes": 3,
+     "materials": [
+      "COAT-BODY"
+     ],
+     "images": 2,
+     "extensions_used": [
+      "KHR_materials_anisotropy"
+     ],
+     "max_influence_sets": 1
+    },
+    "ok": true
+   }
+  },
+  {
+   "step": "contract init for roundtrip threshold",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "rc": 0
+   }
+  },
+  {
+   "step": "export.roundtrip_check",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "checker_id": "X1.roundtrip",
+    "status": "通过",
+    "measured": {
+     "bones": {
+      "same_names": true,
+      "missing": [],
+      "extra": [],
+      "max_err_L": 2.980232238769531e-07
+     },
+     "hierarchy_same": true,
+     "hierarchy_diff": [],
+     "vertex_count_same": false,
+     "vertex_compare": "最近点（导出拆分了顶点）",
+     "vertex_max_err_L": 3.769728732309794e-07,
+     "frames": [
+      1,
+      7,
+      13,
+      19,
+      25
+     ],
+     "clip": "walk"
+    },
+    "target": "DEF 骨命名与层级一致；误差 <= 0.001 L",
+    "evidence": [],
+    "fail_code": null,
+    "hint": "",
+    "note": "",
+    "time": "2026-11-12T05:19:18Z"
+   }
+  },
+  {
+   "step": "build_preview from real exported glb",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "rc": 0,
+    "ok": true,
+    "size": 1745237
+   }
+  }
+ ]
+}

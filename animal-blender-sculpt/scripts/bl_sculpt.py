@@ -9,7 +9,7 @@
 操作参数写在规格文件 sculpt_ops：[{"target": 对象名, "type": …, "mask_group": 顶点组或 null, …}]，长度量以世界单位给出。
 每条操作的返回记录含受影响顶点数、最大位移、范围外是否逐位不变（09 §8.2）；save_baseline 保存冻结基线供 bl_checks.check_frozen_unchanged 使用。
 禁止：以参考图为位移源、笔刷纹理或模板（SKILL.md 硬性规则 2）。本脚本不接受任何图像文件输入。
-适用版本：Blender 3.0 及以上。未在 Blender 中运行验证；位移计算在 gen_math.py（已在无 Blender 环境自检）。
+适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9；位移计算在 gen_math.py（已在无 Blender 环境自检）。
 """
 import json
 import sys

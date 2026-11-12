@@ -8,7 +8,7 @@
 规格文件 coverings.layers 中 kind 为 "strands" 的层：{"id","host","region_group","spacing","length","segments","lift_deg","droop",
   "gravity_weight","clump_size","clump_strength","curl_amp","curl_turns","noise","length_jitter","seed"}；
 卡片贴图参数：{"id","width","height","strand_count","root_width_px","tip_width_px","band_hex","band_stops","seed"}。
-适用版本：Blender 3.0 及以上。未在 Blender 中运行验证。毛发曲线数据块的接口按版本检测，建成后回读点数核对。
+适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9。毛发曲线数据块的接口按版本检测，建成后回读点数核对。
 """
 import os
 
@@ -60,7 +60,7 @@ def build_strands(layer, collection="GROOM"):
     host = bu.obj(layer["host"])
     P, N, D, S, dropped = bc._region_samples(host, layer)
     strands = hs.groom_strands(P, N, D, float(layer["length"]) * S, int(layer.get("segments", 8)), float(layer.get("lift_deg", 25.0)),
-                               float(layer.get("droop", 0.12)), layer.get("gravity", (0.0, 0.0, -1.0)), float(layer.get("gravity_weight", 0.0)),
+                               float(layer.get("droop", 0.04)), layer.get("gravity", (0.0, 0.0, -1.0)), float(layer.get("gravity_weight", 0.0)),
                                int(layer.get("clump_size", 0)), float(layer.get("clump_strength", 0.0)), float(layer.get("curl_amp", 0.0)),
                                float(layer.get("curl_turns", 0.0)), float(layer.get("noise", 0.0)), float(layer.get("length_jitter", 0.0)), int(layer.get("seed", 0)))
     name = "COVER_%s_strands" % layer["id"]

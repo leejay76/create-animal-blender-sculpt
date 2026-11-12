@@ -148,7 +148,7 @@ description: 动物类游戏资产 3D 模型的 Blender 建模/雕刻与制作�
 | `bl_fusion.py`（Blender 内） | 体素融合为单一皮肤、交界带平滑、四边形重拓扑、回贴、多级细分 | S4F |
 | `bl_sculpt.py`（Blender 内） | 程序化雕刻：标志点位移、折线沟嵴、程序化细碎起伏、限定范围平滑；逐条记录并核验范围外不变；保存冻结基线 | S3、S4、S7 及返工 |
 | `bl_coverings.py`（Blender 内） | 方向场、单元模板铺设（羽、鳞、甲片）、毛发卡片、离线毛发 | S6 |
-| `bl_rig.py`（Blender 内） | 建骨架（roll 由 bend_vec 决定）、限位、两段 IK、自动权重与权重清理、刚性件绑单骨、压力姿势集 | S5a–S5c、S7、SX |
+| `bl_rig.py`（Blender 内） | 建骨架（roll 由 bend_vec 决定）、限位、两段 IK、自动权重与权重清理、覆盖层权重转移、刚性件绑单骨、压力姿势集 | S5a–S5c、S6、S7、SX |
 | `bl_anim.py`（Blender 内） | 步态参数生成移动循环、关键姿势动作、烘焙到 DEF 骨、片段属性、循环闭合检查 | S8a |
 | `bl_materials.py`（Blender 内） | 按机器可读材质规格建材质、UV 展开与纹素密度、色彩标尺场景与读数、ORM 通道打包 | S8 |
 | `bl_parts.py`（Blender 内） | 眼与眼睑、口腔鼻孔开口（布尔并保留内衬）、齿列、叶状薄壳、薄膜、逐枚羽的扇形排布；关节环线补加与拓扑报告 | S3、S4、S6、S7；S4F 之后的拓扑修正 |

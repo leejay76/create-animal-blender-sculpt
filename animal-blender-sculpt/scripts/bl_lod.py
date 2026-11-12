@@ -3,8 +3,9 @@
 
 规则（references/deliverables.md §1、§4）：派生在副本上进行，源集合不动；各交付级共用骨名；预算取配置 delivery 段或规格文件的覆盖值；
 减面保护关节环线、眼口环线与剪影关键边（protect_group 顶点组）；每派生一级必须重跑该级适用的全部闸口检查，本脚本只负责生成并报告是否达到预算。
+减面修改器不能应用在带形态键的网格上：派生副本在减面前删除形态键并在记录中列出；需要保留修正形态的交付级须在减面后的网格上重新生成（bl_rig_ext.add_corrective_shape）。
 预算是上限：减面后超出预算时返回 ok=False，由调用方调整保护范围或重拓扑，不得以超预算的结果交付，也不得为达预算去掉物种辨识特征。
-适用版本：Blender 3.0 及以上。未在 Blender 中运行验证；权重合并计算在 gen_math.py（已在无 Blender 环境自检）。
+适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9；权重合并计算在 gen_math.py（已在无 Blender 环境自检）。
 用法（Blender 内）：
   import bl_lod
   bl_lod.derive_level("XX_L0", "XX_L1", "L1", protect_group="lod_protect")
@@ -45,6 +46,16 @@ def _duplicate_collection(src_name, dst_name, suffix=""):
     return dst, mapping
 
 
+def _drop_shape_keys(o):
+    """减面会改变顶点数，形态键无法保留：移除全部形态键（网格保留基础形，不烘入形态键的当前值），并返回被移除的形态键名。
+    需要保留形态键的交付级不得用减面修改器派生，须对该级单独重拓扑并重建形态键。"""
+    if o.data.shape_keys is None:
+        return []
+    names = [k.name for k in o.data.shape_keys.key_blocks][1:]
+    o.shape_key_clear()
+    return names
+
+
 def _budget(level, overrides, key):
     v = (overrides or {}).get(key, {}).get(level)
     if v is None:
@@ -72,6 +83,7 @@ def derive_level(src_collection, dst_collection, level, protect_group=None, budg
                 rec["objects"][o.name] = {"before": before[o.name], "after": 0, "removed": True}
                 bpy.data.objects.remove(o, do_unlink=True)
                 continue
+            dropped = _drop_shape_keys(o) if ratio < 1.0 else []
             if ratio < 1.0:
                 mod = o.modifiers.new("lod_decimate", "DECIMATE")
                 mod.decimate_type = "COLLAPSE"
@@ -87,7 +99,7 @@ def derive_level(src_collection, dst_collection, level, protect_group=None, budg
                     while o.modifiers.find(mod.name) > 0:
                         bpy.ops.object.modifier_move_up(modifier=mod.name)
                 bu.apply_modifier(o, mod.name)
-            rec["objects"][o.name] = {"before": before[o.name], "after": bu.tri_count(o)}
+            rec["objects"][o.name] = {"before": before[o.name], "after": bu.tri_count(o), "shape_keys_removed": dropped}
         after = sum(v["after"] for k, v in rec["objects"].items() if k in before)
         rec[gname] = {"budget": budget, "before": total, "after": after}
         if budget is not None and after > budget:
@@ -139,6 +151,7 @@ def build_lod_chain(collection_name, level="L2", protect_group=None):
         for i, r in enumerate(ratios[1:], 1):
             c = o.copy(); c.data = o.data.copy(); c.name = "%s_LOD%d" % (o.name, i)
             coll.objects.link(c)
+            _drop_shape_keys(c)
             mod = c.modifiers.new("lod_decimate", "DECIMATE")
             mod.decimate_type = "COLLAPSE"; mod.ratio = float(r)
             if protect_group and c.vertex_groups.get(protect_group) is not None:

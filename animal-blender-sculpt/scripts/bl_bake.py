@@ -3,7 +3,7 @@
 
 烘焙结果是程序产物：输入只能是程序化材质与模型几何，不得含参考图像素。
 分辨率、采样数、边缘扩张、位深取自 config/defaults.json，等于交付规格；回退到 CPU 时保持不变。
-适用版本：Blender 3.0 及以上。未在 Blender 中运行验证。bake 类型枚举以所用版本为准：调用前用 available_bake_types() 检测。
+适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9。bake 类型枚举以所用版本为准：调用前用 available_bake_types() 检测。
 用法（在 Blender 内）：
   import bl_bake
   bl_bake.bake_map(low_obj, "NORMAL", "L1", out_dir, high_objs=[high_obj])     # 高模到低模
@@ -26,7 +26,7 @@ DATA_MAPS = {"NORMAL", "AO", "ROUGHNESS", "POSITION", "CURVATURE", "THICKNESS", 
 
 def available_bake_types():
     """检测本版本 Cycles 支持的烘焙类型。"""
-    return [i.identifier for i in bpy.types.CyclesRenderSettings.bl_rna.properties["bake_type"].enum_items]
+    return [i.identifier for i in bpy.context.scene.cycles.bl_rna.properties["bake_type"].enum_items]
 
 
 def texture_size(level):

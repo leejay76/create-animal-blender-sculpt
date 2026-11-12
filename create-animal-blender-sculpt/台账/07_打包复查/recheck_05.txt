@@ -1,0 +1,35 @@
+## 根目录
+animal-blender-sculpt
+## 文件数
+91
+## 逐文件比对
+IDENTICAL
+## 隐藏/缓存
+0
+## 内部一致性
+rc=0
+problems 0
+{'file_count': 91, 'headings': 524, 'section_citations_checked': 880, 'file_refs_checked': 261, 'listed': 90, 'actual_non_skill': 90, 'description_chars': 387, 'scripts_parsed': 41, 'function_refs_checked': 199}
+## 解压副本运行
+gen_math rc=0
+gen_parts rc=0
+ref_mask rc=0
+pattern_synth rc=0
+light_color_solve rc=0
+hair_synth rc=0
+spring_sim rc=0
+post_export rc=0
+{"checked_values": 317, "problem_count": 0, "skipped": 19}
+selfproof rc=0
+## 解压副本语法
+ast ok 41
+## frontmatter
+---
+name: animal-blender-sculpt
+description: 动物类游戏资产 3D 模型的 Blender 建模/雕刻与制作。依据用户提供的动物参考图，
+---
+## 运行后缓存
+0
+## 包
+50640307c85feaafe029d39200127c97c453f5fc078a6b10cb666d961c789ad6  /home/user/create-animal-blender-sculpt/dist/animal-blender-sculpt.zip
+animal-blender-sculpt.zip

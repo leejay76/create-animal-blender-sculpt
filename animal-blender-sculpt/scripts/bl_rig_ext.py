@@ -4,11 +4,11 @@
 
   add_three_segment_leg   趾行、蹄行动物的三段腿（大腿、小腿、跖或掌）：远端段的朝向由足控制骨给定，前两段做两段 IK，避免三段链 IK 翻转（07 §7.2）
   add_fk_ik_switch        用控制骨上的自定义属性驱动 IK 与跟随约束的影响值，实现 FK/IK 切换
-  add_twist_bones         把一根长骨拆出若干扭转段并拆分权重，使前臂、小腿、颈的扭转沿长度分摊（07 §6.3）
+  add_twist_bones         在一根长骨下建若干扭转段并把该骨的权重拆给它们（原骨保留为无权重的 DEF 骨以保持层级），使前臂、小腿、颈的扭转沿长度分摊（07 §6.3）
   add_corrective_shape    关节弯曲时的修正形态键（位移由 gen_math 的位移场给出），用骨的局部旋转驱动（07 §6.4）
   add_driven_property     驱动属性：一个控制骨属性按线性关系驱动若干骨的局部旋转（07 §7.4；如张口、卷尾、展趾、展鳍）
   add_fan_bones           飞羽、尾羽、鳍条的扇形骨：每枚一根骨，展开与收拢由一个属性驱动
-适用版本：Blender 3.0 及以上。未在 Blender 中运行验证。驱动器与约束的属性名按所用版本核对；每个函数在结尾回读自己创建的对象并在记录中给出 ok。
+适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9。驱动器与约束的属性名按所用版本核对；每个函数在结尾回读自己创建的对象并在记录中给出 ok。
 """
 import math
 
@@ -80,14 +80,21 @@ def add_three_segment_leg(arm_name, thigh, shin, distal, bend_dir, root_bone=Non
     cr.name = "leg_follow_foot"
     cr.target, cr.subtarget = o, n_foot
     cr.target_space = cr.owner_space = "WORLD"
-    bpy.context.view_layer.update()
-    # 回读：静止姿势下加入约束后，各关节应仍在原位（极向角若使膝偏转，偏差会体现在这里）
-    moved = float(max(np.linalg.norm(np.array(pb[shin].head) - knee), np.linalg.norm(np.array(pb[distal].head) - hock)))
+    # 极向角的零位随骨的 roll 而异：扫描极向角，取使静止姿势下关节位移最小的值（先粗扫再细扫），以回读结果为准
+    def shift(angle):
+        ik.pole_angle = angle
+        bpy.context.view_layer.update()
+        return float(max(np.linalg.norm(np.array(pb[shin].head) - knee), np.linalg.norm(np.array(pb[distal].head) - hock)))
+    coarse = [math.radians(a) for a in range(-180, 180, 10)]
+    best = min(coarse, key=shift)
+    fine = [best + math.radians(a) for a in np.arange(-10, 10.01, 0.5)]
+    best = min(fine, key=shift)
+    moved = shift(best)
     tol = 1e-3 * (la + lb + lc)
     rec = {"op": "build", "step": "three_segment_leg", "foot_ctrl": n_foot, "pole_ctrl": n_pole, "mch": n_hock, "lengths": [float(la), float(lb), float(lc)],
-           "analytic_rest_error": rest_err, "rest_joint_shift": moved, "tol": tol, "clamped_at_rest": bool(clamped), "ok": moved <= tol and not clamped}
+           "analytic_rest_error": rest_err, "pole_angle_deg": math.degrees(best), "rest_joint_shift": moved, "tol": tol, "clamped_at_rest": bool(clamped), "ok": moved <= tol and not clamped}
     if moved > tol:
-        rec["note"] = "静止姿势下关节被约束带偏：调整 IK 约束的 pole_angle（按所用版本核对其零位定义）直到 rest_joint_shift 小于容差"
+        rec["note"] = "扫描极向角后静止姿势下关节仍被带偏：检查三段骨是否首尾相接、bend_dir 是否与肢体平面一致"
     return rec
 
 
@@ -152,7 +159,7 @@ def add_twist_bones(arm_name, bone, segments, mesh_names, source_bone=None):
             t.tail = tuple(head + (tail - head) * ((i + 1) / segments))
             t.roll = eb[bone].roll
             t.parent, t.use_deform = eb[bone], True
-        eb[bone].use_deform = False      # 原骨改为不变形，变形由扭转段承担
+        # 原骨保持为 DEF 骨（权重已全部移给扭转段）：它仍是子骨的父骨，导出只含 DEF 骨时骨架层级不变
     finally:
         bpy.ops.object.mode_set(mode="OBJECT")
     for i, n in enumerate(names):
@@ -176,6 +183,8 @@ def add_twist_bones(arm_name, bone, segments, mesh_names, source_bone=None):
             bu.set_group_weights(m, n, S[:, j])
         m.vertex_groups.remove(m.vertex_groups[bone])
         diffs[mn] = float(np.abs(S.sum(axis=1) - w).max())
+        import bl_rig
+        bl_rig.cleanup_weights(mn)           # 拆分后个别顶点的影响数可能超过上限：重新限数并归一
     return {"op": "build", "step": "twist_bones", "bone": bone, "twist_bones": names, "source": source_bone, "weight_sum_error": diffs,
             "ok": all(v is None or v < 1e-9 for v in diffs.values())}
 

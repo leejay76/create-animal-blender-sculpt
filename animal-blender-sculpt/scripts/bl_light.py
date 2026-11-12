@@ -8,7 +8,7 @@
   solve_view            用参考图在同一组像素上的明暗比求主光方位、仰角与主光环境光比；结果换算成世界方位后交 bl_render_review.setup_lighting("LF", …)
   correction_round      把各材质单元“渲染中位色、参考共识色、当前设计色”组织成 light_color_solve.color_round 的输入并返回一轮修正
 相机必须是配准后冻结的相机（bl_render_review.camera_from_registration）；参考图与渲染图分辨率一致。相机变动后光照须重新求解。
-适用版本：Blender 3.0 及以上。未在 Blender 中运行验证。覆盖材质的节点按类型创建并检测插口；渲染结果回读后核对法线图的模长（应约为 1），不满足时 ok=False。
+适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9。覆盖材质的节点按类型创建并检测插口；渲染结果回读后核对法线图的模长（应约为 1），不满足时 ok=False。
 """
 import math
 import os

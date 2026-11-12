@@ -2,7 +2,7 @@
 """bl_measure.py —— 测量工具箱（细则 07 §10.1）：AI 只调用，不估算；输出写入规格文件，不得手填。
 
 在 Blender 内使用（依赖 bpy、bmesh、mathutils）：import bl_measure as bm
-适用版本：Blender 3.0 及以上。未在 Blender 中运行验证。
+适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9。
 “区域”用对象名加顶点组名表示：region = (object_name, vertex_group_name 或 None 表示整个对象)。
 函数：region_bbox、section_centroid、limb_centerline、raycast_inward、geodesic_dist、min_distance、bvh_overlap、
       section_area、edge_stretch、footfall_events、roundtrip_diff，以及 mesh_arrays（取评估后网格的 numpy 数组）。
@@ -242,8 +242,10 @@ def edge_stretch(obj_name, rest_frame, posed_frame):
     return lo, hi
 
 
-def footfall_events(armature_name, foot_bones, frame_start, frame_end, ground_z=0.0, height_tol=None, speed_tol=None, L=1.0):
-    """触地时刻、相位、占空比：按足端骨尾端的高度与速度检测支撑相。返回每足的支撑帧区间、占空比与触地相位。"""
+def footfall_events(armature_name, foot_bones, frame_start, frame_end, ground_z=0.0, height_tol=None, speed_tol=None, L=1.0, body_velocity=None):
+    """触地时刻、相位、占空比：按足端骨尾端的高度与速度检测支撑相。返回每足的支撑帧区间、占空比与触地相位。
+    body_velocity：原地循环（不带根运动）片段的身体世界速度向量（长度单位每帧）；给出时先把它累加到足端位置上再检测，
+    使支撑相的足在世界中静止。带根运动的片段不给。"""
     arm = _obj(armature_name)
     scene = bpy.context.scene
     n = frame_end - frame_start + 1
@@ -258,13 +260,16 @@ def footfall_events(armature_name, foot_bones, frame_start, frame_end, ground_z=
             pb = arm.pose.bones.get(b)
             if pb is None:
                 raise ValueError("REGION_NOT_FOUND: 骨 %r 不存在" % b)
-            pos[b].append(np.array(arm.matrix_world @ pb.tail))
+            p_w = np.array(arm.matrix_world @ pb.tail)
+            if body_velocity is not None:
+                p_w = p_w + np.asarray(body_velocity, dtype=float) * (f - frame_start)
+            pos[b].append(p_w)
     scene.frame_set(cur)
     out = {}
     for b, p in pos.items():
         p = np.array(p)
         speed = np.linalg.norm(np.diff(p, axis=0, append=p[-1:]), axis=1)
-        st = speed_tol if speed_tol is not None else max(float(np.median(speed)) * 0.25, 1e-9)
+        st = speed_tol if speed_tol is not None else max(0.1 * float(speed.max()), 1e-6 * L)   # 缺省：摆动相最大速度的十分之一
         stance = (p[:, 2] - ground_z <= height_tol) & (speed <= st)
         starts = [i for i in range(n) if stance[i] and not stance[i - 1]]
         slide, anchor = 0.0, None  # 足滑：每个支撑区间内相对该区间首帧的最大位移

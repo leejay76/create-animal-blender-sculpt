@@ -1,0 +1,118 @@
+{
+ "blender": "5.3.0",
+ "steps": 3,
+ "pass": 3,
+ "error": 0,
+ "not_ok": 0,
+ "results": [
+  {
+   "step": "import exported FBX back",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "file_bytes": 941548,
+    "armatures": 1,
+    "bones": 28,
+    "meshes": [
+     "BODY_skin",
+     "COVER_back_cards",
+     "RIGID_tailfeather_01"
+    ],
+    "skinned": [
+     "BODY_skin",
+     "COVER_back_cards",
+     "RIGID_tailfeather_01"
+    ],
+    "actions": [
+     "RIG_test|look_l",
+     "RIG_test|walk"
+    ],
+    "ok": true
+   }
+  },
+  {
+   "step": "import exported GLB back",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "file_bytes": 720400,
+    "armatures": 1,
+    "bones": 28,
+    "meshes": [
+     "BODY_skin.001",
+     "COVER_back_cards",
+     "Icosphere",
+     "RIGID_tailfeather_01"
+    ],
+    "skinned": [
+     "BODY_skin.001",
+     "COVER_back_cards",
+     "RIGID_tailfeather_01"
+    ],
+    "actions": [
+     "look_l",
+     "walk"
+    ],
+    "ok": true
+   }
+  },
+  {
+   "step": "export.inspect_glb",
+   "ran": true,
+   "ok": true,
+   "result": {
+    "animations": [
+     "walk",
+     "look_l"
+    ],
+    "skins": 1,
+    "joint_names": [
+     "DEF-forearm.L",
+     "DEF-forearm.R",
+     "DEF-head",
+     "DEF-metacarpus.L",
+     "DEF-metacarpus.R",
+     "DEF-metatarsus.L",
+     "DEF-metatarsus.R",
+     "DEF-neck",
+     "DEF-neck_twist_01",
+     "DEF-neck_twist_02",
+     "DEF-neck_twist_03",
+     "DEF-root",
+     "DEF-shin.L",
+     "DEF-shin.R",
+     "DEF-spine_01",
+     "DEF-spine_02",
+     "DEF-tail_01",
+     "DEF-tail_02",
+     "DEF-tail_03",
+     "DEF-tailfeather_01",
+     "DEF-tailfeather_02",
+     "DEF-tailfeather_03",
+     "DEF-tailfeather_04",
+     "DEF-tailfeather_05",
+     "DEF-thigh.L",
+     "DEF-thigh.R",
+     "DEF-upperarm.L",
+     "DEF-upperarm.R"
+    ],
+    "non_def_joints": [],
+    "mesh_nodes": [
+     "COVER_back_cards",
+     "BODY_skin",
+     "RIGID_tailfeather_01"
+    ],
+    "meshes": 3,
+    "materials": [
+     "COAT-BODY"
+    ],
+    "images": 2,
+    "extensions_used": [
+     "KHR_materials_anisotropy"
+    ],
+    "max_influence_sets": 1,
+    "ok": true
+   }
+  }
+ ]
+}

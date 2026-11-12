@@ -4,7 +4,7 @@
 按去除毛羽鳞覆盖后的裸体表面建造（细则 01 §3.3）；截面用超二次曲线，不用正圆（04 §3.4、§3.9）。
 规格文件字段 blockout：[{"id": 部件 ID, "stations": [{"center","half_width","half_height","eps","offset"}…], "segments": 24,
   "mirror": false, "up_hint": [0,0,1]}]。stations 的数值来自参考图测量与基准模数（细则 01 §2），不写在本脚本里。
-适用版本：Blender 3.0 及以上。未在 Blender 中运行验证；几何计算在 gen_math.py（已在无 Blender 环境自检）。
+适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9；几何计算在 gen_math.py（已在无 Blender 环境自检）。
 用法（Blender 内）：
   import bl_blockout; recs = bl_blockout.build_from_spec(spec, collection="BLOCKOUT")
   blender --background file.blend --python bl_blockout.py -- --spec asset_spec.json [--save]

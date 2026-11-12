@@ -1,0 +1,361 @@
+{
+ "check": "check_landing",
+ "problems": [],
+ "strength_candidates": [],
+ "unprocessed": [],
+ "stats": {
+  "no_content": 599,
+  "moved_or_00_rows": 339,
+  "evidence_rows": 54,
+  "anchor_checked": 3930,
+  "fingerprint_checked": 3922,
+  "new_rows": 8,
+  "rejected": 8,
+  "strength_exempt": 1,
+  "fingerprint_exempt_items": 6
+ },
+ "fp_equiv_table": {
+  "2K": [
+   "2048"
+  ],
+  "1K": [
+   "1024"
+  ],
+  "L0～L3": [
+   "L0–L3"
+  ],
+  "01～08": [
+   "01–08"
+  ]
+ },
+ "fp_skip_table": {
+  "04-附录A-09": {
+   "fingerprints": [
+    "255"
+   ],
+   "reason": "OpenCV 的 uint8 掩膜取值说明（0 或 255）；numpy 实现接受布尔或任意非零掩膜，口径相同"
+  },
+  "04-附录A-14": {
+   "fingerprints": [
+    "127",
+    "255"
+   ],
+   "reason": "OpenCV 对 0–255 掩膜取中值阈值的写法；numpy 实现对 0–1 浮点掩膜取 0.5，口径相同"
+  },
+  "04-附录A-20": {
+   "fingerprints": [
+    "256.0"
+   ],
+   "reason": "OpenCV convexityDefects 的定点数缩放常数；numpy 实现直接用浮点距离，无此常数"
+  },
+  "04-附录B-25": {
+   "fingerprints": [
+    "127",
+    "255"
+   ],
+   "reason": "同上：0–255 掩膜的中值阈值，numpy 实现取 0.5"
+  }
+ },
+ "strength_exempt_table": {
+  "04-附录A-02": "原文“按需要补充”中的“需要”不是规范性强度词；落地句改为指向脚本实现"
+ },
+ "generated_files": [
+  "references/01a-decomposition-diagnosis-hierarchy.md",
+  "references/01b-decomposition-implementation-granularity.md",
+  "references/01c-decomposition-taskcard-acceptance.md",
+  "references/02a-seamless-skeleton-anatomy-mesh.md",
+  "references/02b-seamless-fusion-coverings-penetration.md",
+  "references/02c-seamless-gates-acceptance-params.md",
+  "references/03a-material-principles-science.md",
+  "references/03b-material-units-evidence-mss.md",
+  "references/03c-material-controlled-assignment.md",
+  "references/03d-material-animal-specifics.md",
+  "references/03e-material-metrics-acceptance-feedback.md",
+  "references/03f-material-freeze-taxa-stages-selfcheck.md",
+  "references/04a-realism-scope-toyfeatures-evidence.md",
+  "references/04b-realism-structure-head-coverings.md",
+  "references/04c-realism-material-color-life.md",
+  "references/04d-realism-review-anticheat-taxa.md",
+  "references/05a-fidelity-scope-principles-types.md",
+  "references/05b-fidelity-measurement-spec.md",
+  "references/05c-fidelity-geometry-pbr-procedural-lighting.md",
+  "references/05d-fidelity-acceptance-loop.md",
+  "references/06a-lifelike-scope-principles-typepacks.md",
+  "references/06b-lifelike-general-rules.md",
+  "references/06c-lifelike-topology-materials-animation.md",
+  "references/06d-lifelike-workflow-failures-checklist.md",
+  "references/07a-rig-scope-problems-architecture.md",
+  "references/07b-rig-r0-readiness-r1-skeleton.md",
+  "references/07c-rig-r2-skinning.md",
+  "references/07d-rig-r3-control-a1-animation-x1-export.md",
+  "references/07e-rig-protocol-difficulty-risks.md",
+  "references/08a-color-pipeline-principles-priors.md",
+  "references/08b-color-hard-intercepts-management-ruler.md",
+  "references/08c-color-qc-repair-terminal-states.md",
+  "references/09a-metrology-basics-camera-registration-views.md",
+  "references/09b-metrology-contract-metrics-attribution.md",
+  "references/09c-metrology-checker-selfproof-ledger-repair-report.md"
+ ],
+ "new_content_blocks": {
+  "references/01a-decomposition-diagnosis-hierarchy.md": {
+   "intro_lines": [
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/01b-decomposition-implementation-granularity.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/01c-decomposition-taskcard-acceptance.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": [
+    65,
+    66
+   ]
+  },
+  "references/02a-seamless-skeleton-anatomy-mesh.md": {
+   "intro_lines": [
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/02b-seamless-fusion-coverings-penetration.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/02c-seamless-gates-acceptance-params.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/03a-material-principles-science.md": {
+   "intro_lines": [
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/03b-material-units-evidence-mss.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": [
+    221,
+    222
+   ]
+  },
+  "references/03c-material-controlled-assignment.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/03d-material-animal-specifics.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/03e-material-metrics-acceptance-feedback.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/03f-material-freeze-taxa-stages-selfcheck.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": [
+    146,
+    147
+   ]
+  },
+  "references/04a-realism-scope-toyfeatures-evidence.md": {
+   "intro_lines": [
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/04b-realism-structure-head-coverings.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/04c-realism-material-color-life.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/04d-realism-review-anticheat-taxa.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": [
+    11,
+    141,
+    142
+   ]
+  },
+  "references/05a-fidelity-scope-principles-types.md": {
+   "intro_lines": [
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/05b-fidelity-measurement-spec.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/05c-fidelity-geometry-pbr-procedural-lighting.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/05d-fidelity-acceptance-loop.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/06a-lifelike-scope-principles-typepacks.md": {
+   "intro_lines": [
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/06b-lifelike-general-rules.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/06c-lifelike-topology-materials-animation.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/06d-lifelike-workflow-failures-checklist.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": [
+    8,
+    9
+   ]
+  },
+  "references/07a-rig-scope-problems-architecture.md": {
+   "intro_lines": [
+    3
+   ],
+   "new_block_lines": [
+    150
+   ]
+  },
+  "references/07b-rig-r0-readiness-r1-skeleton.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/07c-rig-r2-skinning.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/07d-rig-r3-control-a1-animation-x1-export.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/07e-rig-protocol-difficulty-risks.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": [
+    56,
+    57
+   ]
+  },
+  "references/08a-color-pipeline-principles-priors.md": {
+   "intro_lines": [
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/08b-color-hard-intercepts-management-ruler.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/08c-color-qc-repair-terminal-states.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/09a-metrology-basics-camera-registration-views.md": {
+   "intro_lines": [
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/09b-metrology-contract-metrics-attribution.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  },
+  "references/09c-metrology-checker-selfproof-ledger-repair-report.md": {
+   "intro_lines": [
+    1,
+    3
+   ],
+   "new_block_lines": []
+  }
+ },
+ "script": "absorb_checks.py",
+ "problem_count": 0,
+ "run_at": "2026-11-12T05:19:35.544596+00:00"
+}

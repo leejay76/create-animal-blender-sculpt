@@ -9,9 +9,11 @@
   poses：[{"frame", "pose": {骨名: [rx,ry,rz]}}]（非移动动作）
 步幅、占空比、相位表、抬足高度来自步态数据库初值与参考视频标定（07 §8.2–§8.3A、§5.7），没有参考视频的写“未标定”。
 生成后必须通过 A1 校验器（07 §8.7、§8.7A；bl_measure.footfall_events、bl_checks.check_ground_contact）与 RP11。
-适用版本：Blender 3.0 及以上。未在 Blender 中运行验证；足端轨迹与相位计算在 gen_math.py（已在无 Blender 环境自检）。
+适用版本：Blender 3.0 及以上。运行验证范围见 references/blender-implementation.md §9；足端轨迹与相位计算在 gen_math.py（已在无 Blender 环境自检）。
 Action 的数据结构随版本变化（4.4 起为分槽 Action）：本脚本只通过 animation_data.action 与 keyframe_insert 写入，并用 nla.bake 烘焙，
 烘焙算子参数按版本检测，被忽略的参数写入记录。
+烘焙出的片段只含 DEF 骨关键帧：回放、检查与导出它时须停用 DEF 骨上的约束（bl_util.def_constraints_muted），否则 IK 等约束会覆盖关键帧；
+bake_to_def 在此条件下回放并与烘焙前的姿态比对，use_baked 把骨架切换到某个已烘焙片段。
 """
 import numpy as np
 
@@ -20,6 +22,18 @@ import gen_math as gm
 from abs_common import P, require_safe_name
 
 bpy = bu.bpy
+
+
+def _select_bone(arm, name, value):
+    """骨的选择状态：较早版本在 Bone.select，较新版本在 PoseBone.select；按实际存在的属性设置。"""
+    b = arm.data.bones[name]
+    if hasattr(b, "select"):
+        b.select = bool(value)
+    else:
+        pb = arm.pose.bones[name]
+        if not hasattr(pb, "select"):
+            raise RuntimeError("本版本的骨与姿态骨都没有 select 属性，按该版本文档核对骨选择接口")
+        pb.select = bool(value)
 
 
 def _new_action(arm, clip):
@@ -119,8 +133,25 @@ def key_poses(arm_name, card):
     return {"op": "build", "step": "key_poses", "clip": act.name, "poses": len(poses), "frame_range": [min(fr), max(fr)]}
 
 
-def bake_to_def(arm_name, clip, frame_start, frame_end):
-    """把约束、IK、驱动的结果烘焙为 DEF 骨关键帧（只烘 DEF 骨；07 §9）。烘焙结果另存为同名加 _baked 的 Action，再改回片段名。"""
+def use_baked(arm_name, clip):
+    """切到“播放烘焙片段”的状态：把片段设为当前 Action。之后凡是读取 DEF 骨姿态的操作（检查、次级运动烘焙、导出）
+    都要在 bl_util.def_constraints_muted(arm) 之内进行。"""
+    bu.need_bpy()
+    arm = bu.obj(arm_name)
+    act = bpy.data.actions.get(clip)
+    if act is None:
+        raise ValueError("REGION_NOT_FOUND: 动画片段 %r 不存在" % clip)
+    arm.animation_data_create()
+    arm.animation_data.action = act
+    if hasattr(arm.animation_data, "action_slot") and arm.animation_data.action_slot is None and len(getattr(act, "slots", [])):
+        arm.animation_data.action_slot = act.slots[0]
+    bpy.context.view_layer.update()
+    return {"op": "build", "step": "use_baked", "clip": clip}
+
+
+def bake_to_def(arm_name, clip, frame_start, frame_end, L=1.0):
+    """把约束、IK、驱动的结果烘焙为 DEF 骨关键帧（只烘 DEF 骨；07 §9）。控制器动画改名为“片段名_ctrl”保留，烘焙结果用片段名。
+    烘焙后核对：在停用 DEF 骨约束的状态下播放烘焙片段，各 DEF 骨头部位置与烘焙前（控制器驱动）逐帧比较，最大偏差须不超过往返误差门限。"""
     bu.need_bpy()
     arm = bu.obj(arm_name)
     src = bpy.data.actions.get(clip)
@@ -128,13 +159,15 @@ def bake_to_def(arm_name, clip, frame_start, frame_end):
         raise ValueError("REGION_NOT_FOUND: 动画片段 %r 不存在" % clip)
     arm.animation_data_create()
     arm.animation_data.action = src
+    frames = list(range(int(frame_start), int(frame_end) + 1))
+    before = bu.def_bone_positions(arm, frames)
     bu.activate(arm)
     bpy.ops.object.mode_set(mode="POSE")
     try:
         bpy.ops.pose.select_all(action="DESELECT")
         n_def = 0
         for b in arm.data.bones:
-            b.select = b.use_deform
+            _select_bone(arm, b.name, b.use_deform)
             n_def += int(b.use_deform)
         kw, ignored = bu.supported_kwargs(bpy.ops.nla.bake, dict(frame_start=int(frame_start), frame_end=int(frame_end), step=1, only_selected=True,
                                                                visual_keying=True, clear_constraints=False, clear_parents=False,
@@ -154,22 +187,30 @@ def bake_to_def(arm_name, clip, frame_start, frame_end):
     src.name = clip + "_ctrl"
     baked.name = clip
     baked.use_fake_user = True
-    rec.update(ok=True, baked_action=baked.name, control_action=src.name)
+    with bu.def_constraints_muted(arm):
+        after = bu.def_bone_positions(arm, frames)
+    err = max(float(np.abs(after[n] - before[n]).max()) for n in before) / L
+    tol = P("rig_anim", "roundtrip_err_max")
+    rec.update(ok=err <= tol, baked_action=baked.name, control_action=src.name, bake_max_err_L=err, tol_L=tol,
+               note="烘焙片段只在停用 DEF 骨约束时才按关键帧播放：检查、次级运动烘焙与导出都在 bl_util.def_constraints_muted 之内进行")
     return rec
 
 
-def check_loop(arm_name, frame_start, frame_end, L, tol_L=None):
-    """循环连续性：首帧与末帧各 DEF 骨头部世界位置之差（扣除根运动位移后）不超过容差。返回 {"max_err_L", "ok"}。"""
+def check_loop(arm_name, frame_start, frame_end, L, tol_L=None, baked=True):
+    """循环连续性：首帧与末帧各 DEF 骨头部世界位置之差（扣除根运动位移后）不超过容差。返回 {"max_err_L", "motion_L", "ok"}。
+    baked 为真（缺省）时在停用 DEF 骨约束的状态下检查当前（已烘焙的）片段；检查控制器动画时传 False。
+    同时返回片段内的最大位移 motion_L：为 0 说明片段没有驱动 DEF 骨（常见原因是约束覆盖了关键帧），此时 ok=False。"""
     bu.need_bpy()
     arm = bu.obj(arm_name)
-    scene = bpy.context.scene
-    cur = scene.frame_current
-
-    def snap(f):
-        scene.frame_set(f)
-        return {b.name: np.array(arm.matrix_world @ arm.pose.bones[b.name].head) for b in arm.data.bones if b.use_deform}
-    a, b = snap(int(frame_start)), snap(int(frame_end))
-    scene.frame_set(cur)
+    frames = list(range(int(frame_start), int(frame_end) + 1))
+    if baked:
+        with bu.def_constraints_muted(arm):
+            pos = bu.def_bone_positions(arm, frames)
+    else:
+        pos = bu.def_bone_positions(arm, frames)
+    a = {n: v[0] for n, v in pos.items()}
+    b = {n: v[-1] for n, v in pos.items()}
+    motion = max(float(np.abs(v - v[0]).max()) for v in pos.values()) / L if pos else 0.0
     names = sorted(a)
     if not names:
         raise ValueError("INPUT_ERROR: 骨架没有 DEF 骨")
@@ -177,4 +218,4 @@ def check_loop(arm_name, frame_start, frame_end, L, tol_L=None):
     shift = b[roots[0]] - a[roots[0]] if roots else np.zeros(3)
     worst = max(float(np.linalg.norm(b[n] - a[n] - shift)) for n in names) / L
     tol = P("rig_anim", "loop_close_pos_max") if tol_L is None else tol_L
-    return {"op": "gate_eval", "step": "loop_closure", "max_err_L": worst, "tol_L": tol, "ok": worst <= tol}
+    return {"op": "gate_eval", "step": "loop_closure", "max_err_L": worst, "motion_L": motion, "tol_L": tol, "ok": worst <= tol and motion > 0}

@@ -400,32 +400,58 @@ def dental_arch(width, depth, formula, gap=0.04):
 
 # ---------------- 拓扑分析 ----------------
 
-def ring_stations(V, faces, center, axis, half_width):
-    """关节处的环线计数：在以 center 为中心、沿 axis 方向 ±half_width 的带内，把四边面的顶点沿轴向坐标聚类，每一簇即一圈横向环线。
-    适用于环线大致垂直于骨轴的筒状区域。返回 {"rings": 圈数, "positions": 各圈沿轴坐标, "quad_fraction": 带内四边面占比}。"""
+def ring_stations(V, faces, center, axis, half_width, radius=None, azimuths=8):
+    """关节处的环线计数。在以 center 为中心、沿 axis 方向 ±half_width、径向不超过 radius 的范围内：
+    取过骨轴的若干个纵向半平面，数每个半平面穿过的“横向边”（与骨轴夹角大于 60° 的边）条数，取中位数作为环线圈数；
+    同时给出布线对齐度（范围内的边中，方向接近骨轴或接近垂直骨轴的比例）。环线不垂直于骨轴时圈数没有意义，aligned 为假。
+    返回 {"rings", "per_azimuth", "alignment", "aligned", "quad_fraction"}。"""
     V = np.asarray(V, dtype=np.float64)
     a = np.asarray(axis, dtype=np.float64); a /= np.linalg.norm(a)
-    t = (V - np.asarray(center, dtype=np.float64)) @ a
-    band = np.abs(t) <= half_width
-    idx = np.nonzero(band)[0]
-    if len(idx) == 0:
-        raise ValueError("REGION_NOT_FOUND: 带内没有顶点")
-    in_faces = [f for f in faces if all(band[i] for i in f)]
-    quad_frac = (sum(1 for f in in_faces if len(f) == 4) / len(in_faces)) if in_faces else 0.0
-    # 邻接顶点间的典型轴向间距 → 聚类间隙阈值
-    steps = []
-    for f in in_faces:
-        for i, j in zip(f, f[1:] + f[:1]):
-            d = abs(t[i] - t[j])
-            if d > 1e-9:
-                steps.append(d)
-    if not steps:
-        return {"rings": 1, "positions": [float(np.median(t[idx]))], "quad_fraction": quad_frac}
-    big = np.percentile(steps, 75)
-    ts = np.sort(t[idx])
-    cuts = np.nonzero(np.diff(ts) > 0.35 * big)[0]
-    groups = np.split(ts, cuts + 1)
-    return {"rings": len(groups), "positions": [float(g.mean()) for g in groups], "quad_fraction": quad_frac}
+    c = np.asarray(center, dtype=np.float64)
+    rel = V - c
+    t = rel @ a
+    rad = np.linalg.norm(rel - t[:, None] * a, axis=1)
+    radius = np.inf if radius is None else float(radius)
+    inband = (np.abs(t) <= half_width) & (rad <= radius)
+    if not inband.any():
+        raise ValueError("REGION_NOT_FOUND: 范围内没有顶点")
+    edges = set()
+    in_faces = 0; quads = 0
+    for f in faces:
+        if all(inband[i] for i in f):
+            in_faces += 1; quads += int(len(f) == 4)
+        for i, j in zip(f, tuple(f[1:]) + tuple(f[:1])):
+            if inband[i] or inband[j]:
+                edges.add((min(i, j), max(i, j)))
+    E = np.array(sorted(edges), dtype=np.int64)
+    if len(E) == 0:
+        raise ValueError("REGION_NOT_FOUND: 范围内没有边")
+    d = V[E[:, 1]] - V[E[:, 0]]
+    ln = np.linalg.norm(d, axis=1)
+    cosax = np.abs(d @ a) / np.maximum(ln, 1e-20)
+    transverse = cosax < 0.5                      # 与骨轴夹角大于 60°
+    longitudinal = cosax > math.cos(math.radians(25.0))
+    near_perp = cosax < math.sin(math.radians(25.0))
+    alignment = float((longitudinal | near_perp).mean())
+    ref = np.cross(a, [1.0, 0.0, 0.0])
+    if np.linalg.norm(ref) < 1e-6:
+        ref = np.cross(a, [0.0, 1.0, 0.0])
+    ref /= np.linalg.norm(ref)
+    counts = []
+    for k in range(int(azimuths)):
+        ang = 2 * math.pi * (k + 0.37) / azimuths       # 偏开整数分度，避免半平面恰好通过顶点
+        r = math.cos(ang) * ref + math.sin(ang) * np.cross(a, ref)
+        n = np.cross(a, r)
+        s0 = (V[E[:, 0]] - c) @ n; s1 = (V[E[:, 1]] - c) @ n
+        cross = (s0 * s1) < 0
+        if not cross.any():
+            counts.append(0); continue
+        w = s0[cross] / (s0[cross] - s1[cross])
+        q = V[E[cross, 0]] + w[:, None] * d[cross] - c
+        ok = ((q @ r) > 0) & (np.abs(q @ a) <= half_width) & (np.linalg.norm(q - (q @ a)[:, None] * a, axis=1) <= radius) & transverse[cross]
+        counts.append(int(ok.sum()))
+    return {"rings": int(np.median(counts)), "per_azimuth": counts, "alignment": alignment, "aligned": alignment >= 0.8,
+            "quad_fraction": (quads / in_faces) if in_faces else 0.0}
 
 
 def pole_vertices(nverts, faces, zones=None, V=None):
@@ -529,7 +555,12 @@ def selfcheck():
     V, Q, T = gm.sweep_mesh(st, 16)
     faces = [tuple(q) for q in Q] + [tuple(t) for t in T]
     rs = ring_stations(V, faces, [0, 0, 0.5], [0, 0, 1], 0.08)
-    res["ring_count"] = bool(rs["rings"] == 3 and rs["quad_fraction"] == 1.0)
+    res["ring_count"] = bool(rs["rings"] == 3 and rs["aligned"] and rs["quad_fraction"] == 1.0 and len(set(rs["per_azimuth"])) == 1)
+    res["ring_count_wider_band"] = bool(ring_stations(V, faces, [0, 0, 0.5], [0, 0, 1], 0.12)["rings"] == 5)
+    th = 0.6; c_, s_ = math.cos(th), math.sin(th)
+    Vt = V.copy(); ang = th * (V[:, 2] - 0.5) * 8          # 沿轴扭转网格：布线不再垂直于骨轴
+    Vt[:, 0] = V[:, 0] * np.cos(ang) - V[:, 1] * np.sin(ang); Vt[:, 1] = V[:, 0] * np.sin(ang) + V[:, 1] * np.cos(ang)
+    res["ring_misaligned_flagged"] = bool(not ring_stations(Vt, faces, [0, 0, 0.5], [0, 0, 1], 0.12)["aligned"])
     pv = pole_vertices(len(V), faces, [{"name": "joint", "center": [0, 0, 0.5], "radius": 0.2}, {"name": "cap", "center": [0, 0, 0], "radius": 0.05}], V)
     res["poles_found"] = bool(len(pv["poles"]) == 2 and pv["in_zones"]["joint"] == [] and len(pv["in_zones"]["cap"]) == 1)
     bad = 0

@@ -1,0 +1,15 @@
+2026-11-12T05:25:18Z
+7269574127479049e9f6d29984ccdfaba31517f82613c9138dae51cb7db8a259  -
+t1_geometry
+SUMMARY steps=26 pass=26 error=0 not_ok=0
+t2_rig_cover
+SUMMARY steps=31 pass=31 error=0 not_ok=0
+t3_material_anim_export
+SUMMARY steps=32 pass=32 error=0 not_ok=0
+t4_remaining
+SUMMARY steps=16 pass=16 error=0 not_ok=0
+t5_fbx_import
+SUMMARY steps=4 pass=4 error=0 not_ok=0
+{"errors":[],"title":"test_quad","msg":"已显示交付级 L1（内嵌 L1）","state":{"level":"L1","tris":7088,"meshes":3,"bones":28,"clips":2,"parts":2},"partCount":"2 个部件","clips":["walk（0.83 s）","look_l（0.80 s）"],"labels":["主体皮肤","尾羽"],"playing":true,"stateAfter":{"level":"L1","tris":7088,"meshes":3,"bones":28,"clips":2,"parts":2}}
+2026-11-12T05:31:34Z
+ALLDONE
